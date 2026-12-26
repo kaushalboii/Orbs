@@ -83,34 +83,56 @@ public struct ImageConverterPlugin: ConversionPlugin {
             // Resize according to user preset without upscaling.
             let currentSize = CGSize(width: orientedBase.image.width, height: orientedBase.image.height)
             let targetSize = context.options.resizePreset.targetSize(for: currentSize)
-            let resizedImage: CGImage
+            var workingImage: CGImage
             if targetSize != currentSize {
-                resizedImage = try resizeImage(
+                workingImage = try resizeImage(
                     orientedBase.image,
                     to: targetSize,
-                    opaqueBackground: context.targetFormat.isOpaque
+                    opaqueBackground: false
                 )
-            } else if context.targetFormat.isOpaque && hasAlphaChannel(orientedBase.image) {
-                // Properly composite transparent sources (PNG/WEBP/TIFF) onto pure white for JPG/BMP.
-                resizedImage = try compositeOntoWhite(orientedBase.image)
             } else {
-                resizedImage = orientedBase.image
+                workingImage = orientedBase.image
+            }
+
+            // Optional on-device Background Removal via Apple Vision (Neural Engine / offline).
+            if context.options.removeBackground {
+                workingImage = try BackgroundRemover.removeBackground(from: workingImage)
+            }
+
+            // Format-specific geometry requirements (ICNS = square 512, ICO = square max 256).
+            if context.targetFormat == .icns {
+                workingImage = try fitSquareCanvas(workingImage, size: 512)
+            } else if context.targetFormat == .ico {
+                let side = min(256, max(workingImage.width, workingImage.height))
+                let icoSize = side >= 128 ? 256 : (side >= 64 ? 128 : (side >= 32 ? 64 : 32))
+                workingImage = try fitSquareCanvas(workingImage, size: icoSize)
+            }
+
+            let resizedImage: CGImage
+            if context.targetFormat.isOpaque && hasAlphaChannel(workingImage) {
+                // Properly composite transparent sources onto pure white for opaque targets (JPG/BMP/JP2).
+                resizedImage = try compositeOntoWhite(workingImage)
+            } else {
+                resizedImage = workingImage
             }
 
             try Task.checkCancellation()
 
             // Encode target format locally using atomic write-then-move so partial files never persist.
             try FileSecurityGuard.writeAtomically(to: context.outputURL, fileManager: fileManager) { tempURL in
-                if context.targetFormat == .pdf {
+                switch context.targetFormat {
+                case .pdf:
                     try writePDF(image: resizedImage, to: tempURL, sourceName: sourceURL.lastPathComponent)
-                } else {
+                case .svg:
+                    try writeSVG(image: resizedImage, to: tempURL, sourceName: sourceURL.lastPathComponent)
+                default:
                     try writeImageIO(
                         image: resizedImage,
                         to: tempURL,
                         format: context.targetFormat,
                         options: context.options,
                         sourceProperties: decoded.properties,
-                        appliedOrientation: orientedBase.bakedOrientation ? .up : rawOrientation
+                        appliedOrientation: (orientedBase.bakedOrientation || context.options.removeBackground) ? .up : rawOrientation
                     )
                 }
             }
@@ -259,6 +281,31 @@ public struct ImageConverterPlugin: ConversionPlugin {
             kCGImageSourceShouldCache: false,
             kCGImageSourceShouldCacheImmediately: false
         ]
+        if utType.conforms(to: .svg) {
+            guard let nsImage = NSImage(contentsOf: url) else {
+                throw ConversionError.unreadableFile(url.lastPathComponent)
+            }
+            let baseSize = nsImage.size
+            let targetW = max(1, Int((baseSize.width > 0 ? baseSize.width : 1024).rounded()))
+            let targetH = max(1, Int((baseSize.height > 0 ? baseSize.height : 1024).rounded()))
+            let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+            guard let ctx = CGContext(
+                data: nil, width: targetW, height: targetH, bitsPerComponent: 8, bytesPerRow: 0,
+                space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else {
+                throw ConversionError.unreadableFile(url.lastPathComponent)
+            }
+            let nsCtx = NSGraphicsContext(cgContext: ctx, flipped: false)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = nsCtx
+            nsImage.draw(in: CGRect(x: 0, y: 0, width: targetW, height: targetH))
+            NSGraphicsContext.restoreGraphicsState()
+            guard let rendered = ctx.makeImage() else {
+                throw ConversionError.unreadableFile(url.lastPathComponent)
+            }
+            return DecodedSource(image: rendered, properties: [:], orientation: .up)
+        }
+
         guard let source = CGImageSourceCreateWithURL(url as CFURL, sourceOptions as CFDictionary) else {
             throw ConversionError.unreadableFile(url.lastPathComponent)
         }
@@ -523,6 +570,51 @@ public struct ImageConverterPlugin: ConversionPlugin {
             try? FileManager.default.removeItem(at: outputURL)
             throw ConversionError.encodingFailed(sourceName)
         }
+    }
+
+    private func fitSquareCanvas(_ image: CGImage, size: Int) throws -> CGImage {
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: nil,
+            width: size,
+            height: size,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            throw ConversionError.encodingFailed("icon resize")
+        }
+        ctx.clear(CGRect(x: 0, y: 0, width: size, height: size))
+        let w = CGFloat(image.width), h = CGFloat(image.height)
+        let s = CGFloat(size)
+        let scale = min(s / max(1, w), s / max(1, h))
+        let dw = w * scale, dh = h * scale
+        ctx.interpolationQuality = .high
+        ctx.draw(image, in: CGRect(x: (s - dw) / 2, y: (s - dh) / 2, width: dw, height: dh))
+        guard let out = ctx.makeImage() else {
+            throw ConversionError.encodingFailed("icon resize")
+        }
+        return out
+    }
+
+    private func writeSVG(image: CGImage, to outputURL: URL, sourceName: String) throws {
+        guard let png = Self.pngData(from: image) else {
+            throw ConversionError.encodingFailed(sourceName)
+        }
+        let b64 = png.base64EncodedString()
+        let w = image.width
+        let h = image.height
+        let svg = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 \(w) \(h)" width="\(w)" height="\(h)">
+          <image width="\(w)" height="\(h)" xlink:href="data:image/png;base64,\(b64)" href="data:image/png;base64,\(b64)" />
+        </svg>
+        """
+        guard let data = svg.data(using: .utf8) else {
+            throw ConversionError.encodingFailed(sourceName)
+        }
+        try data.write(to: outputURL)
     }
 
     private static func pngData(from cgImage: CGImage) -> Data? {

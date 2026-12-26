@@ -79,6 +79,27 @@ public struct OptionsPopoverView: View {
             Divider()
                 .opacity(colorScheme == .dark ? 0.32 : 0.55)
 
+            // On-Device Vision Background Remover Toggle
+            HStack {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Remove Background")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Color.primary)
+                    Text("Apple Vision · 100% offline")
+                        .font(.system(size: 9.5))
+                        .foregroundStyle(Color.secondary)
+                }
+                Spacer()
+                Toggle("Remove Background", isOn: $options.removeBackground)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .tint(Color.primary)
+            }
+
+            Divider()
+                .opacity(colorScheme == .dark ? 0.32 : 0.55)
+
             // Allotted Save Location
             VStack(alignment: .leading, spacing: 6) {
                 HStack {

@@ -83,21 +83,8 @@ public struct RadialWheelView: View {
     }
 
     public var body: some View {
-        ZStack {
-            #if compiler(>=6.2)
-            // Native macOS 26 GlassEffectContainer merges optical refraction smoothly across slices.
-            if #available(macOS 26.0, *) {
-                GlassEffectContainer(spacing: 4) {
-                    slicesLayer
-                }
-            } else {
-                slicesLayer
-            }
-            #else
-            slicesLayer
-            #endif
-        }
-        .frame(width: Self.canvasSize, height: Self.canvasSize)
+        slicesLayer
+            .frame(width: Self.canvasSize, height: Self.canvasSize)
         .contentShape(Circle())
         .onContinuousHover(coordinateSpace: .local) { phase in
             switch phase {
@@ -143,33 +130,18 @@ public struct RadialWheelView: View {
                 ZStack {
                     sliceShape
                         .fill(Color.clear)
-                        .orbsGlass(
+                        .orbsLiquidGlass(
                             in: sliceShape,
+                            style: .clear,
                             interactive: available,
-                            emphasis: isHovered && available ? 0.55 : (available ? 0.0 : -0.04)
-                        )
-                        .shadow(
-                            color: Color.black.opacity(
-                                isHovered && available
-                                    ? (colorScheme == .dark ? 0.42 : 0.16)
-                                    : (colorScheme == .dark ? 0.24 : 0.07)
-                            ),
-                            radius: isHovered ? 14 : 8,
-                            x: 0,
-                            y: isHovered ? 5 : 3
+                            emphasis: isHovered && available ? 0.45 : 0.0
                         )
                         .offset(
                             x: cos(midRadians) * liftOffset,
                             y: sin(midRadians) * liftOffset
                         )
-                        // Subtle 3D spatial tilt lifting hovered slice toward the viewer
-                        .rotation3DEffect(
-                            .degrees(isHovered && available ? 9.0 : 0.0),
-                            axis: (x: -sin(midRadians), y: cos(midRadians), z: 0),
-                            perspective: 0.55
-                        )
-                        .scaleEffect(isHovered && available ? 1.035 : 1.0)
-                        .opacity(available ? 1.0 : 0.44)
+                        .scaleEffect(isHovered && available ? 1.04 : 1.0)
+                        .opacity(available ? 1.0 : 0.42)
 
                     VStack(spacing: 1.5) {
                         Text(format.displayName)

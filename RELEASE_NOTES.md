@@ -1,32 +1,25 @@
-# Orbs v1.0.3 — Konverter, OpenShelf & Arc Bug-Fix Release
+# Orbs v1.0.4 — Pure Native Liquid Glass, 16 Formats & Vision BG Remover
 
-**Weightless. Hardened. Precision-tuned.**
-Orbs **v1.0.3** incorporates key interaction, windowing, metadata, and reliability fixes informed by studying **Konverter**, **OpenShelf**, and **Arc: Radial Menu Shortcuts**, alongside our **Spatial Liquid Glass UI**, **`FileSecurityGuard`** hardening, and **3D scroll-driven GitHub Pages showcase**.
-
----
-
-## Bug Fixes in v1.0.3
-
-- **Live Drag Hit-Testing (`OrbHubView.swift`):** Switched `OrbDropDelegate` from stale target window size to live **`GeometryReader`** container size so dragging over curved slices stays accurate even mid-spring resize.
-- **Non-Activating Overlay Behavior (`FloatingGlassWindow.swift`, `OrbsApp.swift`):** `⌃⌘O` summons Orbit via `orderFrontRegardless()` with explicit `isMovable = true` & `ignoresMouseEvents = false` (OpenShelf/Arc pattern) — floating above full-screen apps without stealing focus from your active app until clicked, and removed the duplicate menu-bar shortcut binding.
-- **Gesture Cleanliness (`RadialWheelView.swift`):** Replaced conflicting `DragGesture(minimumDistance: 0)` with clean `.onTapGesture(coordinateSpace: .local)` + `onContinuousHover` so clicking slices and dragging the window background never fight each other.
-- **Honest Batch Feedback (`FileItem.swift`, `OrbState.swift`, `CenterOrbView.swift`, `ConversionManager.swift`):**
-  - Shows combined batch size (`Mixed · 12.4 MB`) in the center orb (inspired by Konverter).
-  - Shows net space saved/delta (`JPG · −64%`) upon single-file completion.
-  - Deduplicates identical dropped file paths so duplicates aren't re-converted accidentally.
-  - Surfaces partial batch failures (`2 skipped`) instead of silently hiding them.
-- **ImageIO & PDF Accuracy (`ImageConverterEngine.swift`):**
-  - Updates `kCGImagePropertyExifPixelXDimension` / `PixelYDimension` when preserving metadata across resizes.
-  - Renders PDF thumbnails onto an opaque crisp white page card instead of dark-mode transparent washout.
-  - Added **`AVIF`** to supported input types in both the engine and `NSOpenPanel`.
-- **Website Cleanup (`docs/scene3d.js`):** Removed dead glint block in 3D card rendering.
+**Pure Liquid Glass. Every format. On-device background removal.**
 
 ---
 
-## Artifacts & Verification (macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64)
+## What's New in v1.0.4
 
-- ✅ `xcodebuild` `Release` build succeeded (Swift 6 strict concurrency)
+- **True Pure Native macOS 26 Liquid Glass:** Removed every milky gradient fill, fake white specular `Ellipse()`, and extra manual border obscuring Apple's real `.glassEffect(.clear.interactive())`. Wrapped **both** `RadialWheelView` and `CenterOrbView` inside a single unified `GlassEffectContainer(spacing: 10)` so the wheel optically merges and morphs directly out of the glass orb.
+- **16 Formats (Primary 8 + `More` Menu):**
+  - **Primary Wheel:** `PNG`, `JPG`, `SVG`, `HEIC`, `AVIF`, `PDF`, `TIFF`, `ICNS`
+  - **`More` Menu:** `GIF`, `BMP`, `ICO`, `WEBP` *(dynamically checked)*, `PSD`, `TGA`, `JP2`, `EXR`
+  - Full `SVG` input/output, square `ICNS` (`512×512`) & `ICO` (`≤256×256`) fitting, `AVIF` native encoding!
+- **On-Device Background Remover (`BackgroundRemover.swift`):** Uses Apple's **`Vision`** Neural Engine (`VNGenerateForegroundInstanceMaskRequest` + `CoreImage` `CIBlendWithMask`) — 100% offline, zero uploads, toggleable via the **`BG Off`** pill or Options popover!
+- **Upgraded Live Website (`https://kaushalboii.github.io/Orbs/`):** Crisp alpine SVG wallpaper behind real cursor-tracked Liquid Glass, live **working client-side BG removal** with transparency checkerboard preview, real **SVG / ICO / BMP / PDF / PNG / JPG / WEBP** conversions, draggable desktop sample files, and `⌃⌘O` summon toggle!
+
+---
+
+## Verification Summary (macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64)
+
+- ✅ `xcodebuild` `Release` build succeeded (Swift 6 strict concurrency, zero errors)
 - ✅ `codesign --verify --deep --strict` passed (`valid on disk`)
-- ✅ Local DMG SHA-256: `18585a2e478108354de7965e6c0ed5a2a6c55c0b4ca701fb8473d050cb71bac9`
-- ✅ **31 / 31** automated engine & security tests passed
-- ✅ Source code (`zip` & `tar.gz`) attached automatically by GitHub
+- ✅ Local DMG SHA-256: `87211f947f5bae668422a8e39740f830110b703cab27d82799e1dc7ad5574874`
+- ✅ **39 / 39** automated engine, format & security tests passed (`scripts/verify_engine.swift`)
+- ℹ️ Build note: GitHub Actions `macos-latest` runner currently ships Xcode `< 26`, so CI builds safely use the `NSVisualEffectView` fallback; build locally with Xcode 26+ (`VERSION=1.0.4 ./build_and_package.sh`) to enable native macOS 26 `glassEffect`.

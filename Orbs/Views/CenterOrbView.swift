@@ -41,95 +41,30 @@ public struct CenterOrbView: View {
         let scale: CGFloat = isHovering ? 1.06 : 1.0
 
         ZStack {
-            // Subtle outer ambient shadow & depth halo
-            Circle()
-                .fill(Color.clear)
-                .frame(width: Self.diameter, height: Self.diameter)
-                .shadow(
-                    color: Color.black.opacity(colorScheme == .dark ? 0.42 : 0.14),
-                    radius: isHovering ? 26 : 20,
-                    x: 0,
-                    y: isHovering ? 10 : 8
-                )
-
-            // Pulsing glass ring during active file drag hover
-            if isHovering {
-                Circle()
-                    .strokeBorder(
-                        colorScheme == .dark
-                            ? Color.white.opacity(pulsePhase ? 0.14 : 0.42)
-                            : Color.black.opacity(pulsePhase ? 0.08 : 0.24),
-                        lineWidth: pulsePhase ? 1.0 : 1.5
-                    )
-                    .frame(
-                        width: Self.diameter + (pulsePhase ? 22 : 8),
-                        height: Self.diameter + (pulsePhase ? 22 : 8)
-                    )
-                    .animation(.easeInOut(duration: 1.05).repeatForever(autoreverses: true), value: pulsePhase)
-            }
-
-            // Primary sculpted spatial Liquid Glass sphere
-            Circle()
-                .fill(Color.clear)
-                .frame(width: Self.diameter, height: Self.diameter)
-                .orbsLiquidGlass(in: Circle(), style: .clear, interactive: true, emphasis: isHovering ? 0.38 : 0.08)
-                .overlay {
-                    // Curved upper caustic lens highlight simulating spherical glass refraction
-                    Ellipse()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color.white.opacity(colorScheme == .dark ? 0.36 : 0.85),
-                                    Color.white.opacity(colorScheme == .dark ? 0.08 : 0.25),
-                                    Color.clear
-                                ],
-                                center: .center,
-                                startRadius: 2,
-                                endRadius: 42
-                            )
-                        )
-                        .frame(width: Self.diameter * 0.68, height: Self.diameter * 0.34)
-                        .offset(x: -10, y: -Self.diameter * 0.24)
-                        .rotationEffect(.degrees(-16))
-                        .allowsHitTesting(false)
-                }
-                .overlay {
-                    // Subtle ambient orbiting hairline halo ring for spatial depth
-                    Circle()
-                        .strokeBorder(
-                            Color.white.opacity(colorScheme == .dark ? 0.14 : 0.48),
-                            lineWidth: 0.5
-                        )
-                        .padding(-5)
-                        .allowsHitTesting(false)
-                }
-
-            // Circular monochrome progress arc hugging outer edge during conversion
-            if case .converting(let progress) = state {
-                ZStack {
-                    Circle()
-                        .stroke(
-                            Color.primary.opacity(0.10),
-                            lineWidth: 2.5
-                        )
-                        .frame(width: Self.diameter - 4, height: Self.diameter - 4)
-
-                    Circle()
-                        .trim(from: 0, to: max(0.06, progress.fraction))
-                        .stroke(
-                            Color.primary.opacity(0.88),
-                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
-                        )
-                        .rotationEffect(.degrees(-90))
-                        .frame(width: Self.diameter - 4, height: Self.diameter - 4)
-                        .animation(.spring(response: 0.36, dampingFraction: 0.78), value: progress.fraction)
-                }
-            }
-
-            // Inner state-specific content
+            // Pure native Liquid Glass sphere (zero milky overlays, zero fake white sticker!)
             contentForState
-                .frame(width: Self.diameter - 16, height: Self.diameter - 16)
+                .frame(width: Self.diameter, height: Self.diameter)
                 .contentShape(Circle())
+                .orbsLiquidGlass(in: Circle(), style: .clear, interactive: true, emphasis: isHovering ? 0.35 : 0.0)
+                .overlay {
+                    // Progress arc hugging outer glass edge during conversion
+                    if case .converting(let progress) = state {
+                        ZStack {
+                            Circle()
+                                .stroke(Color.primary.opacity(0.12), lineWidth: 2.5)
+                                .padding(3)
+                            Circle()
+                                .trim(from: 0, to: max(0.06, progress.fraction))
+                                .stroke(
+                                    Color.primary.opacity(0.92),
+                                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
+                                )
+                                .rotationEffect(.degrees(-90))
+                                .padding(3)
+                                .animation(.spring(response: 0.34, dampingFraction: 0.80), value: progress.fraction)
+                        }
+                    }
+                }
         }
         .scaleEffect(scale)
         .animation(.spring(response: 0.36, dampingFraction: 0.78), value: scale)

@@ -26,6 +26,7 @@
 		A10000170000000000000001 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000180000000000000001 /* GlobalHotKey.swift */; };
 		A10000180000000000000001 /* OnboardingGlassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000190000000000000001 /* OnboardingGlassView.swift */; };
 		A10000190000000000000001 /* FileSecurityGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000200000000000000001 /* FileSecurityGuard.swift */; };
+		A10000200000000000000001 /* BackgroundRemover.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000210000000000000001 /* BackgroundRemover.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +51,7 @@
 		B10000180000000000000001 /* GlobalHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
 		B10000190000000000000001 /* OnboardingGlassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingGlassView.swift; sourceTree = "<group>"; };
 		B10000200000000000000001 /* FileSecurityGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSecurityGuard.swift; sourceTree = "<group>"; };
+		B10000210000000000000001 /* BackgroundRemover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRemover.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -102,6 +104,7 @@
 				B10000060000000000000001 /* ConversionPlugin.swift */,
 				B10000070000000000000001 /* ImageConverterEngine.swift */,
 				B10000200000000000000001 /* FileSecurityGuard.swift */,
+				B10000210000000000000001 /* BackgroundRemover.swift */,
 				B10000080000000000000001 /* ConversionManager.swift */,
 			);
 			path = Engine;
@@ -233,6 +236,7 @@
 				A10000170000000000000001 /* GlobalHotKey.swift in Sources */,
 				A10000180000000000000001 /* OnboardingGlassView.swift in Sources */,
 				A10000190000000000000001 /* FileSecurityGuard.swift in Sources */,
+				A10000200000000000000001 /* BackgroundRemover.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -299,7 +303,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				CODE_SIGNING_REQUIRED = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -309,7 +313,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kaushalboii.orbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -325,7 +329,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				CODE_SIGNING_REQUIRED = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -335,7 +339,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kaushalboii.orbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

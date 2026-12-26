@@ -11,6 +11,8 @@ public enum ConversionError: LocalizedError, Sendable, Equatable {
     case unsafeFile(String)
     case invalidFileSignature(String)
     case imageDimensionsTooLarge(String)
+    case noSubjectDetected
+    case backgroundRemovalFailed
     case noWriteAccess(String)
     case encodingFailed(String)
     case cancelled
@@ -33,6 +35,10 @@ public enum ConversionError: LocalizedError, Sendable, Equatable {
             return "Invalid file header"
         case .imageDimensionsTooLarge:
             return "Image dimensions too large"
+        case .noSubjectDetected:
+            return "No subject detected"
+        case .backgroundRemovalFailed:
+            return "BG removal failed"
         case .noWriteAccess:
             return "No write access"
         case .encodingFailed:
@@ -52,6 +58,8 @@ public enum ConversionError: LocalizedError, Sendable, Equatable {
         case .unsafeFile(let name): return "\(name) is not a regular readable file"
         case .invalidFileSignature(let name): return "\(name) header does not match a valid image or PDF"
         case .imageDimensionsTooLarge(let name): return "\(name) exceeds 24,000 px / 120 MP safety limit"
+        case .noSubjectDetected: return "Vision could not isolate a foreground subject"
+        case .backgroundRemovalFailed: return "On-device background removal failed"
         case .noWriteAccess(let dir): return "Cannot write to \(dir)"
         case .encodingFailed(let name): return "Failed while encoding \(name)"
         case .cancelled: return "Conversion cancelled by user"

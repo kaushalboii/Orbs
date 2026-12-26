@@ -52,6 +52,17 @@ public enum FileSecurityGuard {
             return
         }
 
+        if declaredUTType.conforms(to: .svg) || url.pathExtension.lowercased() == "svg" {
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            let head = try handle.read(upToCount: 512) ?? Data()
+            let text = String(decoding: head, as: UTF8.self).lowercased()
+            guard text.contains("<svg") else {
+                throw ConversionError.invalidFileSignature(url.lastPathComponent)
+            }
+            return
+        }
+
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
               let detectedTypeID = CGImageSourceGetType(source) as String?,
               let detectedUTType = UTType(detectedTypeID) else {

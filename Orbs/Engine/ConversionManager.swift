@@ -23,14 +23,19 @@ public final class ConversionManager {
     private var conversionTask: Task<Void, Never>?
     private var inspectTask: Task<Void, Never>?
 
-    /// Target slices dynamically computed for the currently staged files.
+    /// Primary 8 crisp radial-wheel slices dynamically computed for the currently staged files.
     public var targetFormats: [ConversionFormat] {
         let files = state.readyFiles
         if files.isEmpty {
-            return ConversionFormat.allCases
+            return ConversionFormat.wheelFormats
         }
-        let targets = registry.availableTargets(for: files)
-        return targets.isEmpty ? ConversionFormat.targets(excluding: files.uniformSourceFormat) : targets
+        return ConversionFormat.wheelTargets(excluding: files.uniformSourceFormat)
+    }
+
+    /// Extended formats accessible cleanly from the "More" menu (`GIF`, `BMP`, `ICO`, `WEBP`, `PSD`, `TGA`, `JP2`, `EXR`).
+    public var extraFormats: [ConversionFormat] {
+        let source = state.readyFiles.uniformSourceFormat
+        return ConversionFormat.extraFormats.filter { $0 != source }
     }
 
     public init(
@@ -81,8 +86,8 @@ public final class ConversionManager {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [
-            .image, .png, .jpeg, .webP, .heic, .heif, .tiff, .bmp, .gif, .pdf,
-            UTType(filenameExtension: "avif") ?? .image
+            .image, .png, .jpeg, .svg, .webP, .heic, .heif, .tiff, .bmp, .gif, .icns, .ico, .pdf,
+            UTType("public.avif") ?? .image
         ]
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK, !panel.urls.isEmpty {

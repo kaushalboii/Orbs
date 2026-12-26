@@ -38,7 +38,6 @@ public enum ResizePreset: String, CaseIterable, Identifiable, Sendable, Hashable
         case .p1080:
             let longest = max(source.width, source.height)
             let shortest = min(source.width, source.height)
-            // Standard 1080p bounding box (1920x1080 landscape or 1080x1920 portrait).
             let scaleLong = 1920.0 / longest
             let scaleShort = 1080.0 / shortest
             let scale = min(1.0, scaleLong, scaleShort)
@@ -59,15 +58,19 @@ public struct ConversionOptions: Sendable, Equatable {
     public var resizePreset: ResizePreset
     /// Whether to preserve EXIF / IPTC / TIFF metadata tags when supported.
     public var preserveMetadata: Bool
+    /// When enabled, removes the background locally via Apple `Vision` Neural Engine before encoding.
+    public var removeBackground: Bool
 
     public init(
         quality: Double = 0.85,
         resizePreset: ResizePreset = .original,
-        preserveMetadata: Bool = true
+        preserveMetadata: Bool = true,
+        removeBackground: Bool = false
     ) {
         self.quality = min(max(quality, 0.1), 1.0)
         self.resizePreset = resizePreset
         self.preserveMetadata = preserveMetadata
+        self.removeBackground = removeBackground
     }
 
     public var qualityPercent: Int {

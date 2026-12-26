@@ -44,32 +44,18 @@ public struct OrbHubView: View {
                     }
                     .transition(.scale(scale: 0.90).combined(with: .opacity))
                 } else {
-                    ZStack {
-                        if isExpanded {
-                            RadialWheelView(
-                                formats: manager.targetFormats,
-                                hoveredFormat: manager.hoveredFormat,
-                                onHoverChange: { format in
-                                    manager.updateHoveredSlice(format)
-                                },
-                                onSelect: { format in
-                                    manager.startConversion(to: format)
-                                }
-                            )
-                            .transition(
-                                .scale(scale: 0.42)
-                                    .combined(with: .opacity)
-                            )
+                    Group {
+                        #if compiler(>=6.2)
+                        if #available(macOS 26.0, *) {
+                            GlassEffectContainer(spacing: 10) {
+                                wheelAndOrbStack(isExpanded: isExpanded)
+                            }
+                        } else {
+                            wheelAndOrbStack(isExpanded: isExpanded)
                         }
-
-                        CenterOrbView(
-                            state: manager.state,
-                            hoveredFormat: manager.hoveredFormat,
-                            isDraggingOver: manager.isDraggingOver,
-                            onTapIdle: { manager.openFilePanel() },
-                            onDismiss: { manager.reset() },
-                            onCancel: { manager.cancelConversion() }
-                        )
+                        #else
+                        wheelAndOrbStack(isExpanded: isExpanded)
+                        #endif
                     }
                     .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
 
@@ -140,6 +126,37 @@ public struct OrbHubView: View {
     }
 
     @ViewBuilder
+    private func wheelAndOrbStack(isExpanded: Bool) -> some View {
+        ZStack {
+            if isExpanded {
+                RadialWheelView(
+                    formats: manager.targetFormats,
+                    hoveredFormat: manager.hoveredFormat,
+                    onHoverChange: { format in
+                        manager.updateHoveredSlice(format)
+                    },
+                    onSelect: { format in
+                        manager.startConversion(to: format)
+                    }
+                )
+                .transition(
+                    .scale(scale: 0.42)
+                        .combined(with: .opacity)
+                )
+            }
+
+            CenterOrbView(
+                state: manager.state,
+                hoveredFormat: manager.hoveredFormat,
+                isDraggingOver: manager.isDraggingOver,
+                onTapIdle: { manager.openFilePanel() },
+                onDismiss: { manager.reset() },
+                onCancel: { manager.cancelConversion() }
+            )
+        }
+    }
+
+    @ViewBuilder
     private var bottomBar: some View {
         switch manager.state {
         case .idle:
@@ -152,24 +169,71 @@ public struct OrbHubView: View {
                 .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: false, emphasis: 0.0)
 
         case .ready:
-            Button {
-                manager.isOptionsPresented.toggle()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 10.5, weight: .medium))
-                    Text("\(manager.options.qualityPercent)% · \(manager.options.resizePreset.label)")
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
-                        .monospacedDigit()
+            HStack(spacing: 6) {
+                // Quick Remove BG toggle pill (Vision Neural Engine)
+                Button {
+                    manager.options.removeBackground.toggle()
+                    Haptics.performAlignment()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: manager.options.removeBackground ? "person.crop.circle.badge.checkmark" : "person.crop.circle")
+                            .font(.system(size: 10.5, weight: .medium))
+                        Text("BG Off")
+                            .font(.system(size: 10, weight: manager.options.removeBackground ? .semibold : .medium, design: .rounded))
+                    }
+                    .foregroundStyle(Color.primary.opacity(manager.options.removeBackground ? 1.0 : 0.78))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: manager.options.removeBackground ? 0.45 : 0.0)
                 }
-                .foregroundStyle(Color.primary.opacity(0.88))
-                .padding(.horizontal, 11)
-                .padding(.vertical, 5)
-                .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: manager.isOptionsPresented ? 0.45 : 0.10)
-            }
-            .buttonStyle(.plain)
-            .popover(isPresented: $manager.isOptionsPresented, arrowEdge: .bottom) {
-                OptionsPopoverView(options: $manager.options, preferences: manager.preferences)
+                .buttonStyle(.plain)
+                .help("Toggle on-device Vision background removal")
+
+                // Extended Formats menu (GIF, BMP, ICO, WEBP, PSD, TGA, JP2, EXR)
+                Menu {
+                    ForEach(manager.extraFormats) { fmt in
+                        Button {
+                            manager.startConversion(to: fmt)
+                        } label: {
+                            Text(fmt.isEncoderAvailable ? "\(fmt.displayName) — \(fmt.subtitle)" : "\(fmt.displayName) (N/A on macOS)")
+                        }
+                        .disabled(!fmt.isEncoderAvailable)
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("More")
+                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 8.5, weight: .semibold))
+                    }
+                    .foregroundStyle(Color.primary.opacity(0.84))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.0)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+
+                // Options popover pill
+                Button {
+                    manager.isOptionsPresented.toggle()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 10.5, weight: .medium))
+                        Text("\(manager.options.qualityPercent)%")
+                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                            .monospacedDigit()
+                    }
+                    .foregroundStyle(Color.primary.opacity(0.88))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: manager.isOptionsPresented ? 0.45 : 0.0)
+                }
+                .buttonStyle(.plain)
+                .popover(isPresented: $manager.isOptionsPresented, arrowEdge: .bottom) {
+                    OptionsPopoverView(options: $manager.options, preferences: manager.preferences)
+                }
             }
             .transition(.move(edge: .bottom).combined(with: .opacity))
 

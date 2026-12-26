@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Frameless, transparent, weightless spatial overlay `NSPanel` for Orbs v2.0.
-/// Floats effortlessly above every macOS app — including full-screen Spaces — and can be
-/// summoned anywhere at the cursor with **⌃⌘O** (`Control + Command + O`) or dragged freely.
+/// Frameless, transparent, weightless overlay `NSPanel` for Orbs.
+/// Floats above every macOS app — including full-screen Spaces — and can be summoned
+/// right at the cursor with **⌃⌘O** (`Control + Command + O`) or dragged freely.
 @MainActor
 public final class FloatingGlassWindow: NSPanel {
     public init(contentRect: NSRect) {
@@ -44,8 +44,8 @@ public final class FloatingGlassWindow: NSPanel {
 
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.32
-                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.20, 1.0, 0.32, 1.0)
+                ctx.duration = 0.30
+                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
                 animator().setFrame(targetFrame, display: true)
             }
         } else {
@@ -58,7 +58,6 @@ public final class FloatingGlassWindow: NSPanel {
         let activeScreen = NSScreen.screens.first { $0.frame.contains(mouseLocation) } ?? NSScreen.main
         let targetFrame = clampedFrame(centeredAt: mouseLocation, size: size, preferredScreen: activeScreen)
         setFrame(targetFrame, display: true)
-        // Non-activating overlay reveal (OpenShelf / Arc pattern): floats above full-screen apps without stealing focus.
         orderFrontRegardless()
     }
 
@@ -77,8 +76,7 @@ public final class FloatingGlassWindow: NSPanel {
     }
 }
 
-/// AppKit `NSVisualEffectView` bridge used solely as a translucent fallback on macOS 14–15
-/// and when building on Xcode 16 toolchains prior to the macOS 26 SDK.
+/// AppKit `NSVisualEffectView` fallback used ONLY on macOS 14–15 or Xcode 16 toolchains.
 public struct VisualEffectView: NSViewRepresentable {
     public var material: NSVisualEffectView.Material
     public var blendingMode: NSVisualEffectView.BlendingMode
@@ -115,100 +113,37 @@ public enum OrbsGlassStyle: Sendable {
     case regular
 }
 
-/// Spatial multi-layered Liquid Glass surface inspired by visionOS & next-gen Apple glass:
-/// - **macOS 26+ (Swift 6.2+)**: real native `glassEffect(_:in:)` paired with dual optical
-///   caustic rims (ice-white key highlight + cool bounce edge) and subtle internal depth lens.
-/// - **macOS 14–15 / Xcode 16**: graceful `NSVisualEffectView` + `.ultraThinMaterial` fallback
-///   carrying the exact same sculpted caustic rim geometry.
-public struct OrbsGlassBackground<S: InsettableShape>: View {
+/// Pure, unadorned native Apple **Liquid Glass** modifier:
+/// - **macOS 26+ (Swift 6.2+)**: applies Apple's raw `.glassEffect(_:in:)` directly with
+///   **zero milky gradient fills and zero fake glossy stickers** so true optical refraction,
+///   edge lensing, and adaptive specular rims shine through cleanly.
+/// - **macOS 14–15 / Xcode 16**: graceful `NSVisualEffectView` + `.ultraThinMaterial` fallback.
+public struct PureLiquidGlassModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
-    public let shape: S
-    public var style: OrbsGlassStyle
-    public var interactive: Bool
-    public var emphasis: Double
+    let shape: S
+    let style: OrbsGlassStyle
+    let interactive: Bool
+    let emphasis: Double
 
-    public init(
-        shape: S,
-        style: OrbsGlassStyle = .clear,
-        interactive: Bool = true,
-        emphasis: Double = 0.0
-    ) {
-        self.shape = shape
-        self.style = style
-        self.interactive = interactive
-        self.emphasis = emphasis
-    }
-
-    public var body: some View {
-        let e = max(0.0, emphasis)
-        let isDark = (colorScheme == .dark)
-
-        Group {
-            #if compiler(>=6.2)
-            if #available(macOS 26.0, *) {
-                let baseGlass: Glass = (style == .clear) ? .clear : .regular
-                let configured = interactive ? baseGlass.interactive() : baseGlass
-                let tinted = e > 0.04
-                    ? configured.tint(Color.white.opacity(isDark ? e * 0.22 : e * 0.30))
-                    : configured
-
-                shape
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(isDark ? 0.09 + e * 0.10 : 0.34 + e * 0.16),
-                                Color.white.opacity(isDark ? 0.015 : 0.08),
-                                Color.white.opacity(isDark ? 0.04 + e * 0.04 : 0.18)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .glassEffect(tinted, in: shape)
-            } else {
-                fallbackGlassSurface(emphasis: e, isDark: isDark)
-            }
-            #else
-            fallbackGlassSurface(emphasis: e, isDark: isDark)
-            #endif
+    public func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            let base: Glass = (style == .regular) ? .regular : .clear
+            let withInteract = interactive ? base.interactive() : base
+            let finalGlass = emphasis > 0.25
+                ? withInteract.tint(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08))
+                : withInteract
+            content.glassEffect(finalGlass, in: shape)
+        } else {
+            content.background { fallbackSurface }
         }
-        // Subtle prismatic internal Fresnel bevel
-        .overlay {
-            shape.strokeBorder(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(isDark ? min(0.86, 0.42 + e * 0.38) : 0.96),
-                        Color(red: 0.86, green: 0.92, blue: 1.0).opacity(isDark ? 0.18 + e * 0.16 : 0.42),
-                        Color.white.opacity(isDark ? 0.06 : 0.18),
-                        Color(red: 0.88, green: 0.90, blue: 0.98).opacity(isDark ? 0.24 + e * 0.18 : 0.30)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: e > 0.25 ? 1.15 : 0.85
-            )
-        }
-        // Ultra-crisp inner shadow lip for thick sculpted crystal feel
-        .overlay {
-            shape
-                .inset(by: 1.0)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(isDark ? 0.18 : 0.55),
-                            Color.clear,
-                            Color.black.opacity(isDark ? 0.28 : 0.06)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.75
-                )
-        }
+        #else
+        content.background { fallbackSurface }
+        #endif
     }
 
     @ViewBuilder
-    private func fallbackGlassSurface(emphasis e: Double, isDark: Bool) -> some View {
+    private var fallbackSurface: some View {
         ZStack {
             VisualEffectView(
                 material: style == .regular ? .popover : .hudWindow,
@@ -218,31 +153,23 @@ public struct OrbsGlassBackground<S: InsettableShape>: View {
             .clipShape(shape)
 
             shape.fill(.ultraThinMaterial)
-            shape.fill(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(isDark ? 0.11 + e * 0.12 : 0.44 + e * 0.18),
-                        Color.white.opacity(isDark ? 0.02 + e * 0.05 : 0.14 + e * 0.10),
-                        Color.white.opacity(isDark ? 0.05 : 0.26)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+            shape.strokeBorder(
+                colorScheme == .dark ? Color.white.opacity(0.24) : Color.black.opacity(0.10),
+                lineWidth: 0.6
             )
         }
     }
 }
 
 public extension View {
+    /// Applies **pure, native macOS Liquid Glass** with zero milky fills obscuring refraction.
     func orbsLiquidGlass<S: InsettableShape>(
         in shape: S,
         style: OrbsGlassStyle = .clear,
         interactive: Bool = true,
         emphasis: Double = 0.0
     ) -> some View {
-        background {
-            OrbsGlassBackground(shape: shape, style: style, interactive: interactive, emphasis: emphasis)
-        }
+        modifier(PureLiquidGlassModifier(shape: shape, style: style, interactive: interactive, emphasis: emphasis))
     }
 
     func orbsGlass<S: InsettableShape>(
