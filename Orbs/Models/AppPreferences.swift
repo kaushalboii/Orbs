@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import Observation
+import ServiceManagement
 
 /// Configures where converted files are saved by default.
 public enum SaveLocationMode: Sendable, Equatable {
@@ -124,6 +125,32 @@ public final class AppPreferences {
         static let glassPreset = "orbs.glassPreset"
         static let idleOpacity = "orbs.idleOpacity"
         static let lowPowerGlass = "orbs.lowPowerGlass"
+        static let showInDock = "orbs.showInDock"
+    }
+
+    /// Shows Orbs in the Dock & Cmd+Tab switcher when enabled; defaults to `false`
+    /// so Orbs stays quietly in the macOS Menu Bar like Blip / Raycast.
+    public var showInDock: Bool {
+        didSet {
+            UserDefaults.standard.set(showInDock, forKey: Keys.showInDock)
+            NSApp.setActivationPolicy(showInDock ? .regular : .accessory)
+        }
+    }
+
+    /// Synchronized directly with macOS Login Items (`SMAppService.mainApp`).
+    public var launchAtLogin: Bool {
+        get { SMAppService.mainApp.status == .enabled }
+        set {
+            do {
+                if newValue {
+                    try SMAppService.mainApp.register()
+                } else {
+                    try SMAppService.mainApp.unregister()
+                }
+            } catch {
+                // Gracefully ignore when launched from transient/non-Applications folders.
+            }
+        }
     }
 
     public var hasCompletedSetup: Bool {
@@ -171,6 +198,7 @@ public final class AppPreferences {
         let savedOpacity = defaults.object(forKey: Keys.idleOpacity) as? Double ?? 1.0
         self.idleOpacity = min(1.0, max(0.45, savedOpacity))
         self.lowPowerGlass = defaults.bool(forKey: Keys.lowPowerGlass)
+        self.showInDock = defaults.bool(forKey: Keys.showInDock)
 
         let modeKey = defaults.string(forKey: Keys.saveMode) ?? "defaultOrbs"
         switch modeKey {

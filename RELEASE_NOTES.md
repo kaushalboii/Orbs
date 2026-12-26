@@ -1,3 +1,27 @@
+# Orbs v1.0.16 — Background Menu-Bar Agent (Like Blip) & Open at Login
+
+Runs quietly in your **macOS Menu Bar** beside Control Center with zero Dock clutter by default, shows **`Orbs is Active · ⌃⌘O`** when clicked, and includes native **Open at Login** (`SMAppService`).
+
+## What Changed in v1.0.16
+
+- **Menu-Bar Agent Mode (`LSUIElement = true`, `.accessory` policy):**
+  - Orbs no longer sits open in the Dock or Cmd+Tab switcher all the time — it stays quietly active in the menu bar right beside Control Center (just like Blip).
+  - After initial setup, the floating orb stays tucked away until you press **`⌃⌘O`**, click **`Show Orbs`** in the menu bar, or open `Orbs.app`.
+  - Pressing **`Esc`** on an idle orb hides it cleanly back into the menu bar.
+- **Native Open at Login (`ServiceManagement.SMAppService.mainApp`):**
+  - Toggle **`Open at Login`** directly inside the menu bar dropdown with zero extra helper bundles or permissions.
+- **Optional `Show in Dock` Toggle:**
+  - Prefer dragging files onto the Dock icon? Toggle **`Show in Dock`** anytime from the menu bar dropdown.
+- *(Includes `v1.0.15`: removed the `⌃⌘O` pill below the idle orb for a pure floating Liquid Glass orb.)*
+
+---
+
+# Orbs v1.0.15 — Pure Floating Idle Orb
+
+Removes the `⌃⌘O` pill below the idle orb so only the pure floating Liquid Glass orb sits on the desktop. The global **`⌃⌘O`** shortcut continues to work anywhere.
+
+---
+
 # Orbs v1.0.14 — Native Apple Vibrant Labels & Natural macOS Wording
 
 Refines every visible label inside Liquid Glass to use Apple's true semantic vibrant text hierarchy (`.primary` / `.secondary` / `.tertiary` with zero artificial drop shadows) and crisp, calm macOS wording matching Finder, Preview, and System Settings.

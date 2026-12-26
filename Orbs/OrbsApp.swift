@@ -9,7 +9,10 @@ struct OrbsApp: App {
 
     var body: some Scene {
         MenuBarExtra("Orbs", systemImage: "camera.aperture") {
-            Button("Show / Hide Orbs") {
+            Text("Orbs is Active · ⌃⌘O")
+                .font(.system(size: 11))
+            Divider()
+            Button(appDelegate.isOverlayVisible ? "Hide Orbs" : "Show Orbs") {
                 appDelegate.toggleOrbitOverlay()
             }
             Button("Open…") {
@@ -32,6 +35,8 @@ struct OrbsApp: App {
                 }
             }
             Toggle("Open at Pointer", isOn: Bindable(appDelegate.manager.preferences).summonAtCursor)
+            Toggle("Open at Login", isOn: Bindable(appDelegate.manager.preferences).launchAtLogin)
+            Toggle("Show in Dock", isOn: Bindable(appDelegate.manager.preferences).showInDock)
             Button("Show Welcome Window…") {
                 appDelegate.manager.preferences.hasCompletedSetup = false
                 appDelegate.showOrbitOverlay(atCursor: false)
@@ -73,9 +78,14 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
     private var panel: FloatingGlassWindow?
     private var keyMonitor: Any?
 
+    var isOverlayVisible: Bool {
+        panel?.isVisible ?? false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        setupFloatingWindow()
+        // Run quietly as a menu-bar agent (like Blip) unless user opts into Show in Dock.
+        NSApp.setActivationPolicy(manager.preferences.showInDock ? .regular : .accessory)
+        setupFloatingWindow(showImmediately: !manager.preferences.hasCompletedSetup)
         installEscapeMonitor()
         registerGlobalHotKey()
     }
@@ -136,7 +146,7 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         manager.openFilePanel()
     }
 
-    private func setupFloatingWindow() {
+    private func setupFloatingWindow(showImmediately: Bool = true) {
         let initialSize = OrbHubView.windowSize(
             for: manager.state,
             showingOnboarding: !manager.preferences.hasCompletedSetup,
@@ -165,8 +175,12 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
             cv.needsLayout = true
             cv.layoutSubtreeIfNeeded()
         }
-        window.orderFrontRegardless()
-        window.makeKey()
+        if showImmediately {
+            window.orderFrontRegardless()
+            window.makeKey()
+        } else {
+            window.orderOut(nil)
+        }
         self.panel = window
     }
 
@@ -180,7 +194,12 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if event.keyCode == 53 { // Escape key
                 Task { @MainActor in
-                    self?.manager.handleEscape()
+                    guard let self else { return }
+                    if case .idle = self.manager.state, !self.manager.isOptionsPresented {
+                        self.panel?.orderOut(nil)
+                    } else {
+                        self.manager.handleEscape()
+                    }
                 }
                 return nil
             }

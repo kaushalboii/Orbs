@@ -200,12 +200,8 @@ public struct OrbHubView: View {
     private var bottomBar: some View {
         switch manager.state {
         case .idle:
-            Text("⌃⌘O")
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 3.5)
-                .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
+            // Pure floating orb only — zero extra capsule clutter beneath idle state.
+            EmptyView()
 
         case .ready:
             HStack(spacing: 8) {
