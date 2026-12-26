@@ -22,7 +22,8 @@ public struct ImageConverterPlugin: ConversionPlugin {
         .gif,
         .rawImage,
         .svg,
-        .pdf
+        .pdf,
+        UTType(filenameExtension: "avif") ?? .image
     ]
 
     public init() {}
@@ -161,10 +162,23 @@ public struct ImageConverterPlugin: ConversionPlugin {
             if utType.conforms(to: .pdf), let pdfDoc = PDFDocument(url: resolvedURL), let page = pdfDoc.page(at: 0) {
                 let bounds = page.bounds(for: .mediaBox)
                 pixelSize = bounds.size
-                let thumb = page.thumbnail(of: CGSize(width: maxThumbnailPixels, height: maxThumbnailPixels), for: .mediaBox)
-                if let tiff = thumb.tiffRepresentation,
-                   let rep = NSBitmapImageRep(data: tiff) {
-                    thumbnailData = rep.representation(using: .png, properties: [:])
+                // Render PDF thumbnail onto a clean white page card (avoids dark-mode transparency washout).
+                let maxSide = CGFloat(maxThumbnailPixels)
+                let scale = min(maxSide / max(1, bounds.width), maxSide / max(1, bounds.height))
+                let tw = max(1, Int((bounds.width * scale).rounded()))
+                let th = max(1, Int((bounds.height * scale).rounded()))
+                let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+                if let ctx = CGContext(
+                    data: nil, width: tw, height: th, bitsPerComponent: 8, bytesPerRow: 0,
+                    space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                ) {
+                    ctx.setFillColor(CGColor(gray: 1.0, alpha: 1.0))
+                    ctx.fill(CGRect(x: 0, y: 0, width: tw, height: th))
+                    ctx.scaleBy(x: scale, y: scale)
+                    page.draw(with: .mediaBox, to: ctx)
+                    if let cgThumb = ctx.makeImage() {
+                        thumbnailData = pngData(from: cgThumb)
+                    }
                 }
             } else if let source = CGImageSourceCreateWithURL(resolvedURL as CFURL, nil) {
                 if let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] {
@@ -418,7 +432,9 @@ public struct ImageConverterPlugin: ConversionPlugin {
 
         if options.preserveMetadata {
             // Preserve color/EXIF/IPTC/TIFF dictionaries while keeping pixel size & orientation consistent.
-            if let exif = sourceProperties[kCGImagePropertyExifDictionary] {
+            if var exif = sourceProperties[kCGImagePropertyExifDictionary] as? [CFString: Any] {
+                exif[kCGImagePropertyExifPixelXDimension] = image.width
+                exif[kCGImagePropertyExifPixelYDimension] = image.height
                 destProps[kCGImagePropertyExifDictionary] = exif
             }
             if let iptc = sourceProperties[kCGImagePropertyIPTCDictionary] {

@@ -33,62 +33,61 @@ public struct OrbHubView: View {
     }
 
     public var body: some View {
-        let showingOnboarding = !manager.preferences.hasCompletedSetup
-        let isExpanded = manager.state.isWheelExpanded && !showingOnboarding
+        GeometryReader { geo in
+            let showingOnboarding = !manager.preferences.hasCompletedSetup
+            let isExpanded = manager.state.isWheelExpanded && !showingOnboarding
 
-        ZStack {
-            if showingOnboarding {
-                OnboardingGlassView(preferences: manager.preferences) {
-                    onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: false))
-                }
-                .transition(.scale(scale: 0.90).combined(with: .opacity))
-            } else {
-                // Radial wheel fans smoothly behind the center orb in `ready` state.
-                ZStack {
-                    if isExpanded {
-                        RadialWheelView(
-                            formats: manager.targetFormats,
+            ZStack {
+                if showingOnboarding {
+                    OnboardingGlassView(preferences: manager.preferences) {
+                        onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: false))
+                    }
+                    .transition(.scale(scale: 0.90).combined(with: .opacity))
+                } else {
+                    ZStack {
+                        if isExpanded {
+                            RadialWheelView(
+                                formats: manager.targetFormats,
+                                hoveredFormat: manager.hoveredFormat,
+                                onHoverChange: { format in
+                                    manager.updateHoveredSlice(format)
+                                },
+                                onSelect: { format in
+                                    manager.startConversion(to: format)
+                                }
+                            )
+                            .transition(
+                                .scale(scale: 0.42)
+                                    .combined(with: .opacity)
+                            )
+                        }
+
+                        CenterOrbView(
+                            state: manager.state,
                             hoveredFormat: manager.hoveredFormat,
-                            onHoverChange: { format in
-                                manager.updateHoveredSlice(format)
-                            },
-                            onSelect: { format in
-                                manager.startConversion(to: format)
-                            }
-                        )
-                        .transition(
-                            .scale(scale: 0.42)
-                                .combined(with: .opacity)
+                            isDraggingOver: manager.isDraggingOver,
+                            onTapIdle: { manager.openFilePanel() },
+                            onDismiss: { manager.reset() },
+                            onCancel: { manager.cancelConversion() }
                         )
                     }
+                    .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
 
-                    // Core circular pure Liquid Glass orb hub
-                    CenterOrbView(
-                        state: manager.state,
-                        hoveredFormat: manager.hoveredFormat,
-                        isDraggingOver: manager.isDraggingOver,
-                        onTapIdle: { manager.openFilePanel() },
-                        onDismiss: { manager.reset() },
-                        onCancel: { manager.cancelConversion() }
-                    )
+                    VStack {
+                        Spacer()
+                        bottomBar
+                            .padding(.bottom, isExpanded ? 14 : 16)
+                    }
+                    .transition(.opacity)
                 }
-                .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
-
-                // Bottom contextual controls (options trigger, completion pills, inline error)
-                VStack {
-                    Spacer()
-                    bottomBar
-                        .padding(.bottom, isExpanded ? 14 : 16)
-                }
-                .transition(.opacity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .animation(.spring(response: 0.36, dampingFraction: 0.78), value: manager.state)
+            .animation(.spring(response: 0.36, dampingFraction: 0.78), value: manager.hoveredFormat)
+            .animation(.spring(response: 0.38, dampingFraction: 0.80), value: showingOnboarding)
+            .onDrop(of: [.fileURL], delegate: OrbDropDelegate(manager: manager, containerSize: geo.size))
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .animation(.spring(response: 0.36, dampingFraction: 0.78), value: manager.state)
-        .animation(.spring(response: 0.36, dampingFraction: 0.78), value: manager.hoveredFormat)
-        .animation(.spring(response: 0.38, dampingFraction: 0.80), value: showingOnboarding)
-        .onDrop(of: [.fileURL], delegate: OrbDropDelegate(manager: manager))
         .onChange(of: manager.state) { _, newState in
             onDesiredWindowSizeChange?(Self.windowSize(for: newState, showingOnboarding: !manager.preferences.hasCompletedSetup))
         }
@@ -175,34 +174,41 @@ public struct OrbHubView: View {
             .transition(.move(edge: .bottom).combined(with: .opacity))
 
         case .completed:
-            HStack(spacing: 8) {
-                Button {
-                    manager.revealResultsInFinder()
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "folder")
-                            .font(.system(size: 10.5, weight: .medium))
-                        Text("Reveal in Finder")
-                            .font(.system(size: 11, weight: .medium))
-                    }
-                    .foregroundStyle(Color.primary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.28)
-                }
-                .buttonStyle(.plain)
-
-                Button {
-                    manager.reset()
-                } label: {
-                    Text("Done")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.secondary)
+            VStack(spacing: 5) {
+                HStack(spacing: 8) {
+                    Button {
+                        manager.revealResultsInFinder()
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "folder")
+                                .font(.system(size: 10.5, weight: .medium))
+                            Text("Reveal in Finder")
+                                .font(.system(size: 11, weight: .medium))
+                        }
+                        .foregroundStyle(Color.primary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.0)
+                        .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.28)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        manager.reset()
+                    } label: {
+                        Text("Done")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Color.secondary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.0)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                if let note = manager.partialFailureNote {
+                    Text(note)
+                        .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color.secondary)
+                }
             }
             .transition(.move(edge: .bottom).combined(with: .opacity))
 
@@ -238,9 +244,11 @@ public struct OrbHubView: View {
 @MainActor
 private final class OrbDropDelegate: DropDelegate {
     private let manager: ConversionManager
+    private let containerSize: CGSize
 
-    init(manager: ConversionManager) {
+    init(manager: ConversionManager, containerSize: CGSize) {
         self.manager = manager
+        self.containerSize = containerSize
     }
 
     func validateDrop(info: DropInfo) -> Bool {
@@ -255,10 +263,10 @@ private final class OrbDropDelegate: DropDelegate {
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
         if case .ready = manager.state {
-            let windowSize = OrbHubView.windowSize(for: manager.state, showingOnboarding: !manager.preferences.hasCompletedSetup)
+            // Use live GeometryReader container size so polar hit-testing stays exact even mid-animation.
             let localPoint = CGPoint(
-                x: info.location.x - (windowSize.width - RadialWheelView.canvasSize) / 2.0,
-                y: info.location.y - (windowSize.height - RadialWheelView.canvasSize) / 2.0
+                x: info.location.x - (containerSize.width - RadialWheelView.canvasSize) / 2.0,
+                y: info.location.y - (containerSize.height - RadialWheelView.canvasSize) / 2.0
             )
             let hit = RadialWheelView.hitTest(
                 point: localPoint,

@@ -26,7 +26,7 @@ public struct ConversionProgress: Sendable, Equatable {
     }
 }
 
-/// Outcome of converting a single source file into a target format.
+    /// Outcome of converting a single source file into a target format.
 public struct ConversionResult: Identifiable, Sendable, Equatable {
     public let id: UUID
     public let sourceURL: URL
@@ -49,6 +49,18 @@ public struct ConversionResult: Identifiable, Sendable, Equatable {
         self.targetFormat = targetFormat
         self.inputBytes = inputBytes
         self.outputBytes = outputBytes
+    }
+}
+
+public extension Array where Element == ConversionResult {
+    /// Human-readable net space change across a completed batch (e.g. `−64%` or `+12%`).
+    var spaceDeltaLabel: String? {
+        let totalIn = reduce(Int64(0)) { $0 + $1.inputBytes }
+        let totalOut = reduce(Int64(0)) { $0 + $1.outputBytes }
+        guard totalIn > 0, totalOut > 0 else { return nil }
+        let pct = Int((((Double(totalOut) - Double(totalIn)) / Double(totalIn)) * 100.0).rounded())
+        if pct == 0 { return "0%" }
+        return pct < 0 ? "−\(abs(pct))%" : "+\(pct)%"
     }
 }
 

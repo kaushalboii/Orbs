@@ -6,7 +6,7 @@ Orbs is distributed as a standalone, **ad-hoc signed** macOS application. It run
 
 ## Option 1 — Install from `.dmg`
 
-1. Download **`Orbs-1.0.2.dmg`** from the [Releases](https://github.com/kaushalboii/Orbs/releases) page.
+1. Download **`Orbs-1.0.3.dmg`** from the [Releases](https://github.com/kaushalboii/Orbs/releases) page.
 2. Double-click the `.dmg` to mount it.
 3. Drag **`Orbs.app`** into the **`Applications`** shortcut.
 4. Eject the **Orbs** disk image.
@@ -21,7 +21,7 @@ chmod +x build_and_package.sh
 cp -R dist/Orbs.app /Applications/
 ```
 
-The script compiles a clean `Release` build via `xcodebuild` using ad-hoc signing (`CODE_SIGN_IDENTITY="-"`, `DEVELOPMENT_TEAM=""`), re-signs `Orbs.app` with `codesign --force --deep --sign -`, verifies signature integrity, and produces `dist/Orbs-1.0.2.dmg`.
+The script compiles a clean `Release` build via `xcodebuild` using ad-hoc signing (`CODE_SIGN_IDENTITY="-"`, `DEVELOPMENT_TEAM=""`), re-signs `Orbs.app` with `codesign --force --deep --sign -`, verifies signature integrity, and produces `dist/Orbs-1.0.3.dmg`.
 
 ---
 
@@ -52,7 +52,7 @@ Then open **Orbs** normally from `/Applications` or Spotlight (`⌘Space`).
 ## Verify Checksum (Optional)
 
 ```bash
-shasum -a 256 -c Orbs-1.0.2.dmg.sha256
+shasum -a 256 -c Orbs-1.0.3.dmg.sha256
 ```
 
 ## Requirements

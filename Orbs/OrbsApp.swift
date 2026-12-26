@@ -53,10 +53,9 @@ struct OrbsApp: App {
                 }
                 .keyboardShortcut("o", modifiers: [.command])
 
-                Button("Toggle Orbit Overlay") {
+                Button("Toggle Orbit Overlay (⌃⌘O)") {
                     appDelegate.toggleOrbitOverlay()
                 }
-                .keyboardShortcut("o", modifiers: [.control, .command])
 
                 Button("Reset Orb") {
                     appDelegate.manager.handleEscape()
@@ -127,7 +126,6 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         } else {
             panel.resizeKeepingCenter(to: desiredSize, animated: false)
             panel.orderFrontRegardless()
-            panel.makeKey()
         }
         Haptics.performAlignment()
     }

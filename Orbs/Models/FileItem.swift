@@ -57,6 +57,16 @@ public struct FileItem: Identifiable, Sendable, Equatable {
 }
 
 public extension Array where Element == FileItem {
+    /// Total byte count across all items in the batch.
+    var totalSizeBytes: Int64 {
+        reduce(0) { $0 + $1.fileSizeBytes }
+    }
+
+    /// Formatted combined batch size (inspired by Konverter's center-hub summary).
+    var formattedTotalSize: String {
+        ByteCountFormatter.string(fromByteCount: totalSizeBytes, countStyle: .file)
+    }
+
     /// Quiet summary label displayed under the center orb (e.g., `HEIC`, `PNG`, or `Mixed`).
     var detectedFormatSummary: String {
         guard !isEmpty else { return "" }

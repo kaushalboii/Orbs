@@ -198,17 +198,6 @@
     ctx.globalAlpha = opts.alpha ?? 1;
     drawPoly(pts, opts.fill, opts.stroke, opts.lineWidth || 1);
 
-    // Optional specular top glint line
-    if (opts.glint) {
-      const pL = project({ ...rotatePoint({ x: -hw + cr, y: -hh + 8, z: 1 }, rx, ry, rz) }, cam);
-      const pR = project({ ...rotatePoint({ x: hw - cr, y: -hh + 8, z: 1 }, rx, ry, rz) }, cam);
-      ctx.beginPath();
-      ctx.moveTo(pL.x + center.x * 0, pL.y);
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = opts.alpha ?? 1;
-    }
-
     // Center label
     if (opts.title) {
       const cProj = project(center, cam);

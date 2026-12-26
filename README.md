@@ -11,14 +11,14 @@
 
 <p align="center">
   <a href="https://kaushalboii.github.io/Orbs/">Live Interactive Web App</a> ·
-  <a href="https://github.com/kaushalboii/Orbs/releases">Download v1.0.2 DMG</a> ·
+  <a href="https://github.com/kaushalboii/Orbs/releases">Download v1.0.3 DMG</a> ·
   <a href="INSTALL.md">Install Guide</a> ·
   <a href="RELEASE_NOTES.md">Release Notes</a> ·
   <a href="#verification">Verification</a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-111111?style=flat-square" alt="v1.0.2" />
+  <img src="https://img.shields.io/badge/version-1.1.0-111111?style=flat-square" alt="v1.0.3" />
   <img src="https://img.shields.io/badge/hotkey-%E2%8C%83%E2%8C%98O%20Global-222222?style=flat-square" alt="Global Hotkey" />
   <img src="https://img.shields.io/badge/Liquid%20Glass-macOS%2026%20Native-333333?style=flat-square" alt="Liquid Glass" />
   <img src="https://img.shields.io/badge/Swift-6%20Strict%20Concurrency-444444?style=flat-square" alt="Swift 6" />
@@ -37,14 +37,14 @@
 
 ---
 
-## Highlights in v1.0.2
+## Highlights in v1.0.3
 
 - **100% Pure Liquid Glass Everywhere:** Center orb, radial slices, dismiss `×` button, action pills, error badge, options popover, and onboarding card all render in native macOS 26 `glassEffect(.clear.interactive())` / `.regular` with caustic specular rim highlights (plus a graceful `NSVisualEffectView` fallback on macOS 14–15).
 - **Summon Over Any App with `⌃⌘O`:** Zero-permission Carbon `RegisterEventHotKey` toggles the floating Orbit overlay right at your cursor — even over full-screen Spaces — and lets you drag it anywhere freely.
 - **First-Run Allotted Save Folder Setup:** Choose your default output folder once on first launch: **`~/Downloads/Orbs`** (auto-created), **`Same as Source`**, or **any custom folder** on your Mac. Change it anytime from the Options popover or the Menu Bar Extra.
 - **Exact Polar Hit-Testing:** Curved annular slices (`innerRadius: 82pt`, `outerRadius: 158pt`) hit-tested with `atan2` + `hypot`, lifted outward on hover with subtle trackpad haptics.
 - **100% Offline & Zero Dependencies:** Built exclusively on Apple's `ImageIO`, `CoreGraphics`, `PDFKit`, `UniformTypeIdentifiers`, `Carbon`, and `AppKit`.
-- **No Developer Account Required:** Ad-hoc signed (`CODE_SIGN_IDENTITY="-"`), verified with `codesign --verify --deep --strict`, and packaged into `Orbs-1.0.2.dmg`.
+- **No Developer Account Required:** Ad-hoc signed (`CODE_SIGN_IDENTITY="-"`), verified with `codesign --verify --deep --strict`, and packaged into `Orbs-1.0.3.dmg`.
 
 ---
 
@@ -128,7 +128,7 @@ flowchart LR
 git clone https://github.com/kaushalboii/Orbs.git
 cd Orbs
 chmod +x build_and_package.sh
-VERSION=1.0.2 ./build_and_package.sh
+VERSION=1.0.3 ./build_and_package.sh
 cp -R dist/Orbs.app /Applications/
 xattr -cr /Applications/Orbs.app
 ```
@@ -143,8 +143,8 @@ Verified on **macOS 26.2 (25C56)** · **Xcode 26.4** · **Swift 6.3 (`arm64`)**:
 
 - **Build:** `Release` configuration, Swift 6 strict concurrency, zero errors.
 - **Signature:** `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` → `valid on disk`, `satisfies its Designated Requirement`.
-- **DMG Artifact:** `dist/Orbs-1.0.2.dmg` (`1.0 MB`)
-  - **SHA-256:** `bc95e9a15fc6ed3fb9ba467807e2db427d87a9689d9c895e6c938d46785f9374`
+- **DMG Artifact:** `dist/Orbs-1.0.3.dmg` (`1.0 MB`)
+  - **SHA-256:** `18585a2e478108354de7965e6c0ed5a2a6c55c0b4ca701fb8473d050cb71bac9`
 - **Smoke Test:** Launched `dist/Orbs.app` cleanly and exited gracefully.
 - **Engine Suite (`scripts/verify_engine.swift`):** **31 / 31 passed** (format matrix, white alpha matte, Display P3, EXIF orientation swap & keep/strip, resize presets `75%`/`50%`/`1080p`, collision-safe naming, empty/corrupted errors, `PDF→PNG` roundtrip, uniform format hiding, and allotted custom output folder saving).
 

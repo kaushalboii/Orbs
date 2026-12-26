@@ -19,10 +19,12 @@ public final class FloatingGlassWindow: NSPanel {
         hasShadow = false
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
+        isMovable = true
         isMovableByWindowBackground = true
         level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.floatingWindow)) + 2)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         acceptsMouseMovedEvents = true
+        ignoresMouseEvents = false
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
     }
@@ -56,8 +58,8 @@ public final class FloatingGlassWindow: NSPanel {
         let activeScreen = NSScreen.screens.first { $0.frame.contains(mouseLocation) } ?? NSScreen.main
         let targetFrame = clampedFrame(centeredAt: mouseLocation, size: size, preferredScreen: activeScreen)
         setFrame(targetFrame, display: true)
+        // Non-activating overlay reveal (OpenShelf / Arc pattern): floats above full-screen apps without stealing focus.
         orderFrontRegardless()
-        makeKey()
     }
 
     private func clampedFrame(centeredAt center: CGPoint, size: CGSize, preferredScreen: NSScreen?) -> NSRect {

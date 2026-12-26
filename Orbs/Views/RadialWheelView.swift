@@ -112,26 +112,15 @@ public struct RadialWheelView: View {
                 onHoverChange(nil)
             }
         }
-        .gesture(
-            DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                .onChanged { value in
-                    let hit = Self.hitTest(
-                        point: value.location,
-                        in: CGSize(width: Self.canvasSize, height: Self.canvasSize),
-                        formats: formats
-                    )
-                    onHoverChange(hit)
-                }
-                .onEnded { value in
-                    if let hit = Self.hitTest(
-                        point: value.location,
-                        in: CGSize(width: Self.canvasSize, height: Self.canvasSize),
-                        formats: formats
-                    ) {
-                        onSelect(hit)
-                    }
-                }
-        )
+        .onTapGesture(coordinateSpace: .local) { point in
+            if let hit = Self.hitTest(
+                point: point,
+                in: CGSize(width: Self.canvasSize, height: Self.canvasSize),
+                formats: formats
+            ), hit.isEncoderAvailable {
+                onSelect(hit)
+            }
+        }
     }
 
     private var slicesLayer: some View {

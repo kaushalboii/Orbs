@@ -14,6 +14,8 @@ public final class ConversionManager {
     public var isOptionsPresented = false
     /// Indicates an active drag cursor is hovering directly over the app window.
     public var isDraggingOver = false
+    /// Non-nil when part of a batch succeeded and some files were skipped with an error.
+    public var partialFailureNote: String?
 
     public let registry: ConversionRegistry
     public let preferences: AppPreferences
@@ -79,7 +81,8 @@ public final class ConversionManager {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [
-            .image, .png, .jpeg, .webP, .heic, .heif, .tiff, .bmp, .gif, .pdf
+            .image, .png, .jpeg, .webP, .heic, .heif, .tiff, .bmp, .gif, .pdf,
+            UTType(filenameExtension: "avif") ?? .image
         ]
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK, !panel.urls.isEmpty {
@@ -95,8 +98,10 @@ public final class ConversionManager {
         }
 
         inspectTask?.cancel()
+        // Deduplicate URLs so dropping the same file twice won't create redundant copies.
+        var seen = Set<String>()
+        let incomingURLs = urls.filter { seen.insert($0.standardizedFileURL.path).inserted }
         let registryRef = registry
-        let incomingURLs = urls
 
         inspectTask = Task {
             let items: [FileItem] = await Task.detached(priority: .userInitiated) {
@@ -231,9 +236,12 @@ public final class ConversionManager {
             }
 
             if !results.isEmpty {
+                let failedCount = total - results.count
+                self.partialFailureNote = failedCount > 0 ? "\(failedCount) skipped" : nil
                 self.state = .completed(results)
                 Haptics.performCompletion()
             } else {
+                self.partialFailureNote = nil
                 self.state = .error(firstError ?? "Conversion failed")
                 Haptics.performAlignment()
             }
@@ -252,6 +260,7 @@ public final class ConversionManager {
         isOptionsPresented = false
         hoveredFormat = nil
         isDraggingOver = false
+        partialFailureNote = nil
         state = .idle
     }
 

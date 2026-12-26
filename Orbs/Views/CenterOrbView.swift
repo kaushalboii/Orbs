@@ -264,9 +264,9 @@ public struct CenterOrbView: View {
                     .lineLimit(1)
                     .transition(.opacity)
             } else {
-                Text(files.detectedFormatSummary)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .tracking(0.4)
+                Text(files.count > 1 ? "\(files.detectedFormatSummary) · \(files.formattedTotalSize)" : files.detectedFormatSummary)
+                    .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                    .tracking(0.3)
                     .foregroundStyle(Color.secondary)
                     .lineLimit(1)
             }
@@ -373,10 +373,13 @@ public struct CenterOrbView: View {
                 )
                 .frame(width: 30, height: 22)
 
-            Text(results.count == 1 ? results[0].targetFormat.displayName : "\(results.count) Saved")
-                .font(.system(size: 10.5, weight: .medium, design: .rounded))
-                .tracking(0.4)
+            Text(results.count == 1
+                 ? (results.spaceDeltaLabel.map { "\(results[0].targetFormat.displayName) · \($0)" } ?? results[0].targetFormat.displayName)
+                 : "\(results.count) Saved")
+                .font(.system(size: 9.8, weight: .medium, design: .rounded))
+                .tracking(0.3)
                 .foregroundStyle(Color.secondary)
+                .lineLimit(1)
         }
     }
 

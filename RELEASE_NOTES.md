@@ -1,43 +1,32 @@
-# Orbs v1.0.2 — Security Hardening & Spatial Liquid Glass
+# Orbs v1.0.3 — Konverter, OpenShelf & Arc Bug-Fix Release
 
-**Weightless. Hardened. Pure Glass.**
-Orbs **v1.0.2** continues the initial `1.0.x` line with real offline **file-security hardening**, sculpted **Spatial Liquid Glass** UI, the global **`⌃⌘O`** overlay hotkey, allotted save folder setup, and the **real-time 3D scroll-driven website**.
-
----
-
-## Downloads & Artifacts
-
-| Asset | Notes |
-| --- | --- |
-| **`Orbs-1.0.2.dmg`** | Standalone ad-hoc signed macOS app + `/Applications` installer |
-| **`Orbs-1.0.2.dmg.sha256`** | Verified SHA-256 checksum |
-| **`Source code (zip / tar.gz)`** | Attached automatically by GitHub |
-
-Verify checksum locally:
-```bash
-shasum -a 256 -c Orbs-1.0.2.dmg.sha256
-```
+**Weightless. Hardened. Precision-tuned.**
+Orbs **v1.0.3** incorporates key interaction, windowing, metadata, and reliability fixes informed by studying **Konverter**, **OpenShelf**, and **Arc: Radial Menu Shortcuts**, alongside our **Spatial Liquid Glass UI**, **`FileSecurityGuard`** hardening, and **3D scroll-driven GitHub Pages showcase**.
 
 ---
 
-## What's New in v1.0.2
+## Bug Fixes in v1.0.3
 
-- **Security Hardening (`FileSecurityGuard.swift` & `SECURITY.md`):**
-  - Regular-file & symlink validation (blocks directories, FIFOs, sockets, device nodes).
-  - Magic-byte header verification (`CGImageSourceGetType` / `%PDF-` signature) before decoding — rejects spoofed scripts/executables renamed `.png` / `.pdf`.
-  - Decompression-bomb guard (`24,000 px` max edge / `120 MP` max pixels) & `250 MB` file-size cap.
-  - Output filename sanitization (strips `/`, `\`, `:`, control chars, `..`).
-  - Atomic write-then-move via hidden `.orbs-tmp-<UUID>` sibling files — zero partial/corrupted files left behind on error or cancel.
-  - Website strict **Content Security Policy** (`connect-src 'none'`) + client-side size/dimension guards.
-- **Spatial Liquid Glass UI + Global `⌃⌘O` Overlay + First-Run Setup:** Native macOS 26 `glassEffect` with dual prismatic Fresnel rims, 3D slice hover tilt, Carbon zero-permission `⌃⌘O` overlay over any app, Menu Bar Extra, and allotted save location setup (`~/Downloads/Orbs`, `Same as Source`, or custom folder).
-- **Real-Time 3D Scroll-Driven Website (`docs/scene3d.js`):** Interactive 5-chapter extruded 3D glass film scrubbed by manual scroll + live offline converter sandbox.
-- **Clean GitHub Pages Check:** Detects `has_pages` before deploying so pushes do not spam red failures while Pages is disabled in repository settings.
+- **Live Drag Hit-Testing (`OrbHubView.swift`):** Switched `OrbDropDelegate` from stale target window size to live **`GeometryReader`** container size so dragging over curved slices stays accurate even mid-spring resize.
+- **Non-Activating Overlay Behavior (`FloatingGlassWindow.swift`, `OrbsApp.swift`):** `⌃⌘O` summons Orbit via `orderFrontRegardless()` with explicit `isMovable = true` & `ignoresMouseEvents = false` (OpenShelf/Arc pattern) — floating above full-screen apps without stealing focus from your active app until clicked, and removed the duplicate menu-bar shortcut binding.
+- **Gesture Cleanliness (`RadialWheelView.swift`):** Replaced conflicting `DragGesture(minimumDistance: 0)` with clean `.onTapGesture(coordinateSpace: .local)` + `onContinuousHover` so clicking slices and dragging the window background never fight each other.
+- **Honest Batch Feedback (`FileItem.swift`, `OrbState.swift`, `CenterOrbView.swift`, `ConversionManager.swift`):**
+  - Shows combined batch size (`Mixed · 12.4 MB`) in the center orb (inspired by Konverter).
+  - Shows net space saved/delta (`JPG · −64%`) upon single-file completion.
+  - Deduplicates identical dropped file paths so duplicates aren't re-converted accidentally.
+  - Surfaces partial batch failures (`2 skipped`) instead of silently hiding them.
+- **ImageIO & PDF Accuracy (`ImageConverterEngine.swift`):**
+  - Updates `kCGImagePropertyExifPixelXDimension` / `PixelYDimension` when preserving metadata across resizes.
+  - Renders PDF thumbnails onto an opaque crisp white page card instead of dark-mode transparent washout.
+  - Added **`AVIF`** to supported input types in both the engine and `NSOpenPanel`.
+- **Website Cleanup (`docs/scene3d.js`):** Removed dead glint block in 3D card rendering.
 
 ---
 
-## Verification Summary (macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64)
+## Artifacts & Verification (macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64)
 
 - ✅ `xcodebuild` `Release` build succeeded (Swift 6 strict concurrency)
-- ✅ `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` passed
-- ✅ Local DMG SHA-256: `bc95e9a15fc6ed3fb9ba467807e2db427d87a9689d9c895e6c938d46785f9374`
-- ✅ **31 / 31** automated engine & security tests passed (`scripts/verify_engine.swift`)
+- ✅ `codesign --verify --deep --strict` passed (`valid on disk`)
+- ✅ Local DMG SHA-256: `18585a2e478108354de7965e6c0ed5a2a6c55c0b4ca701fb8473d050cb71bac9`
+- ✅ **31 / 31** automated engine & security tests passed
+- ✅ Source code (`zip` & `tar.gz`) attached automatically by GitHub
