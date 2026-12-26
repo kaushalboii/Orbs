@@ -189,18 +189,17 @@ public struct OrbHubView: View {
                     manager.options.removeBackground.toggle()
                     Haptics.performAlignment()
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: manager.options.removeBackground ? "person.crop.circle.badge.checkmark" : "person.crop.circle")
-                            .font(.system(size: 11, weight: .medium))
-                        Text("Remove Background")
-                            .font(.system(size: 11, weight: manager.options.removeBackground ? .semibold : .medium))
-                    }
-                    .foregroundStyle(Color.primary.opacity(manager.options.removeBackground ? 1.0 : 0.85))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: manager.options.removeBackground ? 0.45 : 0.0, lowPower: manager.preferences.effectiveLowPower)
+                    Label(
+                        "Remove Background",
+                        systemImage: manager.options.removeBackground ? "person.crop.circle.badge.checkmark" : "person.crop.circle"
+                    )
+                    .font(.system(size: 11.5, weight: .medium))
                 }
-                .buttonStyle(.plain)
+                .orbsGlassButton(
+                    prominent: manager.options.removeBackground,
+                    lowPower: manager.preferences.effectiveLowPower
+                )
+                .controlSize(.small)
 
                 Menu {
                     ForEach(manager.extraFormats) { fmt in
@@ -214,7 +213,7 @@ public struct OrbHubView: View {
                 } label: {
                     HStack(spacing: 3) {
                         Text("More…")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.system(size: 11.5, weight: .medium))
                         Image(systemName: "chevron.down")
                             .font(.system(size: 9, weight: .semibold))
                     }
@@ -229,18 +228,14 @@ public struct OrbHubView: View {
                 Button {
                     manager.isOptionsPresented.toggle()
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 11, weight: .medium))
-                        Text("Options…")
-                            .font(.system(size: 11, weight: .medium))
-                    }
-                    .foregroundStyle(Color.primary.opacity(0.88))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: manager.isOptionsPresented ? 0.45 : 0.0, lowPower: manager.preferences.effectiveLowPower)
+                    Label("Options…", systemImage: "slider.horizontal.3")
+                        .font(.system(size: 11.5, weight: .medium))
                 }
-                .buttonStyle(.plain)
+                .orbsGlassButton(
+                    prominent: manager.isOptionsPresented,
+                    lowPower: manager.preferences.effectiveLowPower
+                )
+                .controlSize(.small)
                 .popover(isPresented: $manager.isOptionsPresented, arrowEdge: .bottom) {
                     OptionsPopoverView(options: $manager.options, preferences: manager.preferences)
                 }
@@ -253,30 +248,17 @@ public struct OrbHubView: View {
                     Button {
                         manager.revealResultsInFinder()
                     } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: "folder")
-                                .font(.system(size: 10.5, weight: .medium))
-                            Text("Show in Finder")
-                                .font(.system(size: 12, weight: .medium))
-                        }
-                        .foregroundStyle(Color.primary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.28, lowPower: manager.preferences.effectiveLowPower)
+                        Label("Show in Finder", systemImage: "folder")
+                            .font(.system(size: 12, weight: .medium))
                     }
-                    .buttonStyle(.plain)
+                    .orbsGlassButton(prominent: true, lowPower: manager.preferences.effectiveLowPower)
+                    .controlSize(.regular)
 
-                    Button {
+                    Button("Done") {
                         manager.reset()
-                    } label: {
-                        Text("Done")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.secondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
                     }
-                    .buttonStyle(.plain)
+                    .orbsGlassButton(prominent: false, lowPower: manager.preferences.effectiveLowPower)
+                    .controlSize(.regular)
                 }
                 if let note = manager.partialFailureNote {
                     Text(note)

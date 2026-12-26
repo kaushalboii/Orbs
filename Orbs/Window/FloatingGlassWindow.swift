@@ -120,6 +120,7 @@ public enum OrbsGlassStyle: Sendable {
 /// - **macOS 14–15 / Xcode 16**: graceful `NSVisualEffectView` + `.ultraThinMaterial` fallback.
 public struct PureLiquidGlassModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let shape: S
     let style: OrbsGlassStyle
     let interactive: Bool
@@ -127,7 +128,7 @@ public struct PureLiquidGlassModifier<S: InsettableShape>: ViewModifier {
     let lowPower: Bool
 
     public func body(content: Content) -> some View {
-        if lowPower || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
+        if lowPower || reduceTransparency {
             content.background { lightweightSurface }
         } else {
             #if compiler(>=6.2)
@@ -182,6 +183,31 @@ public struct PureLiquidGlassModifier<S: InsettableShape>: ViewModifier {
 }
 
 public extension View {
+    /// Applies Apple's native **Liquid Glass** `.buttonStyle(.glass)` / `.glassProminent`
+    /// on macOS 26+, falling back cleanly on macOS 14–15 or when Low-Power / Reduce Transparency is active.
+    @ViewBuilder
+    func orbsGlassButton(prominent: Bool = false, lowPower: Bool = false) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *), !lowPower {
+            if prominent {
+                self.buttonStyle(.glassProminent)
+            } else {
+                self.buttonStyle(.glass)
+            }
+        } else {
+            self.buttonStyle(.plain)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 5)
+                .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: prominent ? 0.42 : 0.0, lowPower: lowPower)
+        }
+        #else
+        self.buttonStyle(.plain)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 5)
+            .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: prominent ? 0.42 : 0.0, lowPower: lowPower)
+        #endif
+    }
+
     /// Applies **pure, native macOS Liquid Glass** with zero milky fills obscuring refraction.
     /// Automatically falls back to lightweight surfaces when `lowPower` or macOS Reduce Transparency is active.
     func orbsLiquidGlass<S: InsettableShape>(

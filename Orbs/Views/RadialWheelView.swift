@@ -140,18 +140,9 @@ public struct RadialWheelView: View {
                             in: sliceShape,
                             style: glassPreset == .clear ? .clear : .regular,
                             interactive: available,
-                            emphasis: isHovered && available ? 0.50 : (glassPreset == .tinted ? 0.36 : 0.0),
+                            emphasis: isHovered && available ? 0.48 : (glassPreset == .tinted ? 0.36 : 0.0),
                             lowPower: lowPower
                         )
-                        .overlay {
-                            if isHovered && available {
-                                sliceShape
-                                    .strokeBorder(
-                                        colorScheme == .dark ? Color.white.opacity(0.42) : Color.white.opacity(0.82),
-                                        lineWidth: 0.85
-                                    )
-                            }
-                        }
                         .offset(
                             x: cos(midRadians) * liftOffset,
                             y: sin(midRadians) * liftOffset

@@ -136,7 +136,14 @@ public struct OptionsPopoverView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .orbsLiquidGlass(in: RoundedRectangle(cornerRadius: 8, style: .continuous), style: .regular, interactive: true, emphasis: 0.0, lowPower: preferences.effectiveLowPower)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5)
+                )
             }
 
             Divider()

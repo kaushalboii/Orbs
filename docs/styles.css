@@ -636,7 +636,15 @@ html[data-theme="dark"] .wheel-sub { fill: #f5f5f7; }
 .orb-window.is-ready .dismiss-orb { opacity: 1; transform: scale(1); pointer-events: auto; }
 
 .orb-bar { margin-top: -10px; min-height: 34px; display: flex; gap: 6px; align-items: center; justify-content: center; z-index: 8; }
-.orb-pill { border: 0.75px solid var(--glass-rim); background: var(--glass-tint); backdrop-filter: blur(22px) saturate(190%); -webkit-backdrop-filter: blur(22px) saturate(190%); box-shadow: 0 8px 22px rgba(10, 18, 36, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65); color: var(--mb-fg); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 500; cursor: pointer; transition: transform 0.2s var(--ease-expo), background 0.16s ease; }
+.orb-pill {
+  border: 0.75px solid var(--glass-rim);
+  background: var(--glass-tint);
+  backdrop-filter: url(#orbsLiquidLens) blur(6px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(210%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14), inset 0 1px 1.5px rgba(255, 255, 255, 0.72);
+  color: var(--mb-fg); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: transform 0.2s var(--ease-expo), background 0.16s ease;
+}
 .orb-pill:hover { transform: translateY(-1px); background: var(--glass-hover); }
 .orb-pill.active { background: var(--btn-bg); color: var(--btn-fg); border-color: transparent; }
 
@@ -786,8 +794,29 @@ kbd { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
 .ac-footer-links a { color: var(--ac-ink); opacity: 0.78; text-decoration: none; }
 .ac-footer-links a:hover { opacity: 1; text-decoration: underline; }
 
+/* Apple Accessibility: honor system Reduce Transparency & Reduce Motion */
+@media (prefers-reduced-transparency: reduce) {
+  .lg-orb, .lg-surface, .lg-popover, .wheel-slice-glass, .ac-nav, .orb-pill {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(250, 250, 252, 0.94) !important;
+  }
+  html[data-theme="dark"] .ac-nav,
+  .mac-screen[data-backdrop="graphite"] .lg-orb,
+  .mac-screen[data-backdrop="obsidian"] .lg-orb,
+  .mac-screen[data-backdrop="graphite"] .wheel-slice-glass,
+  .mac-screen[data-backdrop="obsidian"] .wheel-slice-glass,
+  .mac-screen[data-backdrop="graphite"] .lg-surface,
+  .mac-screen[data-backdrop="obsidian"] .lg-surface,
+  .mac-screen[data-backdrop="graphite"] .lg-popover,
+  .mac-screen[data-backdrop="obsidian"] .lg-popover,
+  .mac-screen[data-backdrop="graphite"] .orb-pill,
+  .mac-screen[data-backdrop="obsidian"] .orb-pill {
+    background: rgba(24, 24, 28, 0.94) !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .orb-pulse-ring { animation: none !important; }
+  .orb-pulse-ring, .bk { animation: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 @media (max-width: 1080px) {

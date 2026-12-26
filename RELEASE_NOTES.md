@@ -1,3 +1,22 @@
+# Orbs v1.0.10 — Official Apple Adopting Liquid Glass API Alignment
+
+Brings **Orbs** into full alignment with Apple's official **Adopting Liquid Glass** documentation across both SwiftUI/AppKit and the live website.
+
+## What Changed in v1.0.10
+
+- **Native Apple `.buttonStyle(.glass)` & `.buttonStyle(.glassProminent)` (`FloatingGlassWindow.swift`, `OrbHubView.swift`, `OnboardingGlassView.swift`):**
+  - Replaced custom capsule glass wrappers on action pills (`Remove Background`, `Options…`, `Show in Finder`, `Done`) and the onboarding `Continue` button with Apple's official macOS 26 `.buttonStyle(.glass)` and `.buttonStyle(.glassProminent)` button styles.
+- **Zero Overlaid / Double-Stacked Glass (`RadialWheelView.swift`, `OptionsPopoverView.swift`):**
+  - Removed the manual `strokeBorder` hover overlay on `RadialWheelView` slices so Apple's native Liquid Glass specular hover rim shines unblocked.
+  - Replaced the nested glass container around `Destination` inside `OptionsPopoverView` with a clean semantic translucent row inside the native macOS 26 Liquid Glass popover.
+- **Reactive System Accessibility (`FloatingGlassWindow.swift`, `styles.css`):**
+  - Switched `PureLiquidGlassModifier` to reactive `@Environment(\.accessibilityReduceTransparency)` so toggling **Reduce Transparency** in System Settings updates Orbs instantaneously live.
+  - Added `@media (prefers-reduced-transparency: reduce)` and extended `prefers-reduced-motion` to drifting bokeh on the website.
+- **Unified Functional Glass Layer (Website):**
+  - Extended optical Liquid Glass refraction (`url(#orbsLiquidLens)`) to action pills alongside the center orb and every radial wheel slice.
+
+---
+
 # Orbs v1.0.9 — Sculpted Liquid Glass Icon, Per-Slice Wheel Refraction & Enhanced Glass Pooling
 
 Brings real optical Liquid Glass inside the **logo**, **every radial wheel slice**, and the **idle orb aperture** across both the macOS 26.2 app and the live website.

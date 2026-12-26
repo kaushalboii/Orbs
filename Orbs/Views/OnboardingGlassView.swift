@@ -83,19 +83,19 @@ public struct OnboardingGlassView: View {
                     .overlay(Capsule().strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.5))
             }
 
-            // Primary Continue button
+            // Primary Continue button (native macOS 26 .buttonStyle(.glassProminent))
             Button(action: {
                 preferences.hasCompletedSetup = true
                 onFinish()
             }) {
                 Text("Continue")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(Color.primary))
+                    .padding(.vertical, 3)
             }
-            .buttonStyle(.plain)
+            .orbsGlassButton(prominent: true, lowPower: preferences.effectiveLowPower)
+            .controlSize(.large)
+            .tint(Color.primary)
         }
         .padding(20)
         .frame(width: 316)
