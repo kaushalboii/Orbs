@@ -1,262 +1,302 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self';" />
-  <title>Orbs — File Converter for macOS</title>
-  <meta name="description" content="100% offline macOS file converter in pure native Liquid Glass. Convert PNG, JPG, SVG, HEIC, AVIF, PDF, TIFF, ICNS, ICO, GIF, BMP, PSD, TGA, JP2, EXR + Vision background removal." />
+  <title>Orbs — Apple Liquid Glass Converter for macOS</title>
+  <meta name="description" content="Orbs is a 100% offline macOS file converter designed with native Liquid Glass, 16 formats, and on-device Vision background removal." />
   <link rel="icon" type="image/png" href="docs/assets/orbs-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#top">
-      <img src="docs/assets/orbs-icon.png" alt="Orbs" width="24" height="24" />
-      <span>Orbs</span>
-      <span class="ver">v1.0.5</span>
-    </a>
-    <nav class="topnav">
-      <a href="#demo">Live App</a>
-      <a href="#formats">16 Formats</a>
-      <a href="#download">Download</a>
-    </nav>
-    <div class="top-actions">
-      <button id="themeBtn" class="chip-btn" type="button">Dark</button>
-      <a class="dl-btn" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download</a>
+  <!-- Signature 44px Apple Global Navigation Bar -->
+  <header class="ac-nav">
+    <div class="ac-nav-inner">
+      <a class="ac-brand" href="#top" aria-label="Orbs Home">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="3.4"></circle>
+        </svg>
+        <span>Orbs</span>
+      </a>
+      <nav class="ac-links" aria-label="Global">
+        <a href="#overview">Overview</a>
+        <a href="#demo">Live Demo</a>
+        <a href="#liquid-glass">Liquid Glass</a>
+        <a href="#features">Features</a>
+        <a href="#formats">Formats</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <a class="ac-nav-cta" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download</a>
     </div>
   </header>
 
   <main id="top">
-    <section class="intro">
-      <h1>Convert files.<br /><span>Right on your desktop.</span></h1>
-      <p>An offline macOS converter designed with native Liquid Glass. Press <kbd>⌃⌘O</kbd> to show Orbs over any app, drop your files, and choose a format or Remove Background.</p>
+    <!-- ============================================================
+         BAND 1 — Full-Bleed Light Hero (apple.com/in signature)
+    ============================================================ -->
+    <section id="overview" class="hero-band band-light">
+      <div class="band-copy">
+        <h1 class="hero-title">Orbs</h1>
+        <p class="hero-sub">Convert files. In Liquid Glass.</p>
+        <p class="hero-meta">Offline. Private. 16 formats and background removal.</p>
+        <div class="cta-row">
+          <a class="ac-btn ac-btn-primary" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download</a>
+          <a class="ac-btn ac-btn-outline" href="#demo">Try live demo</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="docs/assets/orbs-hero-light.png" alt="Orbs native macOS Liquid Glass radial wheel" />
+      </div>
     </section>
 
-    <!-- LIVE INTERACTIVE macOS DESKTOP WITH REAL REFRACTIVE LIQUID GLASS -->
-    <section id="demo" class="desktop-wrap">
-      <div class="mac-frame" id="macFrame" aria-label="Live working Orbs macOS app">
-        <!-- Crisp high-contrast layered alpine SVG wallpaper (gives Liquid Glass real sharp detail to refract!) -->
-        <svg class="wallpaper-svg" id="wallpaperSvg" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="skyDay" x1="0" y1="0" x2="0.2" y2="1">
-              <stop offset="0%" stop-color="#6e93c9" />
-              <stop offset="46%" stop-color="#b8cce6" />
-              <stop offset="78%" stop-color="#f0e4db" />
-              <stop offset="100%" stop-color="#d4dce8" />
-            </linearGradient>
-            <linearGradient id="skyNight" x1="0" y1="0" x2="0.2" y2="1">
-              <stop offset="0%" stop-color="#070c18" />
-              <stop offset="48%" stop-color="#15213a" />
-              <stop offset="82%" stop-color="#2c354c" />
-              <stop offset="100%" stop-color="#101522" />
-            </linearGradient>
-            <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#5d7294" />
-              <stop offset="100%" stop-color="#8b9db8" />
-            </linearGradient>
-            <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2b3850" />
-              <stop offset="100%" stop-color="#51627e" />
-            </linearGradient>
-            <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#101622" />
-              <stop offset="100%" stop-color="#1f2839" />
-            </linearGradient>
-          </defs>
-          <rect class="wp-sky" width="1200" height="680" fill="url(#skyDay)" />
-          <!-- Crisp sunlit disc & thin architectural horizon rings -->
-          <circle class="wp-sun" cx="610" cy="240" r="88" fill="#ffffff" opacity="0.92" />
-          <circle cx="610" cy="240" r="165" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.35" />
-          <circle cx="610" cy="240" r="245" fill="none" stroke="#ffffff" stroke-width="0.75" opacity="0.22" />
-          <!-- Razor-sharp mountain silhouettes right behind the Orb so glass bends them vividly -->
-          <path d="M0 440 L150 320 L310 390 L495 255 L645 365 L820 278 L1015 372 L1200 295 L1200 680 L0 680 Z" fill="url(#mtnFar)" opacity="0.78" />
-          <path d="M0 490 L190 368 L365 442 L555 312 L740 432 L925 338 L1115 440 L1200 390 L1200 680 L0 680 Z" fill="url(#mtnMid)" opacity="0.90" />
-          <path d="M0 555 L215 450 L430 518 L635 418 L865 508 L1065 442 L1200 495 L1200 680 L0 680 Z" fill="url(#mtnNear)" />
-          <!-- Subtle diagonal glass-refraction stripes on foreground -->
-          <line x1="0" y1="538" x2="1200" y2="538" stroke="#ffffff" stroke-width="0.6" opacity="0.28" />
-          <line x1="0" y1="360" x2="1200" y2="360" stroke="#ffffff" stroke-width="0.5" opacity="0.16" />
-        </svg>
-
-        <!-- Authentic macOS Menu Bar -->
-        <div class="mac-menubar">
-          <div class="mb-left">
-            <span class="mb-apple"></span>
-            <strong>Finder</strong>
-            <span>File</span><span>Edit</span><span>View</span><span>Go</span>
-          </div>
-          <div class="mb-right">
-            <button type="button" id="mbOrbsBtn" class="mb-icon-btn" title="Summon / Hide Orbs (⌃⌘O)">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.4"></circle>
-              </svg>
-              <span>Orbs</span>
-            </button>
-            <span class="mb-key">⌃⌘O</span>
-            <span class="mb-clock" id="mbClock">12:00</span>
-          </div>
+    <!-- ============================================================
+         BAND 2 — Live Working Interactive macOS Desktop
+    ============================================================ -->
+    <section id="demo" class="hero-band band-silver">
+      <div class="band-copy tight">
+        <h2 class="sec-title">Try it on the desktop.</h2>
+        <p class="sec-sub">Drag a file onto the orb. Or drop your own photo.</p>
+        <div class="cta-row">
+          <button type="button" id="summonDemoBtn" class="ac-btn ac-btn-primary">Show / Hide (⌃⌘O)</button>
+          <button type="button" id="browseRealBtn" class="ac-btn ac-btn-outline">Open…</button>
+          <button type="button" id="quickBgDemoBtn" class="ac-btn ac-btn-outline">Remove Background</button>
+          <button type="button" id="themeBtn" class="ac-btn ac-btn-ghost">Dark Wallpaper</button>
         </div>
+      </div>
 
-        <!-- Output Folder Shelf (Downloads / Orbs) -->
-        <aside class="output-shelf lg-surface" id="outputShelf">
-          <div class="shelf-head">
-            <span class="shelf-title" id="shelfFolderName">Downloads / Orbs</span>
-            <span class="shelf-count" id="shelfCount">0</span>
+      <div class="desktop-container">
+        <div class="mac-frame" id="macFrame" aria-label="Interactive macOS Orbs simulator">
+          <svg class="wallpaper-svg" id="wallpaperSvg" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyDay" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#6e93c9" />
+                <stop offset="46%" stop-color="#b8cce6" />
+                <stop offset="78%" stop-color="#f0e4db" />
+                <stop offset="100%" stop-color="#d4dce8" />
+              </linearGradient>
+              <linearGradient id="skyNight" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#070c18" />
+                <stop offset="48%" stop-color="#15213a" />
+                <stop offset="82%" stop-color="#2c354c" />
+                <stop offset="100%" stop-color="#101522" />
+              </linearGradient>
+              <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5d7294" /><stop offset="100%" stop-color="#8b9db8" />
+              </linearGradient>
+              <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2b3850" /><stop offset="100%" stop-color="#51627e" />
+              </linearGradient>
+              <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#101622" /><stop offset="100%" stop-color="#1f2839" />
+              </linearGradient>
+            </defs>
+            <rect class="wp-sky" width="1200" height="680" fill="url(#skyDay)" />
+            <circle class="wp-sun" cx="610" cy="240" r="88" fill="#ffffff" opacity="0.92" />
+            <circle cx="610" cy="240" r="165" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.35" />
+            <circle cx="610" cy="240" r="245" fill="none" stroke="#ffffff" stroke-width="0.75" opacity="0.22" />
+            <path d="M0 440 L150 320 L310 390 L495 255 L645 365 L820 278 L1015 372 L1200 295 L1200 680 L0 680 Z" fill="url(#mtnFar)" opacity="0.78" />
+            <path d="M0 490 L190 368 L365 442 L555 312 L740 432 L925 338 L1115 440 L1200 390 L1200 680 L0 680 Z" fill="url(#mtnMid)" opacity="0.90" />
+            <path d="M0 555 L215 450 L430 518 L635 418 L865 508 L1065 442 L1200 495 L1200 680 L0 680 Z" fill="url(#mtnNear)" />
+          </svg>
+
+          <!-- macOS Menu Bar -->
+          <div class="mac-menubar">
+            <div class="mb-left">
+              <span class="mb-apple"></span>
+              <strong>Finder</strong>
+              <span>File</span><span>Edit</span><span>View</span><span>Go</span>
+            </div>
+            <div class="mb-right">
+              <button type="button" id="mbOrbsBtn" class="mb-icon-btn" title="Show / Hide Orbs (⌃⌘O)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.4"></circle>
+                </svg>
+                <span>Orbs</span>
+              </button>
+              <span class="mb-key">⌃⌘O</span>
+              <span class="mb-clock" id="mbClock">12:00</span>
+            </div>
           </div>
-          <div class="shelf-list" id="shelfList">
-            <div class="shelf-empty">Drop any file onto the orb</div>
-          </div>
-        </aside>
 
-        <!-- Crisp Draggable Desktop Files (canvas thumbnails generated on load) -->
-        <div class="desktop-files" id="desktopFiles"></div>
+          <!-- Destination Shelf -->
+          <aside class="output-shelf lg-surface" id="outputShelf">
+            <div class="shelf-head">
+              <span class="shelf-title" id="shelfFolderName">Downloads/Orbs</span>
+              <span class="shelf-count" id="shelfCount">0</span>
+            </div>
+            <div class="shelf-list" id="shelfList">
+              <div class="shelf-empty">Drop a file onto the orb</div>
+            </div>
+          </aside>
 
-        <!-- Live Floating Liquid Glass Orbs App -->
-        <div class="orb-window" id="orbWindow">
-          <input type="file" id="realFileInput" accept="image/*,.svg,.pdf,.avif" multiple hidden />
+          <!-- Draggable Desktop Files -->
+          <div class="desktop-files" id="desktopFiles"></div>
 
-          <div class="orb-arena" id="orbArena">
-            <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 388 388" role="group" aria-label="Format wheel"></svg>
-
-            <div class="center-orb lg-orb" id="centerOrb" role="button" tabindex="0" aria-label="Orbs hub">
-              <svg class="prog-ring" viewBox="0 0 132 132" aria-hidden="true">
-                <circle class="prog-track" cx="66" cy="66" r="62"></circle>
-                <circle class="prog-bar" id="progBar" cx="66" cy="66" r="62"></circle>
-              </svg>
-              <div class="orb-body" id="orbBody"></div>
+          <!-- Floating Liquid Glass Orbs App -->
+          <div class="orb-window" id="orbWindow">
+            <input type="file" id="realFileInput" accept="image/*,.svg,.pdf,.avif" multiple hidden />
+            <div class="orb-arena" id="orbArena">
+              <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 388 388" role="group" aria-label="Format wheel"></svg>
+              <div class="center-orb lg-orb" id="centerOrb" role="button" tabindex="0" aria-label="Orbs hub">
+                <svg class="prog-ring" viewBox="0 0 132 132" aria-hidden="true">
+                  <circle class="prog-track" cx="66" cy="66" r="62"></circle>
+                  <circle class="prog-bar" id="progBar" cx="66" cy="66" r="62"></circle>
+                </svg>
+                <div class="orb-body" id="orbBody"></div>
+              </div>
+              <button type="button" id="dismissBtn" class="dismiss-orb lg-surface" aria-label="Reset wheel" title="Esc">
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
             </div>
 
-            <button type="button" id="dismissBtn" class="dismiss-orb lg-surface" aria-label="Reset wheel" title="Esc">
-              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
+            <div class="orb-bar" id="orbBar"></div>
 
-          <div class="orb-bar" id="orbBar"></div>
-
-          <!-- Options Popover -->
-          <div class="options-pop lg-popover" id="optionsPop" hidden>
-            <div class="pop-row">
-              <div class="pop-head"><span>Quality</span><span id="qualVal" class="mono">85%</span></div>
-              <input type="range" id="qualSlider" min="10" max="100" step="5" value="85" />
-            </div>
-            <div class="pop-sep"></div>
-            <div class="pop-row">
-              <span class="pop-label">Image Size</span>
-              <div class="seg-group">
-                <button type="button" data-resize="original" class="seg active">Original</button>
-                <button type="button" data-resize="75" class="seg">75%</button>
-                <button type="button" data-resize="50" class="seg">50%</button>
-                <button type="button" data-resize="1080p" class="seg">1080p</button>
+            <!-- Options Popover -->
+            <div class="options-pop lg-popover" id="optionsPop" hidden>
+              <div class="pop-row">
+                <div class="pop-head"><span>Quality</span><span id="qualVal" class="mono">85%</span></div>
+                <input type="range" id="qualSlider" min="10" max="100" step="5" value="85" />
+              </div>
+              <div class="pop-sep"></div>
+              <div class="pop-row">
+                <span class="pop-label">Image Size</span>
+                <div class="seg-group">
+                  <button type="button" data-resize="original" class="seg active">Original</button>
+                  <button type="button" data-resize="75" class="seg">75%</button>
+                  <button type="button" data-resize="50" class="seg">50%</button>
+                  <button type="button" data-resize="1080p" class="seg">1080p</button>
+                </div>
+              </div>
+              <div class="pop-sep"></div>
+              <div class="pop-row pop-inline">
+                <div><span class="pop-label">Remove Background</span><small>On-device transparency cutout</small></div>
+                <label class="toggle"><input type="checkbox" id="bgPopToggle" /><span class="toggle-track"></span></label>
+              </div>
+              <div class="pop-sep"></div>
+              <div class="pop-row">
+                <div class="pop-head">
+                  <span>Destination</span>
+                  <select id="saveModeSelect" class="mini-select">
+                    <option value="Downloads/Orbs">Downloads/Orbs</option>
+                    <option value="Same as Original">Same as Original</option>
+                    <option value="Desktop/Orbs">Desktop/Orbs</option>
+                  </select>
+                </div>
               </div>
             </div>
-            <div class="pop-sep"></div>
-            <div class="pop-row pop-inline">
-              <div><span class="pop-label">Remove Background</span><small>On-device transparency cutout</small></div>
-              <label class="toggle"><input type="checkbox" id="bgPopToggle" /><span class="toggle-track"></span></label>
-            </div>
-            <div class="pop-sep"></div>
-            <div class="pop-row">
-              <div class="pop-head">
-                <span>Destination</span>
-                <select id="saveModeSelect" class="mini-select">
-                  <option value="Downloads/Orbs">Downloads/Orbs</option>
-                  <option value="Same as Original">Same as Original</option>
-                  <option value="Desktop/Orbs">Desktop/Orbs</option>
-                </select>
-              </div>
-            </div>
+
+            <div class="more-pop lg-popover" id="morePop" hidden></div>
           </div>
 
-          <!-- Extra Formats Menu Popover -->
-          <div class="more-pop lg-popover" id="morePop" hidden></div>
-        </div>
-
-        <!-- Crisp Monochrome macOS Dock -->
-        <div class="mac-dock lg-surface" aria-hidden="true">
-          <div class="dock-icon" title="Finder">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M12 4v16M8 10v1M16 10v1M9 15c1.8 1.4 4.2 1.4 6 0"/></svg>
-          </div>
-          <div class="dock-icon" title="Photos">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" opacity="0.5"/></svg>
-          </div>
-          <div class="dock-icon active-app" title="Orbs">
-            <img src="docs/assets/orbs-icon.png" alt="" width="34" height="34" />
-          </div>
-          <div class="dock-icon" title="Files">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-          </div>
-          <div class="dock-icon" title="Settings">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+          <!-- macOS Dock -->
+          <div class="mac-dock lg-surface" aria-hidden="true">
+            <div class="dock-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M12 4v16M8 10v1M16 10v1M9 15c1.8 1.4 4.2 1.4 6 0"/></svg></div>
+            <div class="dock-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" opacity="0.5"/></svg></div>
+            <div class="dock-icon active-app"><img src="docs/assets/orbs-icon.png" alt="" width="34" height="34" /></div>
+            <div class="dock-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+            <div class="dock-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
           </div>
         </div>
-      </div>
-
-      <div class="demo-controls">
-        <button type="button" id="summonDemoBtn" class="soft-pill">Show / Hide Orbs (<kbd>⌃⌘O</kbd>)</button>
-        <button type="button" id="browseRealBtn" class="soft-pill">Open…</button>
-        <button type="button" id="quickBgDemoBtn" class="soft-pill">Remove Background</button>
-        <button type="button" id="resetDesktopBtn" class="soft-pill">Reset</button>
+        <button type="button" id="resetDesktopBtn" class="text-link reset-link">Reset desktop simulator</button>
       </div>
     </section>
 
-    <!-- All 16 Formats Matrix -->
-    <section id="formats" class="section container">
-      <h2 class="sec-title">16 Formats + On-Device BG Removal</h2>
-      <p class="sec-sub">Primary 8 formats sit right on the wheel. Extended formats live inside <strong>More</strong>. Zero cloud uploads.</p>
-      <div class="fmt-grid">
-        <div class="fmt-chip"><strong>PNG</strong><span>Lossless · Alpha</span></div>
-        <div class="fmt-chip"><strong>JPG</strong><span>Compact photo</span></div>
-        <div class="fmt-chip"><strong>SVG</strong><span>Scalable vector wrap</span></div>
-        <div class="fmt-chip"><strong>HEIC</strong><span>Apple HEIF</span></div>
-        <div class="fmt-chip"><strong>AVIF</strong><span>Next-gen web</span></div>
-        <div class="fmt-chip"><strong>PDF</strong><span>Document + PDF→Image</span></div>
-        <div class="fmt-chip"><strong>TIFF</strong><span>Archival raster</span></div>
-        <div class="fmt-chip"><strong>ICNS</strong><span>macOS app icon</span></div>
-        <div class="fmt-chip muted"><strong>GIF</strong><span>Indexed (More)</span></div>
-        <div class="fmt-chip muted"><strong>BMP</strong><span>Bitmap (More)</span></div>
-        <div class="fmt-chip muted"><strong>ICO</strong><span>Windows icon (More)</span></div>
-        <div class="fmt-chip muted"><strong>WEBP</strong><span>Web (Browser / dynamic)</span></div>
-        <div class="fmt-chip muted"><strong>PSD</strong><span>Photoshop (More)</span></div>
-        <div class="fmt-chip muted"><strong>TGA</strong><span>Truevision (More)</span></div>
-        <div class="fmt-chip muted"><strong>JP2</strong><span>JPEG 2000 (More)</span></div>
-        <div class="fmt-chip muted"><strong>EXR</strong><span>HDR OpenEXR (More)</span></div>
+    <!-- ============================================================
+         BAND 3 — Full-Bleed Obsidian Dark Band
+    ============================================================ -->
+    <section id="liquid-glass" class="hero-band band-dark">
+      <div class="band-copy">
+        <h2 class="sec-title">Liquid Glass.</h2>
+        <p class="sec-sub">Built natively for macOS Tahoe.</p>
+        <div class="cta-row">
+          <a class="ac-btn ac-btn-primary" href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.5" target="_blank" rel="noopener">Learn more</a>
+          <a class="ac-btn ac-btn-outline-dark" href="https://github.com/kaushalboii/Orbs" target="_blank" rel="noopener">View source</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="docs/assets/orbs-hero-dark.png" alt="Orbs Dark Appearance Liquid Glass" />
       </div>
     </section>
 
-    <!-- Download & Verify -->
-    <section id="download" class="section container">
-      <div class="dl-card">
-        <div class="dl-left">
-          <img src="docs/assets/orbs-icon.png" alt="Orbs" width="60" height="60" class="dl-icon" />
-          <div>
-            <h2>Orbs v1.0.5 for macOS</h2>
-            <p>macOS 14 or later · Native Liquid Glass on macOS 26 · Vision background removal · <strong>39 / 39</strong> tests passed.</p>
-            <div class="dl-links">
-              <a class="dl-btn" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download Orbs-1.0.5.dmg</a>
-              <a class="chip-btn" href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.5" target="_blank" rel="noopener">Release &amp; Source</a>
-            </div>
-          </div>
+    <!-- ============================================================
+         BAND 4 — Signature apple.com/in 2×2 Promo Grid
+    ============================================================ -->
+    <section id="features" class="promo-grid">
+      <!-- Tile 1: Welcome Setup -->
+      <article class="promo-tile tile-silver">
+        <div class="tile-copy">
+          <h3>Destination Setup</h3>
+          <p>Choose a default folder once. Change it anytime.</p>
+          <a class="ac-link" href="https://github.com/kaushalboii/Orbs/blob/main/INSTALL.md" target="_blank" rel="noopener">Install Guide ›</a>
         </div>
-        <div class="dl-right">
-          <span class="cmd-label">Build locally with native macOS 26 Liquid Glass (Xcode 26+)</span>
-          <div class="cmd-box">
-            <code id="xattrCmd">xattr -cr /Applications/Orbs.app</code>
-            <button type="button" id="copyBtn" class="copy-btn">Copy</button>
-          </div>
-          <span class="sha-note">Local DMG SHA-256: <code>cbefeaea6d4ef3ea89cb3c6733520ef770ed036e2ed625b3bdfed50242eb0367</code></span>
+        <div class="tile-img">
+          <img src="docs/assets/orbs-onboarding-glass.png" alt="Orbs Welcome window" />
         </div>
-      </div>
+      </article>
+
+      <!-- Tile 2: Options & Background Removal -->
+      <article class="promo-tile tile-dark">
+        <div class="tile-copy">
+          <h3>Options &amp; Vision</h3>
+          <p>Quality, Image Size, Preserve Metadata, and Remove Background.</p>
+          <a class="ac-link-dark" href="#demo">Try live demo ›</a>
+        </div>
+        <div class="tile-img">
+          <img src="docs/assets/orbs-options-popover.png" alt="Orbs Options popover" />
+        </div>
+      </article>
+
+      <!-- Tile 3: Keyboard Shortcut -->
+      <article class="promo-tile tile-light" id="privacy">
+        <div class="tile-copy">
+          <h3>Show over any app.</h3>
+          <p>Press Control + Command + O anywhere. Zero Accessibility prompt.</p>
+        </div>
+        <div class="keycap-stage" aria-hidden="true">
+          <span class="ac-key">⌃</span>
+          <span class="ac-key">⌘</span>
+          <span class="ac-key">O</span>
+        </div>
+        <p class="tile-foot">100% offline. No cloud uploads. No telemetry.</p>
+      </article>
+
+      <!-- Tile 4: 16 Formats -->
+      <article class="promo-tile tile-silver" id="formats">
+        <div class="tile-copy">
+          <h3>16 Formats.</h3>
+          <p>Every native Apple format, ready on one clean wheel.</p>
+        </div>
+        <div class="mini-fmt-grid">
+          <span>PNG</span><span>JPG</span><span>SVG</span><span>HEIC</span>
+          <span>AVIF</span><span>PDF</span><span>TIFF</span><span>ICNS</span>
+          <span>GIF</span><span>BMP</span><span>ICO</span><span>WEBP</span>
+          <span>PSD</span><span>TGA</span><span>JP2</span><span>EXR</span>
+        </div>
+        <p class="tile-foot">39 / 39 automated engine and security tests passed.</p>
+      </article>
     </section>
   </main>
 
-  <footer class="footer container">
-    <span>Orbs v1.0.5 · MIT License · Zero network calls · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
-    <div class="foot-links">
-      <a href="https://github.com/kaushalboii/Orbs/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
-      <a href="https://github.com/kaushalboii/Orbs/blob/main/INSTALL.md" target="_blank" rel="noopener">Install</a>
-      <a href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">Releases</a>
+  <!-- Signature Apple-Style Footnotes & Hairline Footer -->
+  <footer class="ac-footer">
+    <div class="ac-footer-inner">
+      <div class="footnotes">
+        <p>1. Orbs v1.0.5 requires macOS 14.0 or later. Native <code>glassEffect</code> rendering requires macOS 26 (built with Xcode 26 or later); earlier versions use <code>NSVisualEffectView</code>. Background removal uses Apple's on-device Vision framework with zero network calls.</p>
+        <p>2. Release artifact: <strong>Orbs-1.0.5.dmg</strong> (ad-hoc signed, no Apple Developer account required). On first launch, run <code>xattr -cr /Applications/Orbs.app</code> or choose <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. Local Xcode 26.4 build SHA-256: <code>cbefeaea6d4ef3ea89cb3c6733520ef770ed036e2ed625b3bdfed50242eb0367</code>.</p>
+      </div>
+      <div class="ac-footer-bottom">
+        <span>Copyright © 2026 kaushalboii. MIT License.</span>
+        <div class="ac-footer-links">
+          <a href="https://github.com/kaushalboii/Orbs" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.5" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/kaushalboii/Orbs/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+          <a href="https://github.com/kaushalboii/Orbs/blob/main/INSTALL.md" target="_blank" rel="noopener">Install Guide</a>
+        </div>
+      </div>
     </div>
   </footer>
 

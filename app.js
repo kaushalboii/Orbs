@@ -181,7 +181,7 @@
   // Theme toggle
   function setTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    themeBtn.textContent = theme === 'light' ? 'Dark' : 'Light';
+    themeBtn.textContent = theme === 'light' ? 'Dark Wallpaper' : 'Light Wallpaper';
     try { localStorage.setItem('orbs-theme', theme); } catch {}
   }
   setTheme((() => { try { return localStorage.getItem('orbs-theme'); } catch { return null; } })() || 'light');
