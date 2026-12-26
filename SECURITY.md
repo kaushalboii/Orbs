@@ -24,13 +24,14 @@ Orbs is designed to be **100% offline, local, and minimal by construction**.
 - Output naming never silently overwrites existing files (`photo.jpg`, `photo 2.jpg`, …).
 
 ### 4. Metadata Privacy Control
-- Users can toggle **Strip EXIF** directly from the minimal Options popover to remove camera, GPS, and identifying metadata tags while preserving physical pixel orientation.
+- Users can toggle **Preserve Metadata** directly from the Options popover to keep or strip EXIF camera, GPS, and identifying metadata tags while preserving physical pixel orientation.
+- Includes Apple's official **`PrivacyInfo.xcprivacy`** privacy manifest (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`, `NSPrivacyAccessedAPICategoryUserDefaults` reason `CA92.1`).
 
 ### 5. Supply-Chain & Binary Integrity
 - Zero third-party Swift/CocoaPods/SPM/JS dependencies.
 - Release DMGs include verified **`.sha256`** checksums:
   ```bash
-  shasum -a 256 -c Orbs-1.0.2.dmg.sha256
+  shasum -a 256 -c Orbs-1.0.8.dmg.sha256
   ```
 - Ad-hoc signature verification:
   ```bash

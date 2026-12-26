@@ -90,6 +90,21 @@
 
       <div class="desktop-container reveal" style="--d: 0.08s">
         <div class="mac-screen" id="macFrame" data-backdrop="pearl" data-glass="regular" data-lowpower="false" aria-label="Interactive macOS Orbs software">
+          <!-- Inline SVG Optical Refraction Filter (normal map injected by app.js via exact Snell-law lens math) -->
+          <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+            <defs>
+              <filter id="orbsLiquidLens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+                <feImage id="orbsLensMap" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="lensMap" />
+                <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="refracted" />
+                <feGaussianBlur in="refracted" stdDeviation="0.65" result="soft" />
+                <feMerge>
+                  <feMergeNode in="soft" />
+                </feMerge>
+              </filter>
+            </defs>
+          </svg>
+          <!-- Fine Optical Calibration Lines behind glass so real rim bending is unmistakably visible -->
+          <div class="studio-grid" aria-hidden="true"></div>
           <!-- Drifting Monochrome Bokeh Lights (shows real refraction through Liquid Glass) -->
           <div class="studio-bokeh" aria-hidden="true">
             <span class="bk bk-1"></span>

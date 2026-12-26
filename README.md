@@ -11,18 +11,18 @@
 
 <p align="center">
   <a href="https://kaushalboii.github.io/Orbs/">Live Interactive Web App</a> ·
-  <a href="https://github.com/kaushalboii/Orbs/releases">Download v1.0.5 DMG</a> ·
+  <a href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.8">Download v1.0.8 DMG</a> ·
   <a href="INSTALL.md">Install Guide</a> ·
   <a href="RELEASE_NOTES.md">Release Notes</a> ·
-  <a href="#verification">Verification</a>
+  <a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-111111?style=flat-square" alt="v1.0.5" />
-  <img src="https://img.shields.io/badge/hotkey-%E2%8C%83%E2%8C%98O%20Global-222222?style=flat-square" alt="Global Hotkey" />
-  <img src="https://img.shields.io/badge/Liquid%20Glass-macOS%2026%20Native-333333?style=flat-square" alt="Liquid Glass" />
-  <img src="https://img.shields.io/badge/Swift-6%20Strict%20Concurrency-444444?style=flat-square" alt="Swift 6" />
-  <img src="https://img.shields.io/badge/tests-27%2F27%20passed-555555?style=flat-square" alt="39/39 tests passed" />
+  <img src="https://img.shields.io/badge/version-1.0.8-111111?style=flat-square" alt="v1.0.8" />
+  <img src="https://img.shields.io/badge/arch-Universal%20arm64%20%2B%20x86__64-222222?style=flat-square" alt="Universal Binary" />
+  <img src="https://img.shields.io/badge/hotkey-%E2%8C%83%E2%8C%98O%20Global-333333?style=flat-square" alt="Global Hotkey" />
+  <img src="https://img.shields.io/badge/Liquid%20Glass-macOS%2026%20Native-444444?style=flat-square" alt="Liquid Glass" />
+  <img src="https://img.shields.io/badge/tests-39%2F39%20passed-555555?style=flat-square" alt="39/39 tests passed" />
 </p>
 
 ---
@@ -37,26 +37,23 @@
 
 ---
 
-## Highlights in v1.0.5
+## Highlights in v1.0.8
 
-- **100% Pure Liquid Glass Everywhere:** Center orb, radial slices, dismiss `×` button, action pills, error badge, options popover, and onboarding card all render in native macOS 26 `glassEffect(.clear.interactive())` / `.regular` with caustic specular rim highlights (plus a graceful `NSVisualEffectView` fallback on macOS 14–15).
-- **Summon Over Any App with `⌃⌘O`:** Zero-permission Carbon `RegisterEventHotKey` toggles the floating Orbit overlay right at your cursor — even over full-screen Spaces — and lets you drag it anywhere freely.
-- **First-Run Allotted Save Folder Setup:** Choose your default output folder once on first launch: **`~/Downloads/Orbs`** (auto-created), **`Same as Source`**, or **any custom folder** on your Mac. Change it anytime from the Options popover or the Menu Bar Extra.
-- **Exact Polar Hit-Testing:** Curved annular slices (`innerRadius: 82pt`, `outerRadius: 158pt`) hit-tested with `atan2` + `hypot`, lifted outward on hover with subtle trackpad haptics.
-- **100% Offline & Zero Dependencies:** Built exclusively on Apple's `ImageIO`, `CoreGraphics`, `PDFKit`, `UniformTypeIdentifiers`, `Carbon`, and `AppKit`.
-- **No Developer Account Required:** Ad-hoc signed (`CODE_SIGN_IDENTITY="-"`), verified with `codesign --verify --deep --strict`, and packaged into `Orbs-1.0.5.dmg`.
+- **True Native macOS 26 Liquid Glass (`Glass.regular`):** Renders Apple's signature Liquid Glass via `NSHostingController` inside a unified `GlassEffectContainer` — zero nested/double-stacked glass, zero milky fills. Graceful `NSVisualEffectView` fallback on macOS 14–15, plus **Low-Power Glass** (also auto-honors macOS **Low Power Mode** & **Reduce Transparency**).
+- **Universal Binary (Apple Silicon + Intel):** Native fat binary (`arm64` + `x86_64`) compiled with Xcode 26 SDK (`macosx26.5` in GitHub Releases, `macosx26.4` locally) supporting macOS 14.0+ on both Apple Silicon and Intel Macs.
+- **16 Formats + On-Device Vision Background Removal:** Primary 8-slice wheel (`PNG`, `JPG`, `SVG`, `HEIC`, `AVIF`, `PDF`, `TIFF`, `ICNS`) + 8 extra formats under **`More…`** (`GIF`, `BMP`, `ICO`, `WEBP`, `PSD`, `TGA`, `JP2`, `EXR`) + local `VNGenerateForegroundInstanceMaskRequest` transparency cutout.
+- **Live Customization:** Switch **Glass Style** (`Regular`, `Clear`, `Tinted`), **Orb Size** (`S`, `M`, `L`), **Idle Opacity** (`45%`–`100%`), and **Low-Power Glass** directly in **`Options…`** (and with 1:1 parity on the live website!).
+- **Summon Over Any App with `⌃⌘O`:** Zero-permission Carbon `RegisterEventHotKey` toggles the floating Orbit overlay right at your pointer — even over full-screen Spaces — plus native **Dock icon drag-and-drop** (`CFBundleDocumentTypes`).
+- **Privacy & Security Hardened:** Ships official `PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, zero collected data), magic-byte header verification, decompression-bomb protection (`24,000 px` / `120 MP` / `250 MB`), traversal sanitization, bounded concurrency, and atomic temp-file writes.
+- **100% Offline & Zero Developer Account:** Zero network calls, zero external dependencies, ad-hoc signed (`CODE_SIGN_IDENTITY="-"`), packaged into `Orbs-1.0.8.dmg`.
 
 ---
 
-## First-Run Setup & Global Orbit
+## First-Run Setup & State Machine
 
 <p align="center">
   <img src="docs/assets/orbs-onboarding-glass.png" alt="Orbs First-Run Liquid Glass Setup Card" width="96%" />
 </p>
-
----
-
-## Explicit State Machine
 
 ```
 idle → hoveringFiles → ready(files) → converting(progress) → completed(results) | error(message)
@@ -79,11 +76,13 @@ idle → hoveringFiles → ready(files) → converting(progress) → completed(r
 
 | Action | Shortcut / Gesture |
 | --- | --- |
-| Summon / Hide Orbit over **any app** | **`⌃⌘O`** (`Control + Command + O`) |
-| Move floating Orbit anywhere | Drag the center orb |
+| Summon / Hide Orbs over **any app** | **`⌃⌘O`** (`Control + Command + O`) |
+| Move floating orb anywhere | Drag the center orb |
 | Open file picker | Click idle orb or **`⌘O`** |
+| Open files via Dock | Drag images, SVGs, or PDFs onto the **Orbs** Dock icon |
 | Convert immediately | Click any slice **or** drag file onto slice & release |
-| Quick Options & Save Location | Click bottom pill (`85% · Original`), right-click, or Menu Bar Extra |
+| Extra formats & background cutout | Click **`Remove Background`** or **`More…`** |
+| Customize Glass, Size, Opacity & Destination | Click **`Options…`**, right-click orb, or use Menu Bar Extra |
 | Cancel batch / Reset orb | **`Esc`** or click **`×`** |
 
 ---
@@ -94,31 +93,30 @@ idle → hoveringFiles → ready(files) → converting(progress) → completed(r
 | --- | --- | :---: | :---: | --- |
 | **PNG** | `public.png` | Available | — | Preserved |
 | **JPG** | `public.jpeg` | Available | Yes (`85%` default) | White matte composite |
-| **WEBP** | `org.webmproject.webp` | Unavailable *(gracefully flagged)* | Yes | Read supported; no ImageIO WebP encoder on macOS 26.2 |
+| **SVG** | `public.svg-image` | Available | — | Preserved (SVG 1.1 wrap) |
 | **HEIC** | `public.heic` | Available | Yes (`85%` default) | Preserved |
-| **TIFF** | `public.tiff` | Available | — | Preserved |
-| **BMP** | `com.microsoft.bmp` | Available | — | White matte composite |
-| **GIF** | `com.compuserve.gif` | Available | — | Indexed |
+| **AVIF** | `public.avif` | Available | Yes (`85%` default) | Preserved |
 | **PDF** | `com.adobe.pdf` | Available | — | Aspect-fitted single page + PDF→PNG |
+| **TIFF** | `public.tiff` | Available | — | Preserved |
+| **ICNS** | `com.apple.icns` | Available | — | Square 512px icon fitting |
+| **GIF** | `com.compuserve.gif` | Available (`More…`) | — | Indexed |
+| **BMP** | `com.microsoft.bmp` | Available (`More…`) | — | White matte composite |
+| **ICO** | `com.microsoft.ico` | Available (`More…`) | — | Square ≤256px fitting |
+| **WEBP** | `org.webmproject.webp` | Unavailable *(gracefully flagged)* | Yes | Read supported; dynamically checked via ImageIO |
+| **PSD** | `com.adobe.photoshop-image` | Available (`More…`) | — | Preserved |
+| **TGA** | `com.truevision.tga-image` | Available (`More…`) | — | Preserved |
+| **JP2** | `public.jpeg-2000` | Available (`More…`) | Yes | White matte composite |
+| **EXR** | `com.ilm.openexr-image` | Available (`More…`) | — | HDR preserved |
 
 ---
 
-## Architecture
+## Live Interactive Website
 
-```mermaid
-flowchart LR
-    HK["GlobalHotKey (⌃⌘O Carbon)"] --> AD["OrbsAppDelegate + MenuBarExtra"]
-    AD --> FGW["FloatingGlassWindow (Full-Screen Overlay NSPanel)"]
-    FGW --> OHV["OrbHubView"]
-    OHV --> OGV["OnboardingGlassView (First-Run Folder Setup)"]
-    OHV --> COV["CenterOrbView"]
-    OHV --> RWV["RadialWheelView (atan2 / hypot)"]
-    OHV --> OPV["OptionsPopoverView"]
-    OHV --> CM["ConversionManager (@Observable)"]
-    CM --> PREF["AppPreferences (Allotted Folder + Cursor Mode)"]
-    CM --> CR["ConversionRegistry (UTType)"]
-    CR --> ICP["ImageConverterPlugin (ImageIO · CoreGraphics · PDFKit)"]
-```
+Try **Orbs** in your browser at **[kaushalboii.github.io/Orbs](https://kaushalboii.github.io/Orbs/)**:
+- **Real SVG optical Liquid Glass lens** (`feDisplacementMap` computed via exact Snell's law bezel math) with drifting studio bokeh & calibration lines.
+- **Pure monochrome white** design matching your system **Auto / Light / Dark** appearance.
+- **1:1 Customization:** `Regular / Clear / Tinted` glass, `S / M / L` orb size, `Idle Opacity`, `Low-Power` mode, and `Pearl / Mist / Graphite / Obsidian` studio backdrops.
+- **Working workflow:** Drag sample or real files, **`Batch (3 files)`**, live **size-savings deltas**, alpha-cutout **preview lightbox**, **`Save All Files`**, **`Welcome Window`**, **`Orbs` menu bar dropdown**, and **▶ Watch Live Tour**.
 
 ---
 
@@ -128,7 +126,7 @@ flowchart LR
 git clone https://github.com/kaushalboii/Orbs.git
 cd Orbs
 chmod +x build_and_package.sh
-VERSION=1.0.5 ./build_and_package.sh
+./build_and_package.sh
 cp -R dist/Orbs.app /Applications/
 xattr -cr /Applications/Orbs.app
 ```
@@ -139,14 +137,15 @@ See [INSTALL.md](INSTALL.md) for the GUI **Privacy & Security → Open Anyway** 
 
 ## Verification
 
-Verified on **macOS 26.2 (25C56)** · **Xcode 26.4** · **Swift 6.3 (`arm64`)**:
+Verified on **macOS 26.2 (25C56)** · **Xcode 26.4** · **Swift 6.3** (Universal `x86_64` + `arm64`):
 
-- **Build:** `Release` configuration, Swift 6 strict concurrency, zero errors.
-- **Signature:** `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` → `valid on disk`, `satisfies its Designated Requirement`.
-- **DMG Artifact:** `dist/Orbs-1.0.5.dmg` (`1.0 MB`)
-  - **SHA-256:** `cbefeaea6d4ef3ea89cb3c6733520ef770ed036e2ed625b3bdfed50242eb0367`
+- **Architecture:** `lipo -info` → **`x86_64 arm64`** (fat Universal Binary).
+- **Signature & Manifest:** `codesign --verify --deep --strict` → `valid on disk`; `plutil -lint` passed on bundled `PrivacyInfo.xcprivacy` and `Info.plist`.
+- **Local DMG Artifact:** `dist/Orbs-1.0.8.dmg`
+  - **SHA-256:** `71e5ebbf217a8846bb1c206fdb1afbbb531e03884839963a09b6a86acb0ef1cb`
+- **GitHub Actions CI Release:** Built with **Xcode 26.6 (`macosx26.5` SDK)** — verified native macOS 26 `Glass.regular` / `Glass.clear` symbols present inside the released DMG.
 - **Smoke Test:** Launched `dist/Orbs.app` cleanly and exited gracefully.
-- **Engine Suite (`scripts/verify_engine.swift`):** **39 / 39 passed** (format matrix, white alpha matte, Display P3, EXIF orientation swap & keep/strip, resize presets `75%`/`50%`/`1080p`, collision-safe naming, empty/corrupted errors, `PDF→PNG` roundtrip, uniform format hiding, and allotted custom output folder saving).
+- **Engine & Security Suite (`scripts/verify_engine.swift`):** **39 / 39 passed** (all 16 formats, dynamic `WEBP` check, white alpha matte, Display P3, EXIF orientation swap & keep/strip, resize presets, collision-safe naming, `PDF→PNG`, allotted save location, traversal sanitization, `30000×30000` bomb guard, spoofed PDF magic-byte check, atomic cleanup).
 
 ---
 

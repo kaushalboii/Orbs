@@ -263,6 +263,24 @@ body {
     linear-gradient(160deg, #16161a 0%, #0d0d10 52%, #050506 100%);
 }
 
+/* Subtle studio grid behind orb so optical edge refraction is unmistakably visible */
+.studio-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 30%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 30%, transparent 88%);
+}
+.mac-screen[data-backdrop="graphite"] .studio-grid,
+.mac-screen[data-backdrop="obsidian"] .studio-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+}
+.mac-screen[data-lowpower="true"] .studio-grid { opacity: 0; }
+
 /* Soft drifting monochrome bokeh orbs behind glass for genuine optical refraction */
 .studio-bokeh { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .bk { position: absolute; border-radius: 50%; filter: blur(42px); animation: bokeh-drift 18s ease-in-out infinite alternate; }
@@ -315,17 +333,25 @@ body {
 .lg-orb {
   position: relative;
   background:
-    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.52), transparent 50%),
-    radial-gradient(circle at 68% 86%, rgba(255, 255, 255, 0.22), transparent 50%),
+    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.56), transparent 48%),
+    radial-gradient(circle at 68% 86%, rgba(255, 255, 255, 0.24), transparent 50%),
     var(--glass-tint);
-  backdrop-filter: blur(12px) saturate(210%) contrast(1.06) brightness(1.08);
+  backdrop-filter: url(#orbsLiquidLens) blur(3px) saturate(190%) contrast(1.06) brightness(1.07);
   -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(1.06) brightness(1.08);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.90);
   box-shadow:
     0 28px 60px rgba(0, 0, 0, 0.18),
     0 6px 16px rgba(0, 0, 0, 0.08),
-    inset 0 2px 5px rgba(255, 255, 255, 0.82),
-    inset 0 -4px 10px rgba(0, 0, 0, 0.10);
+    inset 0 2px 6px rgba(255, 255, 255, 0.88),
+    inset 0 -4px 12px rgba(0, 0, 0, 0.12);
+}
+.lg-orb::after {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, transparent 42%, transparent 76%, rgba(255, 255, 255, 0.14) 100%);
+}
+.mac-screen[data-backdrop="graphite"] .lg-orb::after,
+.mac-screen[data-backdrop="obsidian"] .lg-orb::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 42%, transparent 78%, rgba(255, 255, 255, 0.08) 100%);
 }
 .lg-orb::before {
   content: ""; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none;
@@ -337,19 +363,19 @@ body {
   opacity: 0.84;
 }
 .mac-screen[data-glass="regular"] .lg-orb {
-  backdrop-filter: blur(20px) saturate(195%) contrast(1.06) brightness(1.08);
+  backdrop-filter: url(#orbsLiquidLens) blur(8px) saturate(200%) contrast(1.05) brightness(1.08);
   -webkit-backdrop-filter: blur(20px) saturate(195%) contrast(1.06) brightness(1.08);
   background:
-    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.56), transparent 50%),
-    rgba(255, 255, 255, 0.34);
-  border-color: rgba(255, 255, 255, 0.92);
+    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.58), transparent 48%),
+    rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.94);
 }
 .mac-screen[data-glass="regular"][data-backdrop="graphite"] .lg-orb,
 .mac-screen[data-glass="regular"][data-backdrop="obsidian"] .lg-orb {
   background:
-    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.24), transparent 52%),
-    rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.48);
+    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.26), transparent 50%),
+    rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.52);
 }
 .mac-screen[data-glass="regular"] .wheel-slice-path {
   fill: rgba(255, 255, 255, 0.40);

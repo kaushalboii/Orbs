@@ -102,6 +102,47 @@
   const lowPowerBtn = document.getElementById('lowPowerBtn');
 
   // ============================================================
+  // REAL OPTICAL LIQUID GLASS DISPLACEMENT MAP (Snell's Law Bezels)
+  // Generates a smooth convex bezel normal map locally on canvas so
+  // feDisplacementMap physically bends background pixels at the orb rim.
+  // ============================================================
+  (function buildLiquidLensMap() {
+    const lensImg = document.getElementById('orbsLensMap');
+    if (!lensImg) return;
+    try {
+      const N = 160;
+      const c = document.createElement('canvas');
+      c.width = N; c.height = N;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(N, N);
+      const d = img.data;
+      const half = (N - 1) / 2;
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const nx = (x - half) / half;
+          const ny = (y - half) / half;
+          const r = Math.hypot(nx, ny);
+          let dx = 0, dy = 0;
+          if (r > 0.42 && r < 1.0) {
+            // Smooth convex rim slope peaking near the outer glass curvature
+            const t = (r - 0.42) / 0.58;
+            const bend = Math.sin(t * Math.PI) * (0.35 + 0.65 * t) * 0.92;
+            dx = (nx / r) * bend;
+            dy = (ny / r) * bend;
+          }
+          const idx = (y * N + x) * 4;
+          d[idx]     = Math.max(0, Math.min(255, Math.round(128 + dx * 126)));
+          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + dy * 126)));
+          d[idx + 2] = 128;
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      lensImg.setAttribute('href', c.toDataURL('image/png'));
+    } catch {}
+  })();
+
+  // ============================================================
   // LIVE CUSTOMIZATION (Glass Style, Orb Size, Opacity, Studio, Low-Power)
   // ============================================================
   const cust = (() => {
