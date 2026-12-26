@@ -22,18 +22,20 @@ public struct OrbHubView: View {
         orbSize: OrbSizePreset = .standard
     ) -> CGSize {
         if showingOnboarding {
-            return CGSize(width: 372, height: 432)
+            return CGSize(width: 404, height: 472)
         }
         let s = orbSize.wheelScale
         switch state {
         case .ready:
-            return CGSize(width: (480 * s).rounded(), height: (516 * s).rounded())
+            // Generous margin on all 4 sides for lifted slices, Liquid Glass shadows & pill bar.
+            return CGSize(width: max(480, (512 * s).rounded()), height: max(516, (548 * s).rounded()))
         case .completed:
-            return CGSize(width: max(320, (290 * s).rounded()), height: max(280, (260 * s).rounded()))
+            return CGSize(width: max(340, (320 * s).rounded()), height: max(300, (290 * s).rounded()))
         case .error:
-            return CGSize(width: 280, height: 256)
+            return CGSize(width: max(300, (290 * s).rounded()), height: max(280, (276 * s).rounded()))
         case .idle, .hoveringFiles, .converting:
-            return CGSize(width: max(224, (244 * s).rounded()), height: max(224, (244 * s).rounded()))
+            // Plenty of room for 132pt orb + outer pulse ring + Liquid Glass shadow + bottom shortcut pill.
+            return CGSize(width: max(260, (276 * s).rounded()), height: max(284, (296 * s).rounded()))
         }
     }
 
@@ -65,7 +67,10 @@ public struct OrbHubView: View {
                             wheelAndOrbStack(isExpanded: isExpanded)
                             #endif
                         }
-                        .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
+                        .frame(
+                            width: isExpanded ? RadialWheelView.canvasSize : (CenterOrbView.diameter + 48),
+                            height: isExpanded ? RadialWheelView.canvasSize : (CenterOrbView.diameter + 48)
+                        )
 
                         // Render crisp SF Pro format names completely OUTSIDE GlassEffectContainer
                         // so macOS 26 glass compositing can NEVER blur or hide them behind slices.
@@ -83,7 +88,7 @@ public struct OrbHubView: View {
                         VStack {
                             Spacer()
                             bottomBar
-                                .padding(.bottom, 16)
+                                .padding(.bottom, 18)
                         }
                         .zIndex(30)
                     }
@@ -303,7 +308,7 @@ public struct OrbHubView: View {
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 5)
-            .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.14)
+            .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.14, lowPower: manager.preferences.effectiveLowPower)
             .transition(.opacity.combined(with: .scale(scale: 0.94)))
 
         case .hoveringFiles, .converting:
@@ -337,13 +342,16 @@ private final class OrbDropDelegate: DropDelegate {
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
         if case .ready = manager.state {
-            // Use live GeometryReader container size so polar hit-testing stays exact even mid-animation.
-            let localPoint = CGPoint(
-                x: info.location.x - (containerSize.width - RadialWheelView.canvasSize) / 2.0,
-                y: info.location.y - (containerSize.height - RadialWheelView.canvasSize) / 2.0
+            // Account for orbSize.wheelScale so polar hit-testing stays pixel-exact at S, M, and L.
+            let scale = max(0.5, manager.preferences.orbSize.wheelScale)
+            let cx = containerSize.width / 2.0
+            let cy = containerSize.height / 2.0
+            let unscaledPoint = CGPoint(
+                x: RadialWheelView.canvasSize / 2.0 + (info.location.x - cx) / scale,
+                y: RadialWheelView.canvasSize / 2.0 + (info.location.y - cy) / scale
             )
             let hit = RadialWheelView.hitTest(
-                point: localPoint,
+                point: unscaledPoint,
                 in: CGSize(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize),
                 formats: manager.targetFormats
             )

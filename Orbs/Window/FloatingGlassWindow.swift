@@ -32,7 +32,7 @@ public final class FloatingGlassWindow: NSPanel {
     public override var canBecomeKey: Bool { true }
     public override var canBecomeMain: Bool { true }
 
-    public func resizeKeepingCenter(to newSize: CGSize, animated: Bool = true) {
+    public func resizeKeepingCenter(to newSize: CGSize, animated: Bool = false) {
         let currentFrame = frame
         let center = CGPoint(x: currentFrame.midX, y: currentFrame.midY)
         let targetFrame = clampedFrame(centeredAt: center, size: newSize, preferredScreen: screen)
@@ -42,14 +42,13 @@ public final class FloatingGlassWindow: NSPanel {
             return
         }
 
-        if animated {
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.28
-                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
-                animator().setFrame(targetFrame, display: true)
-            }
-        } else {
-            setFrame(targetFrame, display: true)
+        // Apply immediately without animating NSPanel.frame so macOS 26's Liquid Glass
+        // Metal backing surface never stays stuck clipped at the previous window size.
+        setFrame(targetFrame, display: true)
+        if let cv = contentView {
+            cv.frame = NSRect(origin: .zero, size: targetFrame.size)
+            cv.needsLayout = true
+            cv.layoutSubtreeIfNeeded()
         }
         invalidateShadow()
     }

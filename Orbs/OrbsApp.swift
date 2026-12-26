@@ -154,11 +154,17 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Use NSHostingController with empty sizingOptions so AppKit never locks
-        // the borderless panel to its idle 244x244 frame during wheel expansion.
+        // the borderless panel to an undersized frame, and enforce contentView frame explicitly.
         let controller = NSHostingController(rootView: rootView)
         controller.sizingOptions = []
         window.contentViewController = controller
+        window.setContentSize(initialSize)
         window.setFrame(NSRect(origin: origin, size: initialSize), display: true)
+        if let cv = window.contentView {
+            cv.frame = NSRect(origin: .zero, size: initialSize)
+            cv.needsLayout = true
+            cv.layoutSubtreeIfNeeded()
+        }
         window.orderFrontRegardless()
         window.makeKey()
         self.panel = window

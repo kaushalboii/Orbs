@@ -1,3 +1,21 @@
+# Orbs v1.0.13 — Eliminate Idle & Expanded Glass Clipping, Full Bug Audit
+
+Mathematically eliminates the right/bottom edge cut on the idle orb and expanded radial wheel, fixes `S`/`L` drag-to-slice hit-testing, and rolls in the hardened `revealResultsInFinder()` check.
+
+## What Changed in v1.0.13
+
+- **Fixed Idle Orb Right/Bottom Edge Cut (`OrbHubView.swift`):**
+  - Previously, `GlassEffectContainer` was fixed at `372×372` even while the panel was `244×244` (`372/2 + 66 = 252 > 244`), slicing off the orb's right & bottom edges and hiding the `⌃⌘O` pill.
+  - Dynamically frames `GlassEffectContainer` to `180×180` when idle and `372×372` when expanded, with generous panel margins across every state (`idle: 276×296`, `ready: 512×548`, `completed: 340×300`, `error: 300×280`, `onboarding: 404×472`).
+- **Crisp Immediate Panel Resizing (`FloatingGlassWindow.swift`, `OrbsApp.swift`):**
+  - Replaced animated `animator().setFrame(...)` on borderless `NSPanel` with immediate `setFrame` + explicit `contentView.frame` + `layoutSubtreeIfNeeded()` + `invalidateShadow()` so macOS 26's Liquid Glass Metal backing never stays clipped to an older size.
+- **Additional Bug Fixes:**
+  - Accounted for `orbSize.wheelScale` inside `OrbDropDelegate.dropUpdated` so drag-to-slice hit-testing stays pixel-exact at **`S`**, **`M`**, and **`L`**.
+  - Passed `lowPower` and `.regular` style cleanly to the `.error` pill.
+  - Hardened `ConversionManager.revealResultsInFinder()` (`NSApp.activate`, `fileExists` check, folder fallback).
+
+---
+
 # Orbs v1.0.12 — Crisp Unblurred Wheel Labels, Single More Chevron & High-Contrast Glass Pills
 
 Fixes blurry format names behind macOS 26 Liquid Glass slices, removes the duplicate chevron on `More…`, and sharpens bottom pill contrast.
