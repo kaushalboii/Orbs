@@ -67,11 +67,25 @@ public struct OrbHubView: View {
                         }
                         .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
 
+                        // Render crisp SF Pro format names completely OUTSIDE GlassEffectContainer
+                        // so macOS 26 glass compositing can NEVER blur or hide them behind slices.
+                        if isExpanded {
+                            RadialWheelLabelsLayer(
+                                formats: manager.targetFormats,
+                                hoveredFormat: manager.hoveredFormat
+                            )
+                            .scaleEffect(manager.preferences.orbSize.wheelScale)
+                            .animation(.spring(response: 0.34, dampingFraction: 0.80), value: manager.preferences.orbSize)
+                            .transition(.opacity)
+                            .zIndex(20)
+                        }
+
                         VStack {
                             Spacer()
                             bottomBar
-                                .padding(.bottom, isExpanded ? 16 : 16)
+                                .padding(.bottom, 16)
                         }
+                        .zIndex(30)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.opacity)
@@ -189,7 +203,7 @@ public struct OrbHubView: View {
                 .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
 
         case .ready:
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Button {
                     manager.options.removeBackground.toggle()
                     Haptics.performAlignment()
@@ -199,6 +213,7 @@ public struct OrbHubView: View {
                         systemImage: manager.options.removeBackground ? "person.crop.circle.badge.checkmark" : "person.crop.circle"
                     )
                     .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Color.primary)
                 }
                 .orbsGlassButton(
                     prominent: manager.options.removeBackground,
@@ -216,18 +231,15 @@ public struct OrbHubView: View {
                         .disabled(!fmt.isEncoderAvailable)
                     }
                 } label: {
-                    HStack(spacing: 3) {
-                        Text("More…")
-                            .font(.system(size: 11.5, weight: .medium))
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 9, weight: .semibold))
-                    }
-                    .foregroundStyle(Color.primary.opacity(0.88))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
+                    Text("More…")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Color.primary)
                 }
                 .menuStyle(.borderlessButton)
+                .menuIndicator(.visible)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 5)
+                .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
                 .fixedSize()
 
                 Button {
@@ -235,6 +247,7 @@ public struct OrbHubView: View {
                 } label: {
                     Label("Options…", systemImage: "slider.horizontal.3")
                         .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Color.primary)
                 }
                 .orbsGlassButton(
                     prominent: manager.isOptionsPresented,

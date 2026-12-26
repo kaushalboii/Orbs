@@ -56,6 +56,10 @@ public struct SliceShape: InsettableShape {
 /// Interactive radial format wheel surrounding the center orb.
 /// Uses exact trigonometric hit-testing (`atan2` + `hypot`) so pointer hover and
 /// drag-to-slice-and-release follow every curved annular segment with zero bounding-box overlap.
+///
+/// NOTE (macOS 26 Liquid Glass): Glass shapes are rendered via `RadialWheelGlassLayer`
+/// inside `GlassEffectContainer`, while text labels are rendered via `RadialWheelLabelsLayer`
+/// **outside** `GlassEffectContainer` so system glass compositing never blurs or occludes labels.
 public struct RadialWheelView: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -89,36 +93,7 @@ public struct RadialWheelView: View {
     }
 
     public var body: some View {
-        slicesLayer
-            .frame(width: Self.canvasSize, height: Self.canvasSize)
-        .contentShape(Circle())
-        .onContinuousHover(coordinateSpace: .local) { phase in
-            switch phase {
-            case .active(let point):
-                let hit = Self.hitTest(
-                    point: point,
-                    in: CGSize(width: Self.canvasSize, height: Self.canvasSize),
-                    formats: formats
-                )
-                onHoverChange(hit)
-            case .ended:
-                onHoverChange(nil)
-            }
-        }
-        .onTapGesture(coordinateSpace: .local) { point in
-            if let hit = Self.hitTest(
-                point: point,
-                in: CGSize(width: Self.canvasSize, height: Self.canvasSize),
-                formats: formats
-            ), hit.isEncoderAvailable {
-                onSelect(hit)
-            }
-        }
-    }
-
-    private var slicesLayer: some View {
         ZStack {
-            // Pass 1: Pure Liquid Glass wedge shapes (separate from text so glass never occludes labels).
             ForEach(Array(formats.enumerated()), id: \.element.id) { index, format in
                 let angles = Self.angles(forIndex: index, count: formats.count)
                 let isHovered = hoveredFormat == format
@@ -152,46 +127,29 @@ public struct RadialWheelView: View {
                     .animation(.spring(response: 0.30, dampingFraction: 0.76), value: isHovered)
                     .help(available ? "Convert to \(format.displayName)" : "\(format.displayName) encoder unavailable on this macOS version")
             }
-
-            // Pass 2: Crisp SF Pro labels rendered ALWAYS cleanly above the glass layer.
-            ForEach(Array(formats.enumerated()), id: \.element.id) { index, format in
-                let angles = Self.angles(forIndex: index, count: formats.count)
-                let isHovered = hoveredFormat == format
-                let available = format.isEncoderAvailable
-                let midRadians = (angles.start.radians + angles.end.radians) / 2.0
-                let liftOffset: CGFloat = (isHovered && available) ? Self.hoverLift : 0
-                let labelRadius = (Self.innerRadius + Self.outerRadius) / 2.0 + liftOffset
-
-                VStack(spacing: 1.5) {
-                    Text(format.displayName)
-                        .font(.system(
-                            size: 12,
-                            weight: isHovered && available ? .semibold : .medium
-                        ))
-                        .tracking(0.2)
-                        .foregroundStyle(
-                            available
-                                ? Color.primary.opacity(isHovered ? 1.0 : 0.90)
-                                : Color.secondary.opacity(0.68)
-                        )
-
-                    if !available {
-                        Text("Unavailable")
-                            .font(.system(size: 9, weight: .regular))
-                            .foregroundStyle(Color.secondary.opacity(0.75))
-                    } else if isHovered {
-                        Text(format.subtitle)
-                            .font(.system(size: 9, weight: .regular))
-                            .foregroundStyle(Color.secondary)
-                            .transition(.opacity)
-                    }
-                }
-                .allowsHitTesting(false)
-                .position(
-                    x: Self.canvasSize / 2.0 + cos(midRadians) * labelRadius,
-                    y: Self.canvasSize / 2.0 + sin(midRadians) * labelRadius
+        }
+        .frame(width: Self.canvasSize, height: Self.canvasSize)
+        .contentShape(Circle())
+        .onContinuousHover(coordinateSpace: .local) { phase in
+            switch phase {
+            case .active(let point):
+                let hit = Self.hitTest(
+                    point: point,
+                    in: CGSize(width: Self.canvasSize, height: Self.canvasSize),
+                    formats: formats
                 )
-                .animation(.spring(response: 0.30, dampingFraction: 0.76), value: isHovered)
+                onHoverChange(hit)
+            case .ended:
+                onHoverChange(nil)
+            }
+        }
+        .onTapGesture(coordinateSpace: .local) { point in
+            if let hit = Self.hitTest(
+                point: point,
+                in: CGSize(width: Self.canvasSize, height: Self.canvasSize),
+                formats: formats
+            ), hit.isEncoderAvailable {
+                onSelect(hit)
             }
         }
     }
@@ -237,5 +195,69 @@ public struct RadialWheelView: View {
             return nil
         }
         return formats[index]
+    }
+}
+
+/// Crisp SF Pro format labels rendered **outside** `GlassEffectContainer` so macOS 26
+/// Liquid Glass compositing never blurs, washes out, or hides slice names.
+public struct RadialWheelLabelsLayer: View {
+    @Environment(\.colorScheme) private var colorScheme
+    public let formats: [ConversionFormat]
+    public let hoveredFormat: ConversionFormat?
+
+    public init(formats: [ConversionFormat], hoveredFormat: ConversionFormat?) {
+        self.formats = formats
+        self.hoveredFormat = hoveredFormat
+    }
+
+    public var body: some View {
+        ZStack {
+            ForEach(Array(formats.enumerated()), id: \.element.id) { index, format in
+                let angles = RadialWheelView.angles(forIndex: index, count: formats.count)
+                let isHovered = hoveredFormat == format
+                let available = format.isEncoderAvailable
+                let midRadians = (angles.start.radians + angles.end.radians) / 2.0
+                let liftOffset: CGFloat = (isHovered && available) ? RadialWheelView.hoverLift : 0
+                let labelRadius = (RadialWheelView.innerRadius + RadialWheelView.outerRadius) / 2.0 + liftOffset
+
+                VStack(spacing: 1.5) {
+                    Text(format.displayName)
+                        .font(.system(
+                            size: 12.5,
+                            weight: isHovered && available ? .bold : .semibold
+                        ))
+                        .tracking(0.25)
+                        .foregroundStyle(
+                            available
+                                ? (colorScheme == .dark ? Color.white : Color.black)
+                                : Color.primary.opacity(0.45)
+                        )
+                        .shadow(
+                            color: colorScheme == .dark ? Color.black.opacity(0.55) : Color.white.opacity(0.65),
+                            radius: 2,
+                            y: 0.5
+                        )
+
+                    if !available {
+                        Text("Unavailable")
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundStyle(Color.primary.opacity(0.52))
+                    } else if isHovered {
+                        Text(format.subtitle)
+                            .font(.system(size: 9.5, weight: .medium))
+                            .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.82) : Color.black.opacity(0.72))
+                            .transition(.opacity)
+                    }
+                }
+                .allowsHitTesting(false)
+                .position(
+                    x: RadialWheelView.canvasSize / 2.0 + cos(midRadians) * labelRadius,
+                    y: RadialWheelView.canvasSize / 2.0 + sin(midRadians) * labelRadius
+                )
+                .animation(.spring(response: 0.30, dampingFraction: 0.76), value: isHovered)
+            }
+        }
+        .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
+        .allowsHitTesting(false)
     }
 }

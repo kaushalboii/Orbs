@@ -11,14 +11,14 @@
 
 <p align="center">
   <a href="https://kaushalboii.github.io/Orbs/">Live Interactive Web App</a> ·
-  <a href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.11">Download v1.0.11 DMG</a> ·
+  <a href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.12">Download v1.0.12 DMG</a> ·
   <a href="INSTALL.md">Install Guide</a> ·
   <a href="RELEASE_NOTES.md">Release Notes</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.11-111111?style=flat-square" alt="v1.0.11" />
+  <img src="https://img.shields.io/badge/version-1.0.12-111111?style=flat-square" alt="v1.0.12" />
   <img src="https://img.shields.io/badge/arch-Universal%20arm64%20%2B%20x86__64-222222?style=flat-square" alt="Universal Binary" />
   <img src="https://img.shields.io/badge/hotkey-%E2%8C%83%E2%8C%98O%20Global-333333?style=flat-square" alt="Global Hotkey" />
   <img src="https://img.shields.io/badge/Liquid%20Glass-macOS%2026%20Native-444444?style=flat-square" alt="Liquid Glass" />
@@ -37,7 +37,7 @@
 
 ---
 
-## Highlights in v1.0.11
+## Highlights in v1.0.12
 
 - **True Native macOS 26 Liquid Glass (`Glass.regular`):** Renders Apple's signature Liquid Glass via `NSHostingController` inside a unified `GlassEffectContainer` — zero nested/double-stacked glass, zero milky fills. Graceful `NSVisualEffectView` fallback on macOS 14–15, plus **Low-Power Glass** (also auto-honors macOS **Low Power Mode** & **Reduce Transparency**).
 - **Universal Binary (Apple Silicon + Intel):** Native fat binary (`arm64` + `x86_64`) compiled with Xcode 26 SDK (`macosx26.5` in GitHub Releases, `macosx26.4` locally) supporting macOS 14.0+ on both Apple Silicon and Intel Macs.
@@ -45,7 +45,7 @@
 - **Live Customization:** Switch **Glass Style** (`Regular`, `Clear`, `Tinted`), **Orb Size** (`S`, `M`, `L`), **Idle Opacity** (`45%`–`100%`), and **Low-Power Glass** directly in **`Options…`** (and with 1:1 parity on the live website!).
 - **Summon Over Any App with `⌃⌘O`:** Zero-permission Carbon `RegisterEventHotKey` toggles the floating Orbit overlay right at your pointer — even over full-screen Spaces — plus native **Dock icon drag-and-drop** (`CFBundleDocumentTypes`).
 - **Privacy & Security Hardened:** Ships official `PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, zero collected data), magic-byte header verification, decompression-bomb protection (`24,000 px` / `120 MP` / `250 MB`), traversal sanitization, bounded concurrency, and atomic temp-file writes.
-- **100% Offline & Zero Developer Account:** Zero network calls, zero external dependencies, ad-hoc signed (`CODE_SIGN_IDENTITY="-"`), packaged into `Orbs-1.0.11.dmg`.
+- **100% Offline & Zero Developer Account:** Zero network calls, zero external dependencies, ad-hoc signed (`CODE_SIGN_IDENTITY="-"`), packaged into `Orbs-1.0.12.dmg`.
 
 ---
 
@@ -141,8 +141,8 @@ Verified on **macOS 26.2 (25C56)** · **Xcode 26.4** · **Swift 6.3** (Universal
 
 - **Architecture:** `lipo -info` → **`x86_64 arm64`** (fat Universal Binary).
 - **Signature & Manifest:** `codesign --verify --deep --strict` → `valid on disk`; `plutil -lint` passed on bundled `PrivacyInfo.xcprivacy` and `Info.plist`.
-- **Local DMG Artifact:** `dist/Orbs-1.0.11.dmg`
-  - **SHA-256:** `638d7c288fa278892b8f35bada692da39eeacff67066220e23876f56a8ca5e65`
+- **Local DMG Artifact:** `dist/Orbs-1.0.12.dmg`
+  - **SHA-256:** `adab9d3650bb61c294168127ca49cff5e2a8d340e35a96317b91432264dcc074`
 - **GitHub Actions CI Release:** Built with **Xcode 26.6 (`macosx26.5` SDK)** — verified native macOS 26 `Glass.regular` / `Glass.clear` symbols present inside the released DMG.
 - **Smoke Test:** Launched `dist/Orbs.app` cleanly and exited gracefully.
 - **Engine & Security Suite (`scripts/verify_engine.swift`):** **39 / 39 passed** (all 16 formats, dynamic `WEBP` check, white alpha matte, Display P3, EXIF orientation swap & keep/strip, resize presets, collision-safe naming, `PDF→PNG`, allotted save location, traversal sanitization, `30000×30000` bomb guard, spoofed PDF magic-byte check, atomic cleanup).

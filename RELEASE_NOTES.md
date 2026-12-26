@@ -1,3 +1,18 @@
+# Orbs v1.0.12 — Crisp Unblurred Wheel Labels, Single More Chevron & High-Contrast Glass Pills
+
+Fixes blurry format names behind macOS 26 Liquid Glass slices, removes the duplicate chevron on `More…`, and sharpens bottom pill contrast.
+
+## What Changed in v1.0.12
+
+- **Razor-Sharp Slice Labels (`RadialWheelView.swift`, `OrbHubView.swift`):**
+  - Split `RadialWheelLabelsLayer` completely **outside** `GlassEffectContainer` at `.zIndex(20)` so macOS 26's glass compositing layer never blurs, washes out, or hides `PNG`, `JPG`, `SVG`, `HEIC`, `AVIF`, `PDF`, `TIFF`, or `ICNS`.
+  - Used crisp full-contrast primary ink with subtle optical drop shadow for maximum legibility over both light and dark wallpapers.
+- **Fixed Double Chevron & Dimmed Pills (`OrbHubView.swift`):**
+  - Removed the redundant manual `chevron.down` icon inside `More…` so only one native menu indicator renders inside its Liquid Glass capsule.
+  - Applied explicit `.foregroundStyle(Color.primary)` on `Remove Background`, `More…`, and `Options…` pills so they stay bright and legible on floating panels.
+
+---
+
 # Orbs v1.0.11 — Fix Half-Clipped Radial Wheel & Merged Glass Slices
 
 Fixes both visual bugs seen when expanding the radial wheel on macOS 26.2 with real Liquid Glass enabled.
