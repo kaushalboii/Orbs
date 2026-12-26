@@ -446,7 +446,7 @@
         orbBody.innerHTML = `<span class="orb-pct">${state.progressLabel}</span><span class="orb-lbl">${state.activeFmt ? state.activeFmt.label : ''}</span>`;
         break;
       case 'completed':
-        orbBody.innerHTML = `<svg viewBox="0 0 32 24" width="28" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l8 8L29 3"/></svg><span class="orb-lbl">${state.savedItems.length > 1 ? `${state.savedItems.length} Saved` : 'Saved'}</span>`;
+        orbBody.innerHTML = `<svg viewBox="0 0 32 24" width="28" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l8 8L29 3"/></svg><span class="orb-lbl">${state.savedItems.length > 1 ? `${state.savedItems.length} Ready` : 'Ready'}</span>`;
         break;
       case 'error':
         orbBody.innerHTML = `<span class="orb-lbl">${state.errorMsg || 'Try Again'}</span>`;
@@ -479,18 +479,18 @@
       orbBar.append(bgBtn, moreBtn, optBtn);
     } else if (state.mode === 'completed') {
       const latest = state.savedItems[0];
-      const saveBtn = document.createElement('button');
-      saveBtn.type = 'button'; saveBtn.className = 'orb-pill active';
-      saveBtn.textContent = latest ? 'Preview Result' : 'Done';
-      saveBtn.addEventListener('click', () => latest && openPreview(latest));
       const dlBtn = document.createElement('button');
-      dlBtn.type = 'button'; dlBtn.className = 'orb-pill';
-      dlBtn.textContent = 'Save File';
+      dlBtn.type = 'button'; dlBtn.className = 'orb-pill active';
+      dlBtn.textContent = latest ? (latest.downloaded ? 'Downloaded ✓' : 'Download File') : 'Done';
       dlBtn.addEventListener('click', () => latest && triggerDownload(latest));
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button'; prevBtn.className = 'orb-pill';
+      prevBtn.textContent = 'Preview';
+      prevBtn.addEventListener('click', () => latest && openPreview(latest));
       const doneBtn = document.createElement('button');
       doneBtn.type = 'button'; doneBtn.className = 'orb-pill'; doneBtn.textContent = 'Done';
       doneBtn.addEventListener('click', resetOrb);
-      orbBar.append(saveBtn, dlBtn, doneBtn);
+      orbBar.append(dlBtn, prevBtn, doneBtn);
     }
   }
 
@@ -518,7 +518,8 @@
       const deltaHtml = item.deltaLabel ? ` · <span class="${deltaCls}">${item.deltaLabel}</span>` : '';
       row.innerHTML = `<button type="button" class="shelf-thumb-btn" title="Inspect preview"><img class="shelf-mini-thumb" src="${item.preview}" alt="" /></button><div class="shelf-info"><strong>${item.name}</strong><small>${fmtBytes(item.blob.size)}${deltaHtml}</small></div>`;
       row.querySelector('.shelf-thumb-btn').addEventListener('click', () => openPreview(item));
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'shelf-dl'; btn.textContent = 'Save';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'shelf-dl';
+      btn.textContent = item.downloaded ? 'Saved ✓' : 'Download';
       btn.addEventListener('click', () => triggerDownload(item));
       row.appendChild(btn); shelfList.appendChild(row);
     });
@@ -606,9 +607,28 @@
     ps(`trailer\n<< /Size ${offs.length} /Root 1 0 R >>\nstartxref\n${xp}\n%%EOF\n`);
     return new Blob(parts, { type: 'application/pdf' });
   }
+  let toastTimer = null;
+  function showToast(msg) {
+    let el = document.getElementById('wsToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'wsToast';
+      el.className = 'tour-status lg-popover ws-toast';
+      macFrame.appendChild(el);
+    }
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  }
+
   function triggerDownload(item) {
-    const a = document.createElement('a'); a.href = item.url; a.download = item.name;
+    if (!item || !item.url) return;
+    const a = document.createElement('a'); a.href = item.url; a.download = item.name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
+    item.downloaded = true;
+    renderBar(); renderShelf();
+    showToast(`Downloaded ${item.name} → browser Downloads folder`);
   }
 
   async function startConvert(fmt) {
@@ -629,16 +649,20 @@
       octx.drawImage(working, 0, 0);
       const q = state.quality / 100;
       const blob = fmt.id === 'bmp' ? toBMP(oc) : fmt.id === 'ico' ? await toICO(oc) : fmt.id === 'svg' ? toSVG(oc) : fmt.id === 'pdf' ? await toPDF(oc, q) : await new Promise(r => oc.toBlob(r, fmt.mime, fmt.lossy ? q : undefined));
+      if (!blob) { state.mode = 'error'; state.errorMsg = `${fmt.label} unavailable`; render(); return; }
       const outName = uniqueName(sanitizeName(item.name.replace(/\.[^.]+$/, '')) + (state.removeBG ? '-nobg' : ''), fmt.ext);
       const pct = item.sizeBytes > 0 ? Math.round(((blob.size - item.sizeBytes) / item.sizeBytes) * 100) : 0;
       const deltaLabel = pct === 0 ? '' : (pct > 0 ? `+${pct}%` : `${pct}%`);
-      state.savedItems.unshift({ name: outName, blob, url: URL.createObjectURL(blob), preview: working.toDataURL('image/png'), deltaPct: pct, deltaLabel });
+      state.savedItems.unshift({ name: outName, blob, url: URL.createObjectURL(blob), preview: working.toDataURL('image/png'), deltaPct: pct, deltaLabel, downloaded: false });
       state.progress = (i + 1) / state.files.length;
       state.progressLabel = state.files.length > 1 ? `${i + 1} / ${state.files.length}` : `${Math.round(state.progress * 100)}%`;
       render();
     }
     await new Promise(r => setTimeout(r, 150));
     state.mode = 'completed'; render();
+    if (!tourActive && state.savedItems.length) {
+      showToast(`Converted ${state.savedItems[0].name} — click Download File to save to Downloads`);
+    }
   }
 
   function loadRealFile(file) {
@@ -672,7 +696,10 @@
       case 'batch': stageFiles([SAMPLES[0], SAMPLES[1], SAMPLES[2]]); return;
       case 'dest-default': state.saveFolder = 'Downloads/Orbs'; saveModeSelect.value = state.saveFolder; break;
       case 'dest-same': state.saveFolder = 'Same as Original'; saveModeSelect.value = state.saveFolder; break;
-      case 'finder': outputShelf.style.left = '22px'; outputShelf.style.top = '48px'; break;
+      case 'finder':
+        outputShelf.style.left = '22px'; outputShelf.style.top = '48px';
+        showToast('Browsers cannot open Finder directly — install Orbs.app for Show in Finder');
+        break;
       case 'welcome': welcomeWin.hidden = false; break;
       case 'reset': fullReset(); return;
     }

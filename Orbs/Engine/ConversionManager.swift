@@ -300,9 +300,15 @@ public final class ConversionManager {
     }
 
     public func revealResultsInFinder() {
-        let urls = state.completedResults.map(\.outputURL)
-        guard !urls.isEmpty else { return }
-        NSWorkspace.shared.activateFileViewerSelecting(urls)
+        let existing = state.completedResults
+            .map(\.outputURL)
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+        if !existing.isEmpty {
+            NSApp.activate(ignoringOtherApps: true)
+            NSWorkspace.shared.activateFileViewerSelecting(existing)
+        } else {
+            preferences.openAllottedFolderInFinder()
+        }
     }
 
     // MARK: - Preview Helpers (used strictly for automated UI snapshot verification)
