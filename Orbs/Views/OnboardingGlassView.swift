@@ -30,9 +30,9 @@ public struct OnboardingGlassView: View {
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Color.primary)
 
-                Text("Choose a default destination for converted files.")
+                Text("Choose where converted files are saved.")
                     .font(.system(size: 13))
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
 
@@ -40,7 +40,7 @@ public struct OnboardingGlassView: View {
             VStack(spacing: 8) {
                 locationRow(
                     title: "Downloads/Orbs",
-                    subtitle: "Default destination folder",
+                    subtitle: "Default folder",
                     icon: "folder.badge.plus",
                     isSelected: isDefaultSelected
                 ) {
@@ -49,7 +49,7 @@ public struct OnboardingGlassView: View {
 
                 locationRow(
                     title: "Same as Original",
-                    subtitle: "Next to each source file",
+                    subtitle: "Next to source file",
                     icon: "doc.on.doc",
                     isSelected: isSameAsSourceSelected
                 ) {
@@ -88,7 +88,7 @@ public struct OnboardingGlassView: View {
                 preferences.hasCompletedSetup = true
                 onFinish()
             }) {
-                Text("Continue")
+                Text("Get Started")
                     .font(.system(size: 13, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)

@@ -219,9 +219,9 @@ public struct CenterOrbView: View {
             Image(systemName: "arrow.down.circle")
                 .font(.system(size: 28, weight: .light))
                 .foregroundStyle(Color.primary.opacity(0.92))
-            Text("Drop Files")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Color.primary.opacity(0.88))
+            Text("Drop to Convert")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.primary)
         }
     }
 
@@ -243,20 +243,18 @@ public struct CenterOrbView: View {
             }
 
             if let hovered = hoveredFormat {
-                let targetText = hovered.isEncoderAvailable
-                    ? (removeBackground ? "→ \(hovered.displayName) · Cutout" : "→ \(hovered.displayName)")
-                    : "Unavailable"
+                let targetText = hovered.isEncoderAvailable ? hovered.displayName : "Not Supported"
                 Text(targetText)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(hovered.isEncoderAvailable ? Color.primary : Color.secondary)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(hovered.isEncoderAvailable ? .primary : .secondary)
                     .lineLimit(1)
                     .transition(.opacity)
             } else {
                 Text(removeBackground
-                     ? "No Background"
+                     ? "Background Removed"
                      : (files.count > 1 ? "\(files.detectedFormatSummary) · \(files.formattedTotalSize)" : files.detectedFormatSummary))
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(removeBackground ? Color.primary.opacity(0.88) : Color.secondary)
+                    .foregroundStyle(removeBackground ? .primary : .secondary)
                     .lineLimit(1)
             }
         }

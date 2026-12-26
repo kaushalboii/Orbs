@@ -1,3 +1,17 @@
+# Orbs v1.0.14 — Native Apple Vibrant Labels & Natural macOS Wording
+
+Refines every visible label inside Liquid Glass to use Apple's true semantic vibrant text hierarchy (`.primary` / `.secondary` / `.tertiary` with zero artificial drop shadows) and crisp, calm macOS wording matching Finder, Preview, and System Settings.
+
+## What Changed in v1.0.14
+
+- **Vibrant Native Typography on Liquid Glass (`RadialWheelView.swift`, `CenterOrbView.swift`):**
+  - Replaced hardcoded white/black colors + manual drop shadows on radial wheel labels with native semantic `.primary` / `.secondary` / `.tertiary` vibrant styles so text blends seamlessly with macOS 26 Liquid Glass.
+- **Authentic Apple macOS Wording (`ConversionFormat.swift`, `OrbHubView.swift`, `OptionsPopoverView.swift`, `OnboardingGlassView.swift`):**
+  - Quiet idle shortcut pill (`⌃⌘O`), `Drop to Convert`, `Background Removed`, `Not Supported`, `More`, `Options`, `Get Started`, `Reduced Glass`, `Open at Pointer`, `High Efficiency` (`HEIC`), `Vector` (`SVG`), `App Icon` (`ICNS`).
+  - Removed nested glass around the `⌃⌘O` keycap inside `OptionsPopoverView`.
+
+---
+
 # Orbs v1.0.13 — Eliminate Idle & Expanded Glass Clipping, Full Bug Audit
 
 Mathematically eliminates the right/bottom edge cut on the idle orb and expanded radial wheel, fixes `S`/`L` drag-to-slice hit-testing, and rolls in the hardened `revealResultsInFinder()` check.

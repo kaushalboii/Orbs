@@ -122,21 +122,21 @@ public enum ConversionFormat: String, CaseIterable, Identifiable, Sendable, Hash
     public var subtitle: String {
         switch self {
         case .png:  return "Lossless"
-        case .jpg:  return "Compact photo"
-        case .svg:  return "Scalable wrap"
-        case .heic: return "Apple HEIF"
-        case .avif: return "Next-gen web"
+        case .jpg:  return "Compact"
+        case .svg:  return "Vector"
+        case .heic: return "High Efficiency"
+        case .avif: return "Compact"
         case .pdf:  return "Document"
         case .tiff: return "Archival"
-        case .icns: return "macOS icon"
-        case .gif:  return "Indexed"
+        case .icns: return "App Icon"
+        case .gif:  return "Image"
         case .bmp:  return "Bitmap"
-        case .ico:  return "Windows icon"
-        case .webp: return "Web image"
+        case .ico:  return "Icon"
+        case .webp: return "Web"
         case .psd:  return "Photoshop"
-        case .tga:  return "Truevision"
+        case .tga:  return "Raster"
         case .jp2:  return "JPEG 2000"
-        case .exr:  return "HDR OpenEXR"
+        case .exr:  return "HDR"
         }
     }
 

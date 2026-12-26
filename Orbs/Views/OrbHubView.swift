@@ -200,11 +200,11 @@ public struct OrbHubView: View {
     private var bottomBar: some View {
         switch manager.state {
         case .idle:
-            Text("⌃⌘O · \(manager.preferences.saveLocationMode.shortLabel)")
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(Color.secondary.opacity(0.82))
+            Text("⌃⌘O")
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .padding(.vertical, 3.5)
                 .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
 
         case .ready:
@@ -236,9 +236,9 @@ public struct OrbHubView: View {
                         .disabled(!fmt.isEncoderAvailable)
                     }
                 } label: {
-                    Text("More…")
+                    Text("More")
                         .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                 }
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.visible)
@@ -250,9 +250,9 @@ public struct OrbHubView: View {
                 Button {
                     manager.isOptionsPresented.toggle()
                 } label: {
-                    Label("Options…", systemImage: "slider.horizontal.3")
+                    Label("Options", systemImage: "slider.horizontal.3")
                         .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                 }
                 .orbsGlassButton(
                     prominent: manager.isOptionsPresented,

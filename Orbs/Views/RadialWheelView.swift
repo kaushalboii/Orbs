@@ -223,29 +223,21 @@ public struct RadialWheelLabelsLayer: View {
                 VStack(spacing: 1.5) {
                     Text(format.displayName)
                         .font(.system(
-                            size: 12.5,
-                            weight: isHovered && available ? .bold : .semibold
+                            size: 12,
+                            weight: isHovered && available ? .semibold : .medium
                         ))
-                        .tracking(0.25)
                         .foregroundStyle(
-                            available
-                                ? (colorScheme == .dark ? Color.white : Color.black)
-                                : Color.primary.opacity(0.45)
-                        )
-                        .shadow(
-                            color: colorScheme == .dark ? Color.black.opacity(0.55) : Color.white.opacity(0.65),
-                            radius: 2,
-                            y: 0.5
+                            available ? .primary : .tertiary
                         )
 
                     if !available {
-                        Text("Unavailable")
-                            .font(.system(size: 9, weight: .medium))
-                            .foregroundStyle(Color.primary.opacity(0.52))
+                        Text("Not Supported")
+                            .font(.system(size: 8.5, weight: .regular))
+                            .foregroundStyle(.secondary)
                     } else if isHovered {
                         Text(format.subtitle)
-                            .font(.system(size: 9.5, weight: .medium))
-                            .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.82) : Color.black.opacity(0.72))
+                            .font(.system(size: 9.5, weight: .regular))
+                            .foregroundStyle(.secondary)
                             .transition(.opacity)
                     }
                 }

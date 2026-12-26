@@ -31,9 +31,9 @@ public struct OptionsPopoverView: View {
                     .tint(Color.primary)
                     .controlSize(.small)
 
-                Text("Used for JPG, HEIC, AVIF, WEBP, and JP2.")
+                Text("Applies to lossy formats.")
                     .font(.system(size: 11))
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(.secondary)
             }
 
             Divider()
@@ -62,9 +62,9 @@ public struct OptionsPopoverView: View {
                     Text("Preserve Metadata")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary)
-                    Text("EXIF, location, and camera details")
+                    Text("Keep camera and location data")
                         .font(.system(size: 11))
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Toggle("Preserve Metadata", isOn: $options.preserveMetadata)
@@ -81,9 +81,9 @@ public struct OptionsPopoverView: View {
                     Text("Remove Background")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary)
-                    Text("Processed on device with Vision")
+                    Text("Runs privately on your Mac")
                         .font(.system(size: 11))
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Toggle("Remove Background", isOn: $options.removeBackground)
@@ -200,15 +200,15 @@ public struct OptionsPopoverView: View {
 
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Low-Power Glass")
+                        Text("Reduced Glass")
                             .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(Color.primary)
-                        Text("Lighter rendering for older or Intel Macs")
+                            .foregroundStyle(.primary)
+                        Text("Lighter appearance for older Macs")
                             .font(.system(size: 11))
-                            .foregroundStyle(Color.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Toggle("Low-Power Glass", isOn: $preferences.lowPowerGlass)
+                    Toggle("Reduced Glass", isOn: $preferences.lowPowerGlass)
                         .labelsHidden()
                         .toggleStyle(.switch)
                         .controlSize(.small)
@@ -221,21 +221,22 @@ public struct OptionsPopoverView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
-                        Text("Keyboard Shortcut")
+                        Text("Open at Pointer")
                             .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(Color.primary)
+                            .foregroundStyle(.primary)
                         Text("⌃⌘O")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundStyle(.secondary)
                             .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0)
+                            .padding(.vertical, 1.5)
+                            .background(Capsule().fill(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.07)))
                     }
-                    Text(preferences.summonAtCursor ? "Opens at pointer position" : "Opens at last position")
+                    Text("Global shortcut works over any app")
                         .font(.system(size: 11))
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Toggle("Opens at pointer position", isOn: $preferences.summonAtCursor)
+                Toggle("Open at Pointer", isOn: $preferences.summonAtCursor)
                     .labelsHidden()
                     .toggleStyle(.switch)
                     .controlSize(.small)
