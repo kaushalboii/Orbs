@@ -1,3 +1,20 @@
+# Orbs v1.0.9 — Sculpted Liquid Glass Icon, Per-Slice Wheel Refraction & Enhanced Glass Pooling
+
+Brings real optical Liquid Glass inside the **logo**, **every radial wheel slice**, and the **idle orb aperture** across both the macOS 26.2 app and the live website.
+
+## What Changed in v1.0.9
+
+- **Sculpted 3D Liquid Glass App Icon (`scripts/generate_icon.swift`):**
+  - Re-rendered all `AppIcon.appiconset` sizes (`16px`–`1024px`) and `docs/assets/orbs-icon.png` with smoked-glass directional radial slices, overhead caustic glow, bottom bounce light, curved crystal center orb highlight, and beveled squircle rim.
+- **Website Per-Slice Optical Refraction:**
+  - Added a real HTML `.wheel-glass-layer` directly behind the radial wheel SVG, clipping each slice to exact polar wedge geometry with `backdrop-filter: url(#orbsLiquidLens) blur(5px) saturate(210%)` so every single slice physically bends and refracts the studio grid, drifting bokeh, and horizon behind it.
+  - Upgraded the navigation logo (`orbs-icon.png`) and center idle aperture dome with layered specular lens depth.
+- **Native macOS App Polish:**
+  - Added a radial optical lens sheen inside the idle center aperture (`CenterOrbView.swift`) matching the new sculpted app icon.
+  - Tuned `GlassEffectContainer(spacing: 14)` in `OrbHubView.swift` for richer liquid glass pooling and morphing between the orb and expanding radial wheel slices.
+
+---
+
 # Orbs v1.0.8 — True macOS 26 Liquid Glass Fix, Privacy Manifest & Dock Drop
 
 Fixes every root cause that flattened native macOS 26.2 Liquid Glass rendering, adds Apple's official `PrivacyInfo.xcprivacy` manifest, enables Dock-drop file opening, and scales the floating panel dynamically for `S` / `M` / `L` orb sizes.

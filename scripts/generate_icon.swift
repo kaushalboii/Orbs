@@ -50,13 +50,13 @@ func drawIcon(size: Int) -> CGImage? {
     ctx.addPath(basePath)
     ctx.clip()
 
-    // Subtle vertical monochrome gradient (matte graphite top to deep obsidian bottom)
+    // Subtle vertical monochrome gradient (sculpted smoked glass top to obsidian base)
     let bgColors = [
-        CGColor(gray: 0.175, alpha: 1.0),
-        CGColor(gray: 0.095, alpha: 1.0),
-        CGColor(gray: 0.055, alpha: 1.0)
+        CGColor(gray: 0.23, alpha: 1.0),
+        CGColor(gray: 0.11, alpha: 1.0),
+        CGColor(gray: 0.045, alpha: 1.0)
     ] as CFArray
-    let bgLocs: [CGFloat] = [0.0, 0.52, 1.0]
+    let bgLocs: [CGFloat] = [0.0, 0.50, 1.0]
     if let grad = CGGradient(colorsSpace: colorSpace, colors: bgColors, locations: bgLocs) {
         ctx.drawLinearGradient(
             grad,
@@ -66,27 +66,42 @@ func drawIcon(size: Int) -> CGImage? {
         )
     }
 
-    // Subtle ambient overhead glass sheen
+    // Soft internal overhead caustic glow (gives glass slab volumetric depth)
     let center = CGPoint(x: s / 2, y: s / 2)
     let sheenColors = [
-        CGColor(gray: 1.0, alpha: 0.13),
-        CGColor(gray: 1.0, alpha: 0.03),
+        CGColor(gray: 1.0, alpha: 0.24),
+        CGColor(gray: 1.0, alpha: 0.07),
         CGColor(gray: 1.0, alpha: 0.0)
     ] as CFArray
-    let sheenLocs: [CGFloat] = [0.0, 0.45, 1.0]
+    let sheenLocs: [CGFloat] = [0.0, 0.42, 1.0]
     if let sheen = CGGradient(colorsSpace: colorSpace, colors: sheenColors, locations: sheenLocs) {
         ctx.drawRadialGradient(
             sheen,
-            startCenter: CGPoint(x: s * 0.5, y: rect.maxY - rect.height * 0.08),
+            startCenter: CGPoint(x: s * 0.46, y: rect.maxY - rect.height * 0.04),
             startRadius: 0,
-            endCenter: CGPoint(x: s * 0.5, y: rect.maxY - rect.height * 0.18),
-            endRadius: rect.width * 0.65,
+            endCenter: CGPoint(x: s * 0.5, y: rect.maxY - rect.height * 0.16),
+            endRadius: rect.width * 0.72,
+            options: []
+        )
+    }
+    // Faint bottom bounce caustic rim inside smoked glass
+    let bounceColors = [
+        CGColor(gray: 1.0, alpha: 0.11),
+        CGColor(gray: 1.0, alpha: 0.0)
+    ] as CFArray
+    if let bounce = CGGradient(colorsSpace: colorSpace, colors: bounceColors, locations: [0.0, 1.0]) {
+        ctx.drawRadialGradient(
+            bounce,
+            startCenter: CGPoint(x: s * 0.54, y: rect.minY + rect.height * 0.05),
+            startRadius: 0,
+            endCenter: CGPoint(x: s * 0.5, y: rect.minY + rect.height * 0.10),
+            endRadius: rect.width * 0.52,
             options: []
         )
     }
 
-    // Radial wheel annular segments (8 monochrome Liquid Glass slices)
-    let outerR = rect.width * 0.355
+    // Radial wheel annular segments (8 sculpted Liquid Glass slices with directional light)
+    let outerR = rect.width * 0.362
     let innerR = rect.width * 0.205
     let sliceCount = 8
     let gapAngle = 0.068 // radians
@@ -95,26 +110,41 @@ func drawIcon(size: Int) -> CGImage? {
     for i in 0..<sliceCount {
         let startA = CGFloat(i) * step + gapAngle / 2.0 + CGFloat.pi / 2.0
         let endA = CGFloat(i + 1) * step - gapAngle / 2.0 + CGFloat.pi / 2.0
+        let midA = (startA + endA) / 2.0
 
         let slice = CGMutablePath()
         slice.addArc(center: center, radius: outerR, startAngle: startA, endAngle: endA, clockwise: false)
         slice.addArc(center: center, radius: innerR, startAngle: endA, endAngle: startA, clockwise: true)
         slice.closeSubpath()
 
-        // Slight tonal variation so slices read like frosted glass rotating in light
+        let lightFactor = max(0.0, sin(midA)) // brightest at top of wheel
         let isHighlighted = (i == 0 || i == 7)
-        let alpha: CGFloat = isHighlighted ? 0.24 : (i % 2 == 0 ? 0.12 : 0.085)
 
+        // Internal glass fill gradient per slice (bright top -> smoked base)
         ctx.saveGState()
         ctx.addPath(slice)
-        ctx.setFillColor(CGColor(gray: 1.0, alpha: alpha))
-        ctx.fillPath()
+        ctx.clip()
+        let sTop = isHighlighted ? 0.38 : (0.14 + 0.14 * lightFactor)
+        let sBot = isHighlighted ? 0.12 : (0.05 + 0.04 * lightFactor)
+        if let sGrad = CGGradient(
+            colorsSpace: colorSpace,
+            colors: [CGColor(gray: 1.0, alpha: sTop), CGColor(gray: 1.0, alpha: sBot)] as CFArray,
+            locations: [0.0, 1.0]
+        ) {
+            ctx.drawLinearGradient(
+                sGrad,
+                start: CGPoint(x: center.x, y: center.y + outerR),
+                end: CGPoint(x: center.x, y: center.y - outerR),
+                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+            )
+        }
         ctx.restoreGState()
 
+        // Crisp optical glass specular stroke around each slice
         ctx.saveGState()
         ctx.addPath(slice)
-        ctx.setStrokeColor(CGColor(gray: 1.0, alpha: isHighlighted ? 0.52 : 0.20))
-        ctx.setLineWidth(max(0.75, s * 0.0028))
+        ctx.setStrokeColor(CGColor(gray: 1.0, alpha: isHighlighted ? 0.72 : (0.24 + 0.22 * lightFactor)))
+        ctx.setLineWidth(max(0.75, s * 0.0030))
         ctx.strokePath()
         ctx.restoreGState()
     }
@@ -174,19 +204,40 @@ func drawIcon(size: Int) -> CGImage? {
     ctx.fillPath(using: .evenOdd)
     ctx.restoreGState()
 
+    // Specular curved lens crescent inside center orb (true Liquid Glass sphere feel)
+    ctx.saveGState()
+    ctx.addEllipse(in: orbRect)
+    ctx.clip()
+    let specColors = [
+        CGColor(gray: 1.0, alpha: 0.92),
+        CGColor(gray: 1.0, alpha: 0.16),
+        CGColor(gray: 1.0, alpha: 0.0)
+    ] as CFArray
+    if let specGrad = CGGradient(colorsSpace: colorSpace, colors: specColors, locations: [0.0, 0.55, 1.0]) {
+        ctx.drawRadialGradient(
+            specGrad,
+            startCenter: CGPoint(x: center.x - orbR * 0.16, y: center.y + orbR * 0.72),
+            startRadius: 0,
+            endCenter: CGPoint(x: center.x, y: center.y + orbR * 0.42),
+            endRadius: orbR * 0.85,
+            options: []
+        )
+    }
+    ctx.restoreGState()
+
     // Specular rim on center orb
     ctx.saveGState()
     ctx.addEllipse(in: orbRect)
-    ctx.setStrokeColor(CGColor(gray: 1.0, alpha: 0.75))
-    ctx.setLineWidth(max(0.6, s * 0.0025))
+    ctx.setStrokeColor(CGColor(gray: 1.0, alpha: 0.88))
+    ctx.setLineWidth(max(0.7, s * 0.0032))
     ctx.strokePath()
     ctx.restoreGState()
 
-    // Outer squircle hairline border (Liquid Glass edge)
+    // Outer squircle bevel rim (bright specular top fading subtly downward)
     let borderRect = rect.insetBy(dx: max(0.5, s * 0.002), dy: max(0.5, s * 0.002))
     ctx.addPath(roundedRectPath(borderRect, radius: radius - s * 0.002))
-    ctx.setStrokeColor(CGColor(gray: 1.0, alpha: 0.22))
-    ctx.setLineWidth(max(1.0, s * 0.0038))
+    ctx.setStrokeColor(CGColor(gray: 1.0, alpha: 0.34))
+    ctx.setLineWidth(max(1.0, s * 0.0044))
     ctx.strokePath()
 
     ctx.restoreGState()

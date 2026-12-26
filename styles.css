@@ -122,6 +122,7 @@ body {
   color: var(--ac-ink); text-decoration: none;
   font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
 }
+.nav-glass-icon { border-radius: 5px; display: block; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); }
 .ac-ver {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 10px; color: var(--ac-muted);
@@ -561,13 +562,50 @@ html[data-theme="dark"] .wel-opt.selected { background: rgba(255, 255, 255, 0.14
 .orb-window.is-hovering .orb-pulse-ring { animation: orb-ripple 1.2s var(--ease-expo) infinite; }
 @keyframes orb-ripple { 0% { transform: scale(1); opacity: 0.88; } 100% { transform: scale(1.68); opacity: 0; } }
 
-.wheel-svg { position: absolute; inset: 0; width: 388px; height: 388px; opacity: 0; transform: scale(0.45); pointer-events: none; transition: transform 0.42s var(--ease-expo), opacity 0.26s ease; filter: drop-shadow(0 18px 34px rgba(10, 18, 34, 0.24)); }
+/* Real Optical Liquid Glass Layer behind SVG wheel slices (each slice refracts real backdrop!) */
+.wheel-glass-layer {
+  position: absolute; inset: 0; width: 388px; height: 388px;
+  opacity: 0; transform: scale(0.45); pointer-events: none;
+  transition: transform 0.42s var(--ease-expo), opacity 0.26s ease;
+}
+.orb-window.is-ready .wheel-glass-layer { opacity: 1; transform: scale(1); }
+.wheel-slice-glass {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12));
+  backdrop-filter: url(#orbsLiquidLens) blur(5px) saturate(210%) brightness(1.07);
+  -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.07);
+  transition: transform 0.26s var(--ease-expo), background 0.18s ease, opacity 0.22s ease;
+}
+.mac-screen[data-backdrop="graphite"] .wheel-slice-glass,
+.mac-screen[data-backdrop="obsidian"] .wheel-slice-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+}
+.wheel-slice-glass.is-hovered {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28));
+}
+.mac-screen[data-backdrop="graphite"] .wheel-slice-glass.is-hovered,
+.mac-screen[data-backdrop="obsidian"] .wheel-slice-glass.is-hovered {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
+}
+.wheel-slice-glass.is-disabled { opacity: 0.42; }
+.mac-screen[data-lowpower="true"] .wheel-slice-glass {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  background: rgba(248, 248, 250, 0.84);
+}
+.mac-screen[data-lowpower="true"][data-backdrop="graphite"] .wheel-slice-glass,
+.mac-screen[data-lowpower="true"][data-backdrop="obsidian"] .wheel-slice-glass {
+  background: rgba(34, 34, 38, 0.86);
+}
+
+.wheel-svg { position: absolute; inset: 0; width: 388px; height: 388px; opacity: 0; transform: scale(0.45); pointer-events: none; transition: transform 0.42s var(--ease-expo), opacity 0.26s ease; filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.18)); }
 .orb-window.is-ready .wheel-svg { opacity: 1; transform: scale(1); pointer-events: auto; }
 .wheel-slice { cursor: pointer; transition: transform 0.26s var(--ease-expo), opacity 0.28s var(--ease-expo); }
-.wheel-slice-path { fill: rgba(255, 255, 255, 0.26); stroke: rgba(255, 255, 255, 0.78); stroke-width: 1; transition: fill 0.16s ease, stroke 0.16s ease; }
-html[data-theme="dark"] .wheel-slice-path { fill: rgba(255, 255, 255, 0.12); stroke: rgba(255, 255, 255, 0.36); }
-.wheel-slice.is-hovered .wheel-slice-path { fill: rgba(255, 255, 255, 0.64); stroke: #ffffff; }
-html[data-theme="dark"] .wheel-slice.is-hovered .wheel-slice-path { fill: rgba(255, 255, 255, 0.32); stroke: #ffffff; }
+.wheel-slice-path { fill: transparent; stroke: rgba(255, 255, 255, 0.82); stroke-width: 1; transition: fill 0.16s ease, stroke 0.16s ease; }
+.mac-screen[data-backdrop="graphite"] .wheel-slice-path,
+.mac-screen[data-backdrop="obsidian"] .wheel-slice-path { fill: transparent; stroke: rgba(255, 255, 255, 0.38); }
+.wheel-slice.is-hovered .wheel-slice-path { fill: rgba(255, 255, 255, 0.18); stroke: #ffffff; stroke-width: 1.3; }
+.mac-screen[data-backdrop="graphite"] .wheel-slice.is-hovered .wheel-slice-path,
+.mac-screen[data-backdrop="obsidian"] .wheel-slice.is-hovered .wheel-slice-path { fill: rgba(255, 255, 255, 0.10); stroke: #ffffff; stroke-width: 1.3; }
 .wheel-label { fill: #111214; font-size: 12px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 html[data-theme="dark"] .wheel-label { fill: #f5f5f7; }
 .wheel-sub { fill: #111214; opacity: 0.72; font-size: 9px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
@@ -581,7 +619,13 @@ html[data-theme="dark"] .wheel-sub { fill: #f5f5f7; }
 .prog-track { fill: none; stroke: rgba(128, 128, 128, 0.24); stroke-width: 3; }
 .prog-bar { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 390; stroke-dashoffset: 390; transition: stroke-dashoffset 0.18s linear; }
 .orb-body { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; text-align: center; }
-.aperture { width: 44px; height: 44px; border-radius: 50%; border: 1px solid currentColor; opacity: 0.8; display: flex; align-items: center; justify-content: center; }
+.aperture {
+  position: relative; width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.80);
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.10) 58%, transparent 100%);
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.78), 0 4px 12px rgba(0, 0, 0, 0.12);
+  display: flex; align-items: center; justify-content: center;
+}
 .orb-lbl { font-size: 11px; font-weight: 500; }
 .orb-thumb-box { position: relative; display: inline-flex; }
 .orb-thumb { width: 58px; height: 50px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22); background-image: linear-gradient(45deg, rgba(160,160,160,0.45) 25%, transparent 25%), linear-gradient(-45deg, rgba(160,160,160,0.45) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(160,160,160,0.45) 75%), linear-gradient(-45deg, transparent 75%, rgba(160,160,160,0.45) 75%); background-size: 10px 10px; background-position: 0 0, 0 5px, 5px -5px, -5px 0; }
@@ -759,6 +803,8 @@ kbd { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   .desktop-files { flex-direction: row; top: auto; bottom: 88px; right: 12px; left: 12px; justify-content: center; gap: 4px; }
   .desk-file { width: 68px; }
   .orb-arena, .wheel-svg { width: 320px; height: 320px; }
+  .wheel-glass-layer { transform: scale(0.825); left: -34px; top: -34px; }
+  .orb-window.is-ready .wheel-glass-layer { transform: scale(0.825); }
   .more-pop { width: 280px; grid-template-columns: repeat(2, 1fr); }
   .dismiss-orb { top: 96px; right: 94px; }
   .ac-key { width: 64px; height: 64px; font-size: 26px; }

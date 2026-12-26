@@ -54,6 +54,7 @@
   const desktopFilesEl = document.getElementById('desktopFiles');
   const orbWindow = document.getElementById('orbWindow');
   const orbArena = document.getElementById('orbArena');
+  const wheelGlassLayer = document.getElementById('wheelGlassLayer');
   const wheelSvg = document.getElementById('wheelSvg');
   const centerOrb = document.getElementById('centerOrb');
   const orbBody = document.getElementById('orbBody');
@@ -389,15 +390,28 @@
   function renderWheel() {
     const list = activeTargets(), span = 360 / list.length;
     wheelSvg.innerHTML = '';
+    if (wheelGlassLayer) wheelGlassLayer.innerHTML = '';
     list.forEach((fmt, i) => {
       const a0 = -90 + i * span + GAP_DEG / 2, a1 = -90 + (i + 1) * span - GAP_DEG / 2;
       const mid = (a0 + a1) / 2, rad = (mid * Math.PI) / 180;
       const hov = state.hoveredId === fmt.id && fmt.available, lift = hov ? 7 : 0;
+      const d = wedgeD(a0, a1);
+      const tx = (Math.cos(rad) * lift).toFixed(1), ty = (Math.sin(rad) * lift).toFixed(1);
+
+      // Real optical HTML glass slice with SVG feDisplacementMap refraction + backdrop blur!
+      if (wheelGlassLayer) {
+        const glassDiv = document.createElement('div');
+        glassDiv.className = `wheel-slice-glass${hov ? ' is-hovered' : ''}${!fmt.available ? ' is-disabled' : ''}`;
+        glassDiv.style.clipPath = `path("${d}")`;
+        glassDiv.style.transform = `translate(${tx}px, ${ty}px)`;
+        wheelGlassLayer.appendChild(glassDiv);
+      }
+
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.classList.add('wheel-slice'); if (hov) g.classList.add('is-hovered'); if (!fmt.available) g.classList.add('is-disabled');
-      g.style.transform = `translate(${(Math.cos(rad) * lift).toFixed(1)}px, ${(Math.sin(rad) * lift).toFixed(1)}px)`;
+      g.style.transform = `translate(${tx}px, ${ty}px)`;
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', wedgeD(a0, a1)); path.classList.add('wheel-slice-path'); g.appendChild(path);
+      path.setAttribute('d', d); path.classList.add('wheel-slice-path'); g.appendChild(path);
       const lp = polar((INNER_R + OUTER_R) / 2, mid);
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       t.setAttribute('x', lp.x.toFixed(1)); t.setAttribute('y', (lp.y - (hov || !fmt.available ? 5 : 0)).toFixed(1));

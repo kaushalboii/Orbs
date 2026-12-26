@@ -184,14 +184,28 @@ public struct CenterOrbView: View {
         VStack(spacing: 8) {
             ZStack {
                 Circle()
-                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.75)
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                Color.white.opacity(colorScheme == .dark ? 0.22 : 0.48),
+                                Color.white.opacity(colorScheme == .dark ? 0.04 : 0.08),
+                                Color.clear
+                            ],
+                            center: UnitPoint(x: 0.34, y: 0.26),
+                            startRadius: 0,
+                            endRadius: 28
+                        )
+                    )
                     .frame(width: 56, height: 56)
                 Circle()
-                    .strokeBorder(Color.primary.opacity(0.28), lineWidth: 1)
+                    .strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75)
+                    .frame(width: 56, height: 56)
+                Circle()
+                    .strokeBorder(Color.primary.opacity(0.32), lineWidth: 1)
                     .frame(width: 44, height: 44)
                 Image(systemName: "camera.aperture")
                     .font(.system(size: 21, weight: .ultraLight))
-                    .foregroundStyle(Color.primary.opacity(0.86))
+                    .foregroundStyle(Color.primary.opacity(0.90))
             }
             Text("Orbs")
                 .font(.system(size: 11, weight: .medium))

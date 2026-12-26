@@ -52,7 +52,7 @@ public struct OrbHubView: View {
                     Group {
                         #if compiler(>=6.2)
                         if #available(macOS 26.0, *) {
-                            GlassEffectContainer(spacing: 10) {
+                            GlassEffectContainer(spacing: 14) {
                                 wheelAndOrbStack(isExpanded: isExpanded)
                             }
                         } else {
