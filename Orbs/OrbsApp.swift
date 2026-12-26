@@ -153,10 +153,12 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
             window?.resizeKeepingCenter(to: newSize, animated: true)
         }
 
-        // Use NSHostingController without manual layer overrides so macOS 26
-        // samples the live desktop backdrop cleanly for native Liquid Glass.
+        // Use NSHostingController with empty sizingOptions so AppKit never locks
+        // the borderless panel to its idle 244x244 frame during wheel expansion.
         let controller = NSHostingController(rootView: rootView)
+        controller.sizingOptions = []
         window.contentViewController = controller
+        window.setFrame(NSRect(origin: origin, size: initialSize), display: true)
         window.orderFrontRegardless()
         window.makeKey()
         self.panel = window

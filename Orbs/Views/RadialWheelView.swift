@@ -59,11 +59,11 @@ public struct SliceShape: InsettableShape {
 public struct RadialWheelView: View {
     @Environment(\.colorScheme) private var colorScheme
 
-    public static let innerRadius: CGFloat = 82
-    public static let outerRadius: CGFloat = 158
+    public static let innerRadius: CGFloat = 88
+    public static let outerRadius: CGFloat = 162
     public static let canvasSize: CGFloat = (outerRadius + 24) * 2
     public static let hoverLift: CGFloat = 6
-    private static let gapDegrees: Double = 3.2
+    private static let gapDegrees: Double = 5.6
 
     public let formats: [ConversionFormat]
     public let hoveredFormat: ConversionFormat?
@@ -118,13 +118,13 @@ public struct RadialWheelView: View {
 
     private var slicesLayer: some View {
         ZStack {
+            // Pass 1: Pure Liquid Glass wedge shapes (separate from text so glass never occludes labels).
             ForEach(Array(formats.enumerated()), id: \.element.id) { index, format in
                 let angles = Self.angles(forIndex: index, count: formats.count)
                 let isHovered = hoveredFormat == format
                 let available = format.isEncoderAvailable
                 let midRadians = (angles.start.radians + angles.end.radians) / 2.0
                 let liftOffset: CGFloat = (isHovered && available) ? Self.hoverLift : 0
-                let labelRadius = (Self.innerRadius + Self.outerRadius) / 2.0 + liftOffset
 
                 let sliceShape = SliceShape(
                     startAngle: angles.start,
@@ -133,54 +133,65 @@ public struct RadialWheelView: View {
                     outerRadius: Self.outerRadius
                 )
 
-                ZStack {
-                    sliceShape
-                        .fill(Color.clear)
-                        .orbsLiquidGlass(
-                            in: sliceShape,
-                            style: glassPreset == .clear ? .clear : .regular,
-                            interactive: available,
-                            emphasis: isHovered && available ? 0.48 : (glassPreset == .tinted ? 0.36 : 0.0),
-                            lowPower: lowPower
-                        )
-                        .offset(
-                            x: cos(midRadians) * liftOffset,
-                            y: sin(midRadians) * liftOffset
-                        )
-                        .scaleEffect(isHovered && available ? 1.045 : 1.0)
-                        .opacity(available ? 1.0 : 0.42)
-
-                    VStack(spacing: 1.5) {
-                        Text(format.displayName)
-                            .font(.system(
-                                size: 12,
-                                weight: isHovered && available ? .semibold : .medium
-                            ))
-                            .tracking(0.2)
-                            .foregroundStyle(
-                                available
-                                    ? Color.primary.opacity(isHovered ? 1.0 : 0.88)
-                                    : Color.secondary.opacity(0.68)
-                            )
-
-                        if !available {
-                            Text("Unavailable")
-                                .font(.system(size: 9, weight: .regular))
-                                .foregroundStyle(Color.secondary.opacity(0.75))
-                        } else if isHovered {
-                            Text(format.subtitle)
-                                .font(.system(size: 9, weight: .regular))
-                                .foregroundStyle(Color.secondary)
-                                .transition(.opacity)
-                        }
-                    }
-                    .position(
-                        x: Self.canvasSize / 2.0 + cos(midRadians) * labelRadius,
-                        y: Self.canvasSize / 2.0 + sin(midRadians) * labelRadius
+                sliceShape
+                    .fill(Color.clear)
+                    .frame(width: Self.canvasSize, height: Self.canvasSize)
+                    .orbsLiquidGlass(
+                        in: sliceShape,
+                        style: glassPreset == .clear ? .clear : .regular,
+                        interactive: available,
+                        emphasis: isHovered && available ? 0.48 : (glassPreset == .tinted ? 0.36 : 0.0),
+                        lowPower: lowPower
                     )
+                    .offset(
+                        x: cos(midRadians) * liftOffset,
+                        y: sin(midRadians) * liftOffset
+                    )
+                    .scaleEffect(isHovered && available ? 1.045 : 1.0)
+                    .opacity(available ? 1.0 : 0.42)
+                    .animation(.spring(response: 0.30, dampingFraction: 0.76), value: isHovered)
+                    .help(available ? "Convert to \(format.displayName)" : "\(format.displayName) encoder unavailable on this macOS version")
+            }
+
+            // Pass 2: Crisp SF Pro labels rendered ALWAYS cleanly above the glass layer.
+            ForEach(Array(formats.enumerated()), id: \.element.id) { index, format in
+                let angles = Self.angles(forIndex: index, count: formats.count)
+                let isHovered = hoveredFormat == format
+                let available = format.isEncoderAvailable
+                let midRadians = (angles.start.radians + angles.end.radians) / 2.0
+                let liftOffset: CGFloat = (isHovered && available) ? Self.hoverLift : 0
+                let labelRadius = (Self.innerRadius + Self.outerRadius) / 2.0 + liftOffset
+
+                VStack(spacing: 1.5) {
+                    Text(format.displayName)
+                        .font(.system(
+                            size: 12,
+                            weight: isHovered && available ? .semibold : .medium
+                        ))
+                        .tracking(0.2)
+                        .foregroundStyle(
+                            available
+                                ? Color.primary.opacity(isHovered ? 1.0 : 0.90)
+                                : Color.secondary.opacity(0.68)
+                        )
+
+                    if !available {
+                        Text("Unavailable")
+                            .font(.system(size: 9, weight: .regular))
+                            .foregroundStyle(Color.secondary.opacity(0.75))
+                    } else if isHovered {
+                        Text(format.subtitle)
+                            .font(.system(size: 9, weight: .regular))
+                            .foregroundStyle(Color.secondary)
+                            .transition(.opacity)
+                    }
                 }
+                .allowsHitTesting(false)
+                .position(
+                    x: Self.canvasSize / 2.0 + cos(midRadians) * labelRadius,
+                    y: Self.canvasSize / 2.0 + sin(midRadians) * labelRadius
+                )
                 .animation(.spring(response: 0.30, dampingFraction: 0.76), value: isHovered)
-                .help(available ? "Convert to \(format.displayName)" : "\(format.displayName) encoder unavailable on this macOS version")
             }
         }
     }

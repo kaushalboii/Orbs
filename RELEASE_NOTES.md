@@ -1,3 +1,19 @@
+# Orbs v1.0.11 — Fix Half-Clipped Radial Wheel & Merged Glass Slices
+
+Fixes both visual bugs seen when expanding the radial wheel on macOS 26.2 with real Liquid Glass enabled.
+
+## What Changed in v1.0.11
+
+- **Fixed Half-Clipped Wheel (`OrbsApp.swift`, `OrbHubView.swift`, `FloatingGlassWindow.swift`):**
+  - Set `controller.sizingOptions = []` on `NSHostingController` so AppKit stops locking the borderless panel to its `244×244` idle frame when expanding to the full `480×516` radial wheel.
+  - Added generous margins around the wheel and bottom pill bar, and called `invalidateShadow()` after resizing.
+- **Fixed Merged Donut Ring & Missing Labels (`OrbHubView.swift`, `RadialWheelView.swift`):**
+  - Changed `GlassEffectContainer(spacing: 14)` to **`GlassEffectContainer(spacing: 0)`** (Apple's documented setting to batch glass rendering without melting adjacent slices together).
+  - Increased slice gap to `5.6°` (`innerRadius: 88pt`, `outerRadius: 162pt`) so every single glass slice separates cleanly.
+  - Separated the **glass wedge layer** and the **SF Pro label layer** into two explicit `ZStack` passes so every format label always renders crisply on top.
+
+---
+
 # Orbs v1.0.10 — Official Apple Adopting Liquid Glass API Alignment
 
 Brings **Orbs** into full alignment with Apple's official **Adopting Liquid Glass** documentation across both SwiftUI/AppKit and the live website.

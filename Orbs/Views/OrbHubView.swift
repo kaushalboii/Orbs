@@ -27,11 +27,11 @@ public struct OrbHubView: View {
         let s = orbSize.wheelScale
         switch state {
         case .ready:
-            return CGSize(width: (448 * s).rounded(), height: (466 * s).rounded())
+            return CGSize(width: (480 * s).rounded(), height: (516 * s).rounded())
         case .completed:
-            return CGSize(width: max(312, (280 * s).rounded()), height: max(274, (256 * s).rounded()))
+            return CGSize(width: max(320, (290 * s).rounded()), height: max(280, (260 * s).rounded()))
         case .error:
-            return CGSize(width: 272, height: 248)
+            return CGSize(width: 280, height: 256)
         case .idle, .hoveringFiles, .converting:
             return CGSize(width: max(224, (244 * s).rounded()), height: max(224, (244 * s).rounded()))
         }
@@ -49,26 +49,31 @@ public struct OrbHubView: View {
                     }
                     .transition(.scale(scale: 0.90).combined(with: .opacity))
                 } else {
-                    Group {
-                        #if compiler(>=6.2)
-                        if #available(macOS 26.0, *) {
-                            GlassEffectContainer(spacing: 14) {
+                    ZStack {
+                        Group {
+                            #if compiler(>=6.2)
+                            if #available(macOS 26.0, *) {
+                                // spacing: 0 batches Liquid Glass cleanly WITHOUT melting adjacent
+                                // radial slices into one merged donut ring.
+                                GlassEffectContainer(spacing: 0) {
+                                    wheelAndOrbStack(isExpanded: isExpanded)
+                                }
+                            } else {
                                 wheelAndOrbStack(isExpanded: isExpanded)
                             }
-                        } else {
+                            #else
                             wheelAndOrbStack(isExpanded: isExpanded)
+                            #endif
                         }
-                        #else
-                        wheelAndOrbStack(isExpanded: isExpanded)
-                        #endif
-                    }
-                    .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
+                        .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
 
-                    VStack {
-                        Spacer()
-                        bottomBar
-                            .padding(.bottom, isExpanded ? 14 : 16)
+                        VStack {
+                            Spacer()
+                            bottomBar
+                                .padding(.bottom, isExpanded ? 16 : 16)
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.opacity)
                 }
             }

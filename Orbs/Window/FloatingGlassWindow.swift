@@ -44,13 +44,14 @@ public final class FloatingGlassWindow: NSPanel {
 
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.30
+                ctx.duration = 0.28
                 ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
                 animator().setFrame(targetFrame, display: true)
             }
         } else {
             setFrame(targetFrame, display: true)
         }
+        invalidateShadow()
     }
 
     public func summonAtCursor(size: CGSize) {
