@@ -29,7 +29,7 @@ public struct CenterOrbView: View {
         hoveredFormat: ConversionFormat?,
         isDraggingOver: Bool,
         removeBackground: Bool = false,
-        glassPreset: OrbGlassPreset = .clear,
+        glassPreset: OrbGlassPreset = .regular,
         idleOpacity: Double = 1.0,
         lowPower: Bool = false,
         onTapIdle: @escaping () -> Void,
@@ -51,7 +51,7 @@ public struct CenterOrbView: View {
     public var body: some View {
         let isHovering = state.isHovering || isDraggingOver
         let scale: CGFloat = isHovering ? 1.06 : 1.0
-        let resolvedStyle: OrbsGlassStyle = glassPreset == .frosted ? .regular : .clear
+        let resolvedStyle: OrbsGlassStyle = glassPreset == .clear ? .clear : .regular
         let resolvedEmphasis: Double = isHovering ? 0.35 : (glassPreset == .tinted ? 0.42 : 0.0)
         let targetOpacity: Double = (state == .idle && !isHovering) ? idleOpacity : 1.0
 
@@ -114,7 +114,7 @@ public struct CenterOrbView: View {
                         .background {
                             Circle()
                                 .fill(Color.clear)
-                                .orbsGlass(in: Circle(), interactive: true, emphasis: 0.2)
+                                .orbsLiquidGlass(in: Circle(), style: .regular, interactive: true, emphasis: 0.2, lowPower: lowPower)
                         }
                 }
                 .buttonStyle(.plain)

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_NAME="Orbs"
-VERSION="${VERSION:-1.0.7}"
+VERSION="${VERSION:-1.0.8}"
 PROJECT="Orbs.xcodeproj"
 SCHEME="Orbs"
 CONFIGURATION="${CONFIGURATION:-Release}"
@@ -42,6 +42,10 @@ if [[ ! -d "${BUILT_APP}" ]]; then
 fi
 
 cp -R "${BUILT_APP}" "${APP_BUNDLE}"
+
+if [[ -f "${ROOT_DIR}/Orbs/Resources/PrivacyInfo.xcprivacy" ]]; then
+  cp "${ROOT_DIR}/Orbs/Resources/PrivacyInfo.xcprivacy" "${APP_BUNDLE}/Contents/Resources/PrivacyInfo.xcprivacy"
+fi
 
 echo "==> Verifying universal binary architectures"
 lipo -info "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"

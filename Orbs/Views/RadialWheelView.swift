@@ -75,7 +75,7 @@ public struct RadialWheelView: View {
     public init(
         formats: [ConversionFormat],
         hoveredFormat: ConversionFormat?,
-        glassPreset: OrbGlassPreset = .clear,
+        glassPreset: OrbGlassPreset = .regular,
         lowPower: Bool = false,
         onHoverChange: @escaping (ConversionFormat?) -> Void,
         onSelect: @escaping (ConversionFormat) -> Void
@@ -138,7 +138,7 @@ public struct RadialWheelView: View {
                         .fill(Color.clear)
                         .orbsLiquidGlass(
                             in: sliceShape,
-                            style: glassPreset == .frosted ? .regular : .clear,
+                            style: glassPreset == .clear ? .clear : .regular,
                             interactive: available,
                             emphasis: isHovered && available ? 0.50 : (glassPreset == .tinted ? 0.36 : 0.0),
                             lowPower: lowPower

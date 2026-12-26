@@ -1,3 +1,23 @@
+# Orbs v1.0.8 — True macOS 26 Liquid Glass Fix, Privacy Manifest & Dock Drop
+
+Fixes every root cause that flattened native macOS 26.2 Liquid Glass rendering, adds Apple's official `PrivacyInfo.xcprivacy` manifest, enables Dock-drop file opening, and scales the floating panel dynamically for `S` / `M` / `L` orb sizes.
+
+## What Changed in v1.0.8
+
+- **True Native macOS 26.2 Liquid Glass Fixes:**
+  - Switched default glass style from `.clear` to Apple's signature **`Regular`** (`Glass.regular`) so full optical lensing, luminance-adaptive frost, and specular rims render identically to macOS 26 Dock, Spotlight, and Control Center.
+  - Replaced manual `NSHostingView` layer setup in `OrbsApp.swift` with Apple's recommended **`NSHostingController`** so borderless panels sample the desktop backdrop cleanly.
+  - Removed double-stacked `.orbsLiquidGlass` inside native macOS 26 `.popover` (`OptionsPopoverView.swift`).
+  - Removed nested `.orbsLiquidGlass` inside the outer card (`OnboardingGlassView.swift`) to prevent flattened/clipped inner glass.
+  - Confirmed GitHub Actions `macos-latest` now compiles with **Xcode 26.6 / macOS 26.5 SDK**, so **both** local and GitHub Release DMGs ship real native macOS 26 Liquid Glass symbols as Universal Binaries (`x86_64` + `arm64`).
+- **Bug Fixes & Privacy Hardening:**
+  - Scaled `OrbHubView.windowSize(...)` dynamically with `orbSize.wheelScale` so **Large (`L`)** wheels never clip at panel edges.
+  - Added `Orbs/Resources/PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, zero collected data, `UserDefaults` reason `CA92.1`), copied into every signed bundle before `codesign`.
+  - Fixed empty `CFBundleIconFile` and added `CFBundleDocumentTypes` in `Info.plist` for native **Dock icon drag-and-drop**.
+  - Added `avif`, `icns`, `ico`, `psd`, `tga`, `jp2`, and `exr` explicitly to `FileSecurityGuard.validateHeader`.
+
+---
+
 # Orbs v1.0.7 — Universal Binary (Intel + Apple Silicon), Live Customization & Monochrome Liquid Glass
 
 Adds native **Universal Binary (`arm64` + `x86_64`)** support for both Apple Silicon and Intel Macs, bounded low-power concurrency, live appearance customization, and a pure monochrome white Liquid Glass website with zero blue accents.

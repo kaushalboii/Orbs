@@ -93,18 +93,19 @@ public enum OrbSizePreset: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Controls the optical Liquid Glass look (`Clear`, `Frosted`, `Tinted`).
+/// Controls the optical Liquid Glass look (`Regular`, `Clear`, `Tinted`).
+/// `Regular` is Apple's signature macOS 26 Liquid Glass with full optical lensing and adaptive specular rims.
 public enum OrbGlassPreset: String, CaseIterable, Identifiable, Sendable {
+    case regular
     case clear
-    case frosted
     case tinted
 
     public var id: String { rawValue }
 
     public var label: String {
         switch self {
+        case .regular: return "Regular"
         case .clear: return "Clear"
-        case .frosted: return "Frosted"
         case .tinted: return "Tinted"
         }
     }
@@ -166,7 +167,7 @@ public final class AppPreferences {
         self.hasCompletedSetup = defaults.bool(forKey: Keys.hasCompletedSetup)
         self.summonAtCursor = defaults.object(forKey: Keys.summonAtCursor) as? Bool ?? true
         self.orbSize = OrbSizePreset(rawValue: defaults.string(forKey: Keys.orbSize) ?? "") ?? .standard
-        self.glassPreset = OrbGlassPreset(rawValue: defaults.string(forKey: Keys.glassPreset) ?? "") ?? .clear
+        self.glassPreset = OrbGlassPreset(rawValue: defaults.string(forKey: Keys.glassPreset) ?? "") ?? .regular
         let savedOpacity = defaults.object(forKey: Keys.idleOpacity) as? Double ?? 1.0
         self.idleOpacity = min(1.0, max(0.45, savedOpacity))
         self.lowPowerGlass = defaults.bool(forKey: Keys.lowPowerGlass)

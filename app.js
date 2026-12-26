@@ -105,10 +105,10 @@
   // LIVE CUSTOMIZATION (Glass Style, Orb Size, Opacity, Studio, Low-Power)
   // ============================================================
   const cust = (() => {
-    const defaults = { glass: 'clear', orbSize: '1', idleOpacity: 100, backdrop: null, lowPower: false };
-    try { return { ...defaults, ...JSON.parse(localStorage.getItem('orbs-cust-v1') || '{}') }; } catch { return defaults; }
+    const defaults = { glass: 'regular', orbSize: '1', idleOpacity: 100, backdrop: null, lowPower: false };
+    try { return { ...defaults, ...JSON.parse(localStorage.getItem('orbs-cust-v2') || '{}') }; } catch { return defaults; }
   })();
-  function saveCust() { try { localStorage.setItem('orbs-cust-v1', JSON.stringify(cust)); } catch {} }
+  function saveCust() { try { localStorage.setItem('orbs-cust-v2', JSON.stringify(cust)); } catch {} }
   function applyCust() {
     macFrame.dataset.glass = cust.glass;
     macFrame.dataset.lowpower = String(Boolean(cust.lowPower));

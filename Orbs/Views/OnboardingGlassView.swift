@@ -14,12 +14,12 @@ public struct OnboardingGlassView: View {
 
     public var body: some View {
         VStack(spacing: 16) {
-            // Luminous floating header icon
+            // Luminous floating header icon (single outer glass card — avoid nested glass clipping)
             ZStack {
                 Circle()
-                    .fill(Color.clear)
+                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.06))
                     .frame(width: 52, height: 52)
-                    .orbsLiquidGlass(in: Circle(), style: .clear, interactive: false, emphasis: 0.28)
+                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.6))
                 Image(systemName: "camera.aperture")
                     .font(.system(size: 24, weight: .ultraLight))
                     .foregroundStyle(Color.primary.opacity(0.92))
@@ -77,9 +77,10 @@ public struct OnboardingGlassView: View {
                 Text("⌃⌘O")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.primary)
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0)
+                    .background(Capsule().fill(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08)))
+                    .overlay(Capsule().strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.5))
             }
 
             // Primary Continue button
@@ -175,11 +176,13 @@ public struct OnboardingGlassView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
-            .orbsLiquidGlass(
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous),
-                style: .clear,
-                interactive: true,
-                emphasis: isSelected ? 0.36 : 0.04
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.primary.opacity(isSelected ? (colorScheme == .dark ? 0.16 : 0.09) : (colorScheme == .dark ? 0.06 : 0.03)))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(isSelected ? 0.34 : 0.10), lineWidth: 0.6)
             )
         }
         .buttonStyle(.plain)

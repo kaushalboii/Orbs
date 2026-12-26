@@ -16,19 +16,24 @@ public struct OrbHubView: View {
         self.onDesiredWindowSizeChange = onDesiredWindowSizeChange
     }
 
-    public static func windowSize(for state: OrbState, showingOnboarding: Bool = false) -> CGSize {
+    public static func windowSize(
+        for state: OrbState,
+        showingOnboarding: Bool = false,
+        orbSize: OrbSizePreset = .standard
+    ) -> CGSize {
         if showingOnboarding {
             return CGSize(width: 372, height: 432)
         }
+        let s = orbSize.wheelScale
         switch state {
         case .ready:
-            return CGSize(width: 448, height: 466)
+            return CGSize(width: (448 * s).rounded(), height: (466 * s).rounded())
         case .completed:
-            return CGSize(width: 312, height: 274)
+            return CGSize(width: max(312, (280 * s).rounded()), height: max(274, (256 * s).rounded()))
         case .error:
             return CGSize(width: 272, height: 248)
         case .idle, .hoveringFiles, .converting:
-            return CGSize(width: 244, height: 244)
+            return CGSize(width: max(224, (244 * s).rounded()), height: max(224, (244 * s).rounded()))
         }
     }
 
@@ -40,7 +45,7 @@ public struct OrbHubView: View {
             ZStack {
                 if showingOnboarding {
                     OnboardingGlassView(preferences: manager.preferences) {
-                        onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: false))
+                        onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: false, orbSize: manager.preferences.orbSize))
                     }
                     .transition(.scale(scale: 0.90).combined(with: .opacity))
                 } else {
@@ -75,10 +80,13 @@ public struct OrbHubView: View {
             .onDrop(of: [.fileURL], delegate: OrbDropDelegate(manager: manager, containerSize: geo.size))
         }
         .onChange(of: manager.state) { _, newState in
-            onDesiredWindowSizeChange?(Self.windowSize(for: newState, showingOnboarding: !manager.preferences.hasCompletedSetup))
+            onDesiredWindowSizeChange?(Self.windowSize(for: newState, showingOnboarding: !manager.preferences.hasCompletedSetup, orbSize: manager.preferences.orbSize))
         }
         .onChange(of: manager.preferences.hasCompletedSetup) { _, completed in
-            onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: !completed))
+            onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: !completed, orbSize: manager.preferences.orbSize))
+        }
+        .onChange(of: manager.preferences.orbSize) { _, newSize in
+            onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: !manager.preferences.hasCompletedSetup, orbSize: newSize))
         }
         .contextMenu {
             Button("Open…") {
@@ -173,7 +181,7 @@ public struct OrbHubView: View {
                 .foregroundStyle(Color.secondary.opacity(0.82))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
-                .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: false, emphasis: 0.0)
+                .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
 
         case .ready:
             HStack(spacing: 6) {
@@ -190,7 +198,7 @@ public struct OrbHubView: View {
                     .foregroundStyle(Color.primary.opacity(manager.options.removeBackground ? 1.0 : 0.85))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: manager.options.removeBackground ? 0.45 : 0.0)
+                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: manager.options.removeBackground ? 0.45 : 0.0, lowPower: manager.preferences.effectiveLowPower)
                 }
                 .buttonStyle(.plain)
 
@@ -213,7 +221,7 @@ public struct OrbHubView: View {
                     .foregroundStyle(Color.primary.opacity(0.88))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.0)
+                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
@@ -230,7 +238,7 @@ public struct OrbHubView: View {
                     .foregroundStyle(Color.primary.opacity(0.88))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: manager.isOptionsPresented ? 0.45 : 0.0)
+                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: manager.isOptionsPresented ? 0.45 : 0.0, lowPower: manager.preferences.effectiveLowPower)
                 }
                 .buttonStyle(.plain)
                 .popover(isPresented: $manager.isOptionsPresented, arrowEdge: .bottom) {
@@ -254,7 +262,7 @@ public struct OrbHubView: View {
                         .foregroundStyle(Color.primary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.28)
+                        .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.28, lowPower: manager.preferences.effectiveLowPower)
                     }
                     .buttonStyle(.plain)
 
@@ -266,7 +274,7 @@ public struct OrbHubView: View {
                             .foregroundStyle(Color.secondary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.0)
+                            .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
                     }
                     .buttonStyle(.plain)
                 }

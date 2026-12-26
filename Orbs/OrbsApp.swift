@@ -119,7 +119,8 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         guard let panel else { return }
         let desiredSize = OrbHubView.windowSize(
             for: manager.state,
-            showingOnboarding: !manager.preferences.hasCompletedSetup
+            showingOnboarding: !manager.preferences.hasCompletedSetup,
+            orbSize: manager.preferences.orbSize
         )
         if atCursor {
             panel.summonAtCursor(size: desiredSize)
@@ -138,7 +139,8 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
     private func setupFloatingWindow() {
         let initialSize = OrbHubView.windowSize(
             for: manager.state,
-            showingOnboarding: !manager.preferences.hasCompletedSetup
+            showingOnboarding: !manager.preferences.hasCompletedSetup,
+            orbSize: manager.preferences.orbSize
         )
         let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
         let origin = CGPoint(
@@ -151,10 +153,10 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
             window?.resizeKeepingCenter(to: newSize, animated: true)
         }
 
-        let hostingView = NSHostingView(rootView: rootView)
-        hostingView.wantsLayer = true
-        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
-        window.contentView = hostingView
+        // Use NSHostingController without manual layer overrides so macOS 26
+        // samples the live desktop backdrop cleanly for native Liquid Glass.
+        let controller = NSHostingController(rootView: rootView)
+        window.contentViewController = controller
         window.orderFrontRegardless()
         window.makeKey()
         self.panel = window

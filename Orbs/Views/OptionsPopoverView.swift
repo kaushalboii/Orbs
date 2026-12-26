@@ -136,7 +136,7 @@ public struct OptionsPopoverView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .orbsLiquidGlass(in: RoundedRectangle(cornerRadius: 8, style: .continuous), style: .clear, interactive: true, emphasis: 0.0)
+                .orbsLiquidGlass(in: RoundedRectangle(cornerRadius: 8, style: .continuous), style: .regular, interactive: true, emphasis: 0.0, lowPower: preferences.effectiveLowPower)
             }
 
             Divider()
@@ -236,11 +236,6 @@ public struct OptionsPopoverView: View {
         }
         .padding(16)
         .frame(width: 276)
-        .orbsLiquidGlass(
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous),
-            style: .regular,
-            interactive: false,
-            emphasis: 0.0
-        )
+        // Native macOS 26 .popover already provides Liquid Glass; avoid double-stacking glass layers.
     }
 }

@@ -336,14 +336,29 @@ body {
   mask-composite: exclude;
   opacity: 0.84;
 }
-.mac-screen[data-glass="frosted"] .lg-orb {
-  backdrop-filter: blur(28px) saturate(150%) brightness(1.06);
-  -webkit-backdrop-filter: blur(28px) saturate(150%) brightness(1.06);
-  background: rgba(255, 255, 255, 0.44);
+.mac-screen[data-glass="regular"] .lg-orb {
+  backdrop-filter: blur(20px) saturate(195%) contrast(1.06) brightness(1.08);
+  -webkit-backdrop-filter: blur(20px) saturate(195%) contrast(1.06) brightness(1.08);
+  background:
+    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.56), transparent 50%),
+    rgba(255, 255, 255, 0.34);
+  border-color: rgba(255, 255, 255, 0.92);
 }
-.mac-screen[data-glass="frosted"][data-backdrop="graphite"] .lg-orb,
-.mac-screen[data-glass="frosted"][data-backdrop="obsidian"] .lg-orb {
-  background: rgba(255, 255, 255, 0.18);
+.mac-screen[data-glass="regular"][data-backdrop="graphite"] .lg-orb,
+.mac-screen[data-glass="regular"][data-backdrop="obsidian"] .lg-orb {
+  background:
+    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.24), transparent 52%),
+    rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+.mac-screen[data-glass="regular"] .wheel-slice-path {
+  fill: rgba(255, 255, 255, 0.40);
+  stroke: rgba(255, 255, 255, 0.88);
+}
+.mac-screen[data-glass="regular"][data-backdrop="graphite"] .wheel-slice-path,
+.mac-screen[data-glass="regular"][data-backdrop="obsidian"] .wheel-slice-path {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.42);
 }
 .mac-screen[data-glass="tinted"] .lg-orb {
   background: rgba(18, 18, 22, 0.28);

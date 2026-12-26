@@ -69,7 +69,12 @@ public enum FileSecurityGuard {
             throw ConversionError.unreadableFile(url.lastPathComponent)
         }
 
-        let allowedContainers: [UTType] = [.image, .png, .jpeg, .webP, .heic, .heif, .tiff, .bmp, .gif, .rawImage, .svg, .pdf]
+        let allowedContainers: [UTType] = [
+            .image, .png, .jpeg, .webP, .heic, .heif, .tiff, .bmp, .gif, .icns, .ico, .rawImage, .svg, .pdf,
+            UTType("public.avif"), UTType("com.adobe.photoshop-image"),
+            UTType("com.truevision.tga-image"), UTType("public.jpeg-2000"),
+            UTType("com.ilm.openexr-image")
+        ].compactMap { $0 }
         guard allowedContainers.contains(where: { detectedUTType.conforms(to: $0) }) else {
             throw ConversionError.invalidFileSignature(url.lastPathComponent)
         }
