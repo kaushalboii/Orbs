@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Native macOS HIG Liquid Glass options popover matching Finder's "Convert Image" terminology
-/// and exact SF Pro macOS font hierarchy (`13pt` labels, `11pt` captions, `276pt` width).
+/// Minimal native macOS HIG Liquid Glass options popover.
+/// Zero duplicate controls — `Remove Background` lives on the bottom bar, and
+/// `Open at Pointer` / `Open at Login` / `Show in Dock` live in the Menu Bar.
 public struct OptionsPopoverView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Binding public var options: ConversionOptions
@@ -19,12 +20,12 @@ public struct OptionsPopoverView: View {
                 HStack {
                     Text("Quality")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                     Spacer()
                     Text("\(options.qualityPercent)%")
                         .font(.system(size: 12))
                         .monospacedDigit()
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(.secondary)
                 }
 
                 Slider(value: $options.quality, in: 0.1...1.0, step: 0.05)
@@ -38,11 +39,11 @@ public struct OptionsPopoverView: View {
 
             Divider()
 
-            // Size
+            // Image Size
             VStack(alignment: .leading, spacing: 6) {
                 Text("Image Size")
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color.primary)
+                    .foregroundStyle(.primary)
 
                 Picker("Image Size", selection: $options.resizePreset) {
                     ForEach(ResizePreset.allCases) { preset in
@@ -56,12 +57,12 @@ public struct OptionsPopoverView: View {
 
             Divider()
 
-            // Preserve Metadata (exact macOS Finder wording)
+            // Preserve Metadata
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Preserve Metadata")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                     Text("Keep camera and location data")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
@@ -75,47 +76,28 @@ public struct OptionsPopoverView: View {
 
             Divider()
 
-            // Remove Background (exact macOS Finder Quick Action wording)
-            HStack {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Remove Background")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.primary)
-                    Text("Runs privately on your Mac")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Toggle("Remove Background", isOn: $options.removeBackground)
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-            }
-
-            Divider()
-
             // Destination
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("Destination")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                     Spacer()
                     Button("Show in Finder") {
                         preferences.openAllottedFolderInFinder()
                     }
                     .buttonStyle(.plain)
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(.secondary)
                 }
 
                 HStack(spacing: 6) {
                     Image(systemName: "folder")
                         .font(.system(size: 12))
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(.secondary)
                     Text(preferences.saveLocationMode.shortLabel)
                         .font(.system(size: 12))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                         .lineLimit(1)
                     Spacer()
                     Menu("Change…") {
@@ -148,12 +130,12 @@ public struct OptionsPopoverView: View {
 
             Divider()
 
-            // Appearance & Customization (Glass Style, Size, Idle Opacity, Low-Power)
+            // Appearance
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Glass Style")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                     Spacer()
                     Picker("Glass Style", selection: $preferences.glassPreset) {
                         ForEach(OrbGlassPreset.allCases) { preset in
@@ -169,7 +151,7 @@ public struct OptionsPopoverView: View {
                 HStack {
                     Text("Orb Size")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(.primary)
                     Spacer()
                     Picker("Orb Size", selection: $preferences.orbSize) {
                         ForEach(OrbSizePreset.allCases) { size in
@@ -180,22 +162,6 @@ public struct OptionsPopoverView: View {
                     .pickerStyle(.segmented)
                     .controlSize(.small)
                     .frame(width: 112)
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Idle Opacity")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(Color.primary)
-                        Spacer()
-                        Text("\(Int((preferences.idleOpacity * 100).rounded()))%")
-                            .font(.system(size: 12))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.secondary)
-                    }
-                    Slider(value: $preferences.idleOpacity, in: 0.45...1.0, step: 0.05)
-                        .tint(Color.primary)
-                        .controlSize(.small)
                 }
 
                 HStack {
@@ -214,36 +180,8 @@ public struct OptionsPopoverView: View {
                         .controlSize(.small)
                 }
             }
-
-            Divider()
-
-            // Keyboard Shortcut
-            HStack {
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Text("Open at Pointer")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(.primary)
-                        Text("⌃⌘O")
-                            .font(.system(size: 10.5, weight: .medium))
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1.5)
-                            .background(Capsule().fill(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.07)))
-                    }
-                    Text("Global shortcut works over any app")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Toggle("Open at Pointer", isOn: $preferences.summonAtCursor)
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-            }
         }
         .padding(16)
         .frame(width: 276)
-        // Native macOS 26 .popover already provides Liquid Glass; avoid double-stacking glass layers.
     }
 }

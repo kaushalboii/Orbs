@@ -20,17 +20,6 @@ public enum SaveLocationMode: Sendable, Equatable {
         }
     }
 
-    public var detailLabel: String {
-        switch self {
-        case .sameAsSource:
-            return "Save next to each original file"
-        case .defaultOrbsFolder:
-            return "Save in ~/Downloads/Orbs"
-        case .customFolder(let url):
-            return url.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")
-        }
-    }
-
     /// Standard pre-configured default folder (`~/Downloads/Orbs`).
     public static var standardDefaultFolder: URL {
         FileManager.default.homeDirectoryForCurrentUser

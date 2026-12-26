@@ -148,9 +148,6 @@ public struct OrbHubView: View {
                 }
             }
             Divider()
-            Button("Show Welcome Window…") {
-                manager.preferences.hasCompletedSetup = false
-            }
             Button("Quit Orbs") {
                 NSApplication.shared.terminate(nil)
             }

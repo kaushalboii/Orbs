@@ -1,3 +1,19 @@
+# Orbs v1.0.18 — Streamlined App, Zero Dead Code & Spotless Cleanup
+
+Strips duplicate controls, dead helpers, empty scenes, and leftover folders so **Orbs** stays ultra-minimal and crisp.
+
+## What Changed in v1.0.18
+
+- **Compact, Zero-Duplicate `Options` Popover (`OptionsPopoverView.swift`):**
+  - Removed duplicate **`Remove Background`** (already one click on the bottom bar), duplicate **`Open at Pointer`** (already in the Menu Bar), and extra `Idle Opacity` clutter — keeping only the 7 essential controls (`Quality`, `Image Size`, `Preserve Metadata`, `Destination`, `Glass Style`, `Orb Size`, `Reduced Glass`).
+- **Cleaner Menu Bar & Right-Click Menu (`OrbsApp.swift`, `OrbHubView.swift`):**
+  - Removed empty `Settings { EmptyView() }` scene and removed `Show Welcome Window…` from the daily menus.
+- **Removed Dead Code & Stale Clutter:**
+  - Deleted unused `orbsGlass(...)` wrapper (`FloatingGlassWindow.swift`), `detailLabel` (`AppPreferences.swift`), and `applyPreviewState(...)` (`ConversionManager.swift`).
+  - Removed empty `OrbsTests/` directory and ejected stale mounted installer DMGs (`/Volumes/Orbs*`).
+
+---
+
 # Orbs v1.0.17 — Zero-Battery Hibernate Architecture (0.0% CPU / Zero GPU Idle)
 
 Guarantees **0.0% CPU**, zero background timers, and zero allocated Metal/Liquid Glass textures while Orbs rests quietly in the menu bar — plus automatic animation/timer pausing on the website when scrolled away or hidden.

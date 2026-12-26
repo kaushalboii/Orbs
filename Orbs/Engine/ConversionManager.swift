@@ -310,14 +310,4 @@ public final class ConversionManager {
             preferences.openAllottedFolderInFinder()
         }
     }
-
-    // MARK: - Preview Helpers (used strictly for automated UI snapshot verification)
-
-    #if DEBUG
-    public func applyPreviewState(_ newState: OrbState, hovered: ConversionFormat? = nil, optionsOpen: Bool = false) {
-        self.state = newState
-        self.hoveredFormat = hovered
-        self.isOptionsPresented = optionsOpen
-    }
-    #endif
 }

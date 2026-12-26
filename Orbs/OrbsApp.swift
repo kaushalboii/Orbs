@@ -37,19 +37,11 @@ struct OrbsApp: App {
             Toggle("Open at Pointer", isOn: Bindable(appDelegate.manager.preferences).summonAtCursor)
             Toggle("Open at Login", isOn: Bindable(appDelegate.manager.preferences).launchAtLogin)
             Toggle("Show in Dock", isOn: Bindable(appDelegate.manager.preferences).showInDock)
-            Button("Show Welcome Window…") {
-                appDelegate.manager.preferences.hasCompletedSetup = false
-                appDelegate.showOrbitOverlay(atCursor: false)
-            }
             Divider()
             Button("Quit Orbs") {
                 NSApplication.shared.terminate(nil)
             }
             .keyboardShortcut("q", modifiers: [.command])
-        }
-
-        Settings {
-            EmptyView()
         }
         .commands {
             CommandGroup(replacing: .newItem) {

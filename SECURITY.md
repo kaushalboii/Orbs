@@ -31,7 +31,7 @@ Orbs is designed to be **100% offline, local, and minimal by construction**.
 - Zero third-party Swift/CocoaPods/SPM/JS dependencies.
 - Release DMGs include verified **`.sha256`** checksums:
   ```bash
-  shasum -a 256 -c Orbs-1.0.17.dmg.sha256
+  shasum -a 256 -c Orbs-1.0.18.dmg.sha256
   ```
 - Ad-hoc signature verification:
   ```bash

@@ -227,13 +227,4 @@ public extension View {
             )
         )
     }
-
-    func orbsGlass<S: InsettableShape>(
-        in shape: S,
-        interactive: Bool = true,
-        emphasis: Double = 0.0,
-        lowPower: Bool = false
-    ) -> some View {
-        orbsLiquidGlass(in: shape, style: .clear, interactive: interactive, emphasis: emphasis, lowPower: lowPower)
-    }
 }
