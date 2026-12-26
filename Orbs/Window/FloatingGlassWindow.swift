@@ -152,6 +152,7 @@ public struct OrbsGlassBackground<S: InsettableShape>: View {
             : (0.10 + clampedEmphasis * 0.22)
 
         Group {
+            #if compiler(>=6.2)
             if #available(macOS 26.0, *) {
                 let baseGlass: Glass = (style == .clear) ? .clear : .regular
                 let configured = interactive ? baseGlass.interactive() : baseGlass
@@ -163,22 +164,11 @@ public struct OrbsGlassBackground<S: InsettableShape>: View {
                     .fill(Color.white.opacity(colorScheme == .dark ? 0.015 + clampedEmphasis * 0.06 : 0.04 + clampedEmphasis * 0.10))
                     .glassEffect(tinted, in: shape)
             } else {
-                ZStack {
-                    VisualEffectView(
-                        material: style == .regular ? .popover : .hudWindow,
-                        blendingMode: .behindWindow,
-                        state: .active
-                    )
-                    .clipShape(shape)
-
-                    shape.fill(.ultraThinMaterial)
-                    shape.fill(
-                        colorScheme == .dark
-                            ? Color.white.opacity(0.03 + clampedEmphasis * 0.12)
-                            : Color.white.opacity(0.22 + clampedEmphasis * 0.24)
-                    )
-                }
+                fallbackGlassSurface(clampedEmphasis: clampedEmphasis)
             }
+            #else
+            fallbackGlassSurface(clampedEmphasis: clampedEmphasis)
+            #endif
         }
         .overlay {
             // Luminous optical caustic rim highlight around every glass element
@@ -195,6 +185,25 @@ public struct OrbsGlassBackground<S: InsettableShape>: View {
                     endPoint: .bottomTrailing
                 ),
                 lineWidth: 0.65
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func fallbackGlassSurface(clampedEmphasis: Double) -> some View {
+        ZStack {
+            VisualEffectView(
+                material: style == .regular ? .popover : .hudWindow,
+                blendingMode: .behindWindow,
+                state: .active
+            )
+            .clipShape(shape)
+
+            shape.fill(.ultraThinMaterial)
+            shape.fill(
+                colorScheme == .dark
+                    ? Color.white.opacity(0.03 + clampedEmphasis * 0.12)
+                    : Color.white.opacity(0.22 + clampedEmphasis * 0.24)
             )
         }
     }

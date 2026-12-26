@@ -9,7 +9,7 @@ Orbs **v1.1.0** elevates the app and web experience to pure native **Liquid Glas
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `Orbs-1.1.0.dmg` | 1.0 MB | `eef372ab32afe572d7d9afcd220a823d83f3ef1cce78376d2a8fc1a4b69a736d` |
+| `Orbs-1.1.0.dmg` | 1.0 MB | `82ccd2a379411d6a7e252899065cf9ebbb01dbf93ab80f689ecc450f97d28c99` |
 
 Verify after downloading:
 ```bash

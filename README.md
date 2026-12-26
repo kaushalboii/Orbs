@@ -144,7 +144,7 @@ Verified on **macOS 26.2 (25C56)** · **Xcode 26.4** · **Swift 6.3 (`arm64`)**:
 - **Build:** `Release` configuration, Swift 6 strict concurrency, zero errors.
 - **Signature:** `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` → `valid on disk`, `satisfies its Designated Requirement`.
 - **DMG Artifact:** `dist/Orbs-1.1.0.dmg` (`1.0 MB`)
-  - **SHA-256:** `eef372ab32afe572d7d9afcd220a823d83f3ef1cce78376d2a8fc1a4b69a736d`
+  - **SHA-256:** `82ccd2a379411d6a7e252899065cf9ebbb01dbf93ab80f689ecc450f97d28c99`
 - **Smoke Test:** Launched `dist/Orbs.app` cleanly and exited gracefully.
 - **Engine Suite (`scripts/verify_engine.swift`):** **27 / 27 passed** (format matrix, white alpha matte, Display P3, EXIF orientation swap & keep/strip, resize presets `75%`/`50%`/`1080p`, collision-safe naming, empty/corrupted errors, `PDF→PNG` roundtrip, uniform format hiding, and allotted custom output folder saving).
 

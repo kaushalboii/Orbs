@@ -84,7 +84,8 @@ public struct RadialWheelView: View {
 
     public var body: some View {
         ZStack {
-            // Optional macOS 26 GlassEffectContainer merges light optics smoothly across slices.
+            #if compiler(>=6.2)
+            // Native macOS 26 GlassEffectContainer merges optical refraction smoothly across slices.
             if #available(macOS 26.0, *) {
                 GlassEffectContainer(spacing: 4) {
                     slicesLayer
@@ -92,6 +93,9 @@ public struct RadialWheelView: View {
             } else {
                 slicesLayer
             }
+            #else
+            slicesLayer
+            #endif
         }
         .frame(width: Self.canvasSize, height: Self.canvasSize)
         .contentShape(Circle())
