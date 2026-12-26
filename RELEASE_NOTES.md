@@ -1,3 +1,24 @@
+# Orbs v1.0.19 — Clipboard Workflow, One-Key Slices (`1`–`8`), Copy Result & Recent Menu
+
+Supercharges everyday speed with native clipboard paste/copy, instant keyboard slice selection, and a zero-bloat in-memory Recent menu — while staying at **`0.0% CPU` idle** in the menu bar.
+
+## What Changed in v1.0.19
+
+- **Convert from Clipboard (`⌘V` / Menu Bar → `Convert Clipboard`):**
+  - Copy any screenshot, web image, or Finder file and press **`⌃⌘O` → `⌘V`** to expand the radial wheel instantly without saving a temp file manually.
+- **Copy Converted Output (`Copy` / `⌘C`):**
+  - New **`Copy`** button right beside **`Show in Finder`** and **`Done`** copies both the file reference (for Finder) and native image data (for Slack, Figma, Keynote, Messages, Discord).
+- **Power-User Keyboard Shortcuts (Active Only While Visible):**
+  - **`1`–`8`:** Instant one-key conversion to any radial wheel slice.
+  - **`⌘V`:** Import from clipboard.
+  - **`⌘C`:** Copy completed result.
+  - **`Return`:** Reveal completed result in Finder.
+  - **`Esc`:** Dismiss options, cancel, reset, or hibernate back to the menu bar.
+- **`Recent` Submenu in Menu Bar:**
+  - Keeps the last 5 converted outputs in memory (zero database, zero disk overhead) for instant one-click Finder reveal.
+
+---
+
 # Orbs v1.0.18 — Streamlined App, Zero Dead Code & Spotless Cleanup
 
 Strips duplicate controls, dead helpers, empty scenes, and leftover folders so **Orbs** stays ultra-minimal and crisp.

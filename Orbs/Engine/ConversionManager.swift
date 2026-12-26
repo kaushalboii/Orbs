@@ -16,6 +16,10 @@ public final class ConversionManager {
     public var isDraggingOver = false
     /// Non-nil when part of a batch succeeded and some files were skipped with an error.
     public var partialFailureNote: String?
+    /// Last 5 converted outputs (in-memory only — zero disk database, zero idle cost).
+    public private(set) var recentResults: [ConversionResult] = []
+    /// Brief confirmation flag toggled after copying a converted output to the clipboard.
+    public private(set) var didCopyResult = false
 
     public let registry: ConversionRegistry
     public let preferences: AppPreferences
@@ -258,6 +262,8 @@ public final class ConversionManager {
             if !results.isEmpty {
                 let failedCount = total - results.count
                 self.partialFailureNote = failedCount > 0 ? "\(failedCount) skipped" : nil
+                self.didCopyResult = false
+                self.recentResults = Array((results + self.recentResults).prefix(5))
                 self.state = .completed(results)
                 Haptics.performCompletion()
             } else {
@@ -266,6 +272,89 @@ public final class ConversionManager {
                 Haptics.performAlignment()
             }
         }
+    }
+
+    /// Reads copied files or image/screenshot data from the system clipboard and stages them on the wheel.
+    public func importFromClipboard() {
+        guard !state.isConverting else { return }
+        let pb = NSPasteboard.general
+
+        if let urls = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
+           !urls.isEmpty {
+            handleDroppedURLs(urls)
+            return
+        }
+
+        // Handle raw screenshot / copied web image data (PNG or TIFF).
+        let imageData: Data?
+        let ext: String
+        if let png = pb.data(forType: .png) {
+            imageData = png
+            ext = "png"
+        } else if let tiff = pb.data(forType: .tiff),
+                  let rep = NSBitmapImageRep(data: tiff),
+                  let png = rep.representation(using: .png, properties: [:]) {
+            imageData = png
+            ext = "png"
+        } else {
+            imageData = nil
+            ext = "png"
+        }
+
+        guard let data = imageData, !data.isEmpty else {
+            state = .error("No image on clipboard")
+            Haptics.performAlignment()
+            return
+        }
+
+        let stamp = Int(Date().timeIntervalSince1970)
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Clipboard-\(stamp).\(ext)")
+        do {
+            try data.write(to: tempURL, options: .atomic)
+            handleDroppedURLs([tempURL])
+        } catch {
+            state = .error("Couldn't read clipboard")
+            Haptics.performAlignment()
+        }
+    }
+
+    /// Copies the converted output(s) to the system clipboard (file URL for Finder + image data for apps).
+    public func copyResultToClipboard() {
+        let urls = state.completedResults
+            .map(\.outputURL)
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+        guard let first = urls.first else { return }
+
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        var objects: [NSPasteboardWriting] = urls.map { $0 as NSURL }
+        if urls.count == 1, let image = NSImage(contentsOf: first) {
+            objects.append(image)
+        }
+        pb.writeObjects(objects)
+
+        didCopyResult = true
+        Haptics.performAlignment()
+    }
+
+    /// Converts immediately to radial wheel slice at 1-based keyboard index (`1`–`8`).
+    public func convertToSlice(index: Int) {
+        guard case .ready = state else { return }
+        let targets = targetFormats
+        guard index >= 0, index < targets.count else { return }
+        let format = targets[index]
+        guard format.isEncoderAvailable else { return }
+        startConversion(to: format)
+    }
+
+    public func revealURL(_ url: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            preferences.openAllottedFolderInFinder()
+            return
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
     public func cancelConversion() {
@@ -281,6 +370,7 @@ public final class ConversionManager {
         hoveredFormat = nil
         isDraggingOver = false
         partialFailureNote = nil
+        didCopyResult = false
         state = .idle
     }
 

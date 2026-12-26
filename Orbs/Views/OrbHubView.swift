@@ -30,7 +30,7 @@ public struct OrbHubView: View {
             // Generous margin on all 4 sides for lifted slices, Liquid Glass shadows & pill bar.
             return CGSize(width: max(480, (512 * s).rounded()), height: max(516, (548 * s).rounded()))
         case .completed:
-            return CGSize(width: max(340, (320 * s).rounded()), height: max(300, (290 * s).rounded()))
+            return CGSize(width: max(388, (360 * s).rounded()), height: max(300, (290 * s).rounded()))
         case .error:
             return CGSize(width: max(300, (290 * s).rounded()), height: max(280, (276 * s).rounded()))
         case .idle, .hoveringFiles, .converting:
@@ -268,6 +268,18 @@ public struct OrbHubView: View {
                             .font(.system(size: 12, weight: .medium))
                     }
                     .orbsGlassButton(prominent: true, lowPower: manager.preferences.effectiveLowPower)
+                    .controlSize(.regular)
+
+                    Button {
+                        manager.copyResultToClipboard()
+                    } label: {
+                        Label(
+                            manager.didCopyResult ? "Copied" : "Copy",
+                            systemImage: manager.didCopyResult ? "checkmark" : "doc.on.doc"
+                        )
+                        .font(.system(size: 12, weight: .medium))
+                    }
+                    .orbsGlassButton(prominent: false, lowPower: manager.preferences.effectiveLowPower)
                     .controlSize(.regular)
 
                     Button("Done") {

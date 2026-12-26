@@ -18,6 +18,18 @@ struct OrbsApp: App {
             Button("Open…") {
                 appDelegate.showOrbitAndOpenPicker()
             }
+            Button("Convert Clipboard") {
+                appDelegate.showOrbitAndConvertClipboard()
+            }
+            if !appDelegate.manager.recentResults.isEmpty {
+                Menu("Recent") {
+                    ForEach(appDelegate.manager.recentResults) { result in
+                        Button(result.outputURL.lastPathComponent) {
+                            appDelegate.manager.revealURL(result.outputURL)
+                        }
+                    }
+                }
+            }
             Divider()
             Menu("Destination: \(appDelegate.manager.preferences.saveLocationMode.shortLabel)") {
                 Button("Downloads/Orbs") {
@@ -161,6 +173,11 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         manager.openFilePanel()
     }
 
+    func showOrbitAndConvertClipboard() {
+        showOrbitOverlay(atCursor: false)
+        manager.importFromClipboard()
+    }
+
     private func setupFloatingWindow() {
         let initialSize = OrbHubView.windowSize(
             for: manager.state,
@@ -203,9 +220,12 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
     private func installEscapeMonitor() {
         guard keyMonitor == nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if event.keyCode == 53 { // Escape key
+            guard let self else { return event }
+            let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+
+            // Esc — dismiss options, cancel, reset, or hibernate cleanly back to menu bar.
+            if event.keyCode == 53 {
                 Task { @MainActor in
-                    guard let self else { return }
                     if case .idle = self.manager.state, !self.manager.isOptionsPresented {
                         self.hideAndHibernateOverlay()
                     } else {
@@ -214,6 +234,44 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
                 }
                 return nil
             }
+
+            // ⌘V — import image/file straight from clipboard onto the radial wheel.
+            if mods == .command, event.charactersIgnoringModifiers?.lowercased() == "v" {
+                Task { @MainActor in
+                    self.manager.importFromClipboard()
+                }
+                return nil
+            }
+
+            // ⌘C — copy converted output straight to clipboard.
+            if mods == .command, event.charactersIgnoringModifiers?.lowercased() == "c",
+               case .completed = self.manager.state {
+                Task { @MainActor in
+                    self.manager.copyResultToClipboard()
+                }
+                return nil
+            }
+
+            // Return / Enter — reveal completed output in Finder immediately.
+            if (event.keyCode == 36 || event.keyCode == 76), case .completed = self.manager.state {
+                Task { @MainActor in
+                    self.manager.revealResultsInFinder()
+                }
+                return nil
+            }
+
+            // 1–8 — instant one-key radial slice conversion when wheel is expanded.
+            if mods.isEmpty,
+               case .ready = self.manager.state,
+               let char = event.charactersIgnoringModifiers,
+               let digit = Int(char),
+               (1...8).contains(digit) {
+                Task { @MainActor in
+                    self.manager.convertToSlice(index: digit - 1)
+                }
+                return nil
+            }
+
             return event
         }
     }
