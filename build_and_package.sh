@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_NAME="Orbs"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 PROJECT="Orbs.xcodeproj"
 SCHEME="Orbs"
 CONFIGURATION="${CONFIGURATION:-Release}"

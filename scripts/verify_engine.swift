@@ -263,5 +263,13 @@ assertCheck(!targetsForPNG.contains(.png), "Uniform PNG drop hides PNG slice fro
 let targetsForMixed = ConversionRegistry.standard.availableTargets(for: [pngItem, jpgItem])
 assertCheck(targetsForMixed.contains(.png) && targetsForMixed.contains(.jpg), "Mixed drop keeps full target wheel")
 
+// 8. Allotted custom output directory
+print("\n-- Allotted Save Location --")
+let allottedDir = tmp.appendingPathComponent("AllottedOutput", isDirectory: true)
+var customReserved = Set<String>()
+let allottedOut = ConversionRegistry.uniqueOutputURL(for: samplePNG, targetFormat: .jpg, outputDirectory: allottedDir, reservedPaths: &customReserved)
+_ = try plugin.convert(ConversionContext(item: pngItem, targetFormat: .jpg, options: ConversionOptions(), outputURL: allottedOut))
+assertCheck(fm.fileExists(atPath: allottedOut.path) && allottedOut.deletingLastPathComponent().lastPathComponent == "AllottedOutput", "Saves converted output inside allotted folder with collision-safe naming")
+
 print("\n=== SUMMARY: \(passed) passed, \(failed) failed ===")
 if failed > 0 { exit(1) }

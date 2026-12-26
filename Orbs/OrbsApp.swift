@@ -1,22 +1,62 @@
 import SwiftUI
 import AppKit
 
-/// Orbs — 100% offline, ultra-minimal macOS file & image converter with a native
-/// Liquid Glass radial-wheel interface.
+/// Orbs — 100% offline, pure Liquid Glass macOS file & image converter.
+/// Press **⌃⌘O** from any app (even full-screen) to summon or hide the floating Orbit overlay.
 @main
 struct OrbsApp: App {
     @NSApplicationDelegateAdaptor(OrbsAppDelegate.self) private var appDelegate
 
     var body: some Scene {
+        MenuBarExtra("Orbs", systemImage: "camera.aperture") {
+            Button("Summon / Hide Orbit (⌃⌘O)") {
+                appDelegate.toggleOrbitOverlay()
+            }
+            Button("Open Files… (⌘O)") {
+                appDelegate.showOrbitAndOpenPicker()
+            }
+            Divider()
+            Menu("Save To: \(appDelegate.manager.preferences.saveLocationMode.shortLabel)") {
+                Button("Downloads / Orbs (Default)") {
+                    appDelegate.manager.preferences.saveLocationMode = .defaultOrbsFolder
+                }
+                Button("Same as Source") {
+                    appDelegate.manager.preferences.saveLocationMode = .sameAsSource
+                }
+                Divider()
+                Button("Choose Folder…") {
+                    _ = appDelegate.manager.preferences.pickCustomSaveFolder()
+                }
+                Button("Open Save Folder") {
+                    appDelegate.manager.preferences.openAllottedFolderInFinder()
+                }
+            }
+            Toggle("Summon at Cursor", isOn: Bindable(appDelegate.manager.preferences).summonAtCursor)
+            Button("Run Setup Again…") {
+                appDelegate.manager.preferences.hasCompletedSetup = false
+                appDelegate.showOrbitOverlay(atCursor: false)
+            }
+            Divider()
+            Button("Quit Orbs") {
+                NSApplication.shared.terminate(nil)
+            }
+            .keyboardShortcut("q", modifiers: [.command])
+        }
+
         Settings {
             EmptyView()
         }
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Open Files…") {
-                    appDelegate.manager.openFilePanel()
+                    appDelegate.showOrbitAndOpenPicker()
                 }
                 .keyboardShortcut("o", modifiers: [.command])
+
+                Button("Toggle Orbit Overlay") {
+                    appDelegate.toggleOrbitOverlay()
+                }
+                .keyboardShortcut("o", modifiers: [.control, .command])
 
                 Button("Reset Orb") {
                     appDelegate.manager.handleEscape()
@@ -30,6 +70,7 @@ struct OrbsApp: App {
 @MainActor
 final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
     let manager = ConversionManager()
+    private let globalHotKey = GlobalHotKey()
     private var panel: FloatingGlassWindow?
     private var keyMonitor: Any?
 
@@ -37,30 +78,70 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)
         setupFloatingWindow()
         installEscapeMonitor()
+        registerGlobalHotKey()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if let panel {
-            panel.makeKeyAndOrderFront(nil)
-        } else {
-            setupFloatingWindow()
-        }
+        showOrbitOverlay(atCursor: false)
         return true
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        panel?.makeKeyAndOrderFront(nil)
+        if !manager.preferences.hasCompletedSetup {
+            manager.preferences.hasCompletedSetup = true
+        }
+        showOrbitOverlay(atCursor: false)
         manager.handleDroppedURLs(urls)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        globalHotKey.unregister()
         if let keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
         }
     }
 
+    func toggleOrbitOverlay() {
+        guard let panel else {
+            setupFloatingWindow()
+            return
+        }
+        if panel.isVisible && !manager.isDraggingOver {
+            panel.orderOut(nil)
+        } else {
+            showOrbitOverlay(atCursor: manager.preferences.summonAtCursor)
+        }
+    }
+
+    func showOrbitOverlay(atCursor: Bool) {
+        if panel == nil {
+            setupFloatingWindow()
+        }
+        guard let panel else { return }
+        let desiredSize = OrbHubView.windowSize(
+            for: manager.state,
+            showingOnboarding: !manager.preferences.hasCompletedSetup
+        )
+        if atCursor {
+            panel.summonAtCursor(size: desiredSize)
+        } else {
+            panel.resizeKeepingCenter(to: desiredSize, animated: false)
+            panel.orderFrontRegardless()
+            panel.makeKey()
+        }
+        Haptics.performAlignment()
+    }
+
+    func showOrbitAndOpenPicker() {
+        showOrbitOverlay(atCursor: false)
+        manager.openFilePanel()
+    }
+
     private func setupFloatingWindow() {
-        let initialSize = OrbHubView.windowSize(for: manager.state)
+        let initialSize = OrbHubView.windowSize(
+            for: manager.state,
+            showingOnboarding: !manager.preferences.hasCompletedSetup
+        )
         let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
         let origin = CGPoint(
             x: (screenFrame.midX - initialSize.width / 2.0).rounded(),
@@ -76,8 +157,15 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         hostingView.wantsLayer = true
         hostingView.layer?.backgroundColor = NSColor.clear.cgColor
         window.contentView = hostingView
-        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+        window.makeKey()
         self.panel = window
+    }
+
+    private func registerGlobalHotKey() {
+        globalHotKey.register { [weak self] in
+            self?.toggleOrbitOverlay()
+        }
     }
 
     private func installEscapeMonitor() {

@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  // Supported browser-side offline targets (100% client-side, zero uploads).
   const WEB_FORMATS = [
     { id: 'png',  label: 'PNG',  sub: 'Lossless',       mime: 'image/png',        ext: 'png',  available: true,  lossy: false, opaque: false },
     { id: 'jpg',  label: 'JPG',  sub: 'Compact photo',  mime: 'image/jpeg',       ext: 'jpg',  available: true,  lossy: true,  opaque: true  },
@@ -12,30 +11,30 @@
     { id: 'tiff', label: 'TIFF', sub: 'macOS app',      mime: 'image/tiff',       ext: 'tiff', available: false, lossy: false, opaque: false }
   ];
 
-  const CX = 190;
-  const CY = 190;
-  const INNER_R = 82;
-  const OUTER_R = 160;
-  const GAP_DEG = 3.2;
-  const CIRCUMFERENCE = 2 * Math.PI * 63;
+  const CX = 190, CY = 190, INNER_R = 82, OUTER_R = 160, GAP_DEG = 3.2;
+  const CIRCUMFERENCE = 2 * Math.PI * 65;
 
   const state = {
-    mode: 'idle', // idle | hovering | ready | converting | completed | error
-    files: [],    // { name, ext, formatId, thumbURL, image, width, height }
+    mode: 'idle',
+    files: [],
     hoveredId: null,
     optionsOpen: false,
+    floating: false,
     quality: 85,
     resize: 'original',
+    saveDirHandle: null,
+    saveFolderName: 'Browser Downloads',
     progress: 0,
     progressLabel: '0%',
     activeTarget: null,
-    results: [],  // { name, blob, url, size, targetLabel }
+    results: [],
     errorMsg: '',
     cancelFlag: false
   };
 
-  // Elements
+  // DOM Elements
   const stage = document.getElementById('orbStage');
+  const stageAnchor = document.getElementById('stageAnchor');
   const arena = document.getElementById('orbArena');
   const wheelSvg = document.getElementById('wheelSvg');
   const centerOrb = document.getElementById('centerOrb');
@@ -48,33 +47,133 @@
   const optionsPopover = document.getElementById('optionsPopover');
   const qualityRange = document.getElementById('qualityRange');
   const qualityVal = document.getElementById('qualityVal');
-  const metaToggle = document.getElementById('metaToggle');
-  const metaLabel = document.getElementById('metaLabel');
+  const pickDirBtn = document.getElementById('pickDirBtn');
+  const saveFolderLabel = document.getElementById('saveFolderLabel');
+  const floatToggle = document.getElementById('floatToggle');
+  const summonBtn = document.getElementById('summonBtn');
+  const heroSummonBtn = document.getElementById('heroSummonBtn');
   const themeToggle = document.getElementById('themeToggle');
-  const sunIcon = document.getElementById('themeIconSun');
-  const moonIcon = document.getElementById('themeIconMoon');
+  const sunIcon = document.getElementById('sunIcon');
+  const moonIcon = document.getElementById('moonIcon');
   const heroImg = document.getElementById('heroImg');
   const statesImg = document.getElementById('statesImg');
 
-  // Theme management
+  // Theme (Default: Luminous Airy Liquid Glass Light)
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    sunIcon.style.display = theme === 'dark' ? 'block' : 'none';
-    moonIcon.style.display = theme === 'light' ? 'block' : 'none';
+    sunIcon.style.display = theme === 'light' ? 'block' : 'none';
+    moonIcon.style.display = theme === 'dark' ? 'block' : 'none';
     heroImg.src = theme === 'dark' ? 'assets/orbs-hero-dark.png' : 'assets/orbs-hero-light.png';
     statesImg.src = theme === 'dark' ? 'assets/orbs-states-dark.png' : 'assets/orbs-states-light.png';
     try { localStorage.setItem('orbs-theme', theme); } catch {}
   }
 
-  const savedTheme = (() => {
-    try { return localStorage.getItem('orbs-theme'); } catch { return null; }
-  })();
-  applyTheme(savedTheme || 'dark');
+  const savedTheme = (() => { try { return localStorage.getItem('orbs-theme'); } catch { return null; } })();
+  applyTheme(savedTheme || 'light');
 
   themeToggle.addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     applyTheme(next);
   });
+
+  // Floating Overlay Mode (draggable across the entire viewport, summoned by ⌃⌘O!)
+  let dragState = null;
+
+  function setFloatingMode(enabled) {
+    state.floating = enabled;
+    floatToggle.checked = enabled;
+    if (enabled) {
+      document.body.appendChild(stage);
+      stage.classList.add('is-floating');
+      if (!stage.style.left) {
+        stage.style.left = '50%';
+        stage.style.top = '50%';
+        stage.style.transform = 'translate(-50%, -50%)';
+      }
+    } else {
+      stage.classList.remove('is-floating');
+      stage.style.left = '';
+      stage.style.top = '';
+      stage.style.transform = '';
+      stageAnchor.appendChild(stage);
+    }
+  }
+
+  summonBtn.addEventListener('click', () => setFloatingMode(!state.floating));
+  heroSummonBtn.addEventListener('click', () => setFloatingMode(true));
+  floatToggle.addEventListener('change', () => setFloatingMode(floatToggle.checked));
+
+  // Drag the center orb smoothly when in floating overlay mode
+  centerOrb.addEventListener('pointerdown', e => {
+    if (!state.floating || e.button !== 0) return;
+    const rect = stage.getBoundingClientRect();
+    dragState = {
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left + rect.width / 2,
+      originY: rect.top + rect.height / 2,
+      moved: false
+    };
+    centerOrb.setPointerCapture(e.pointerId);
+  });
+
+  centerOrb.addEventListener('pointermove', e => {
+    if (!dragState) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    if (Math.hypot(dx, dy) > 4) dragState.moved = true;
+    const nx = Math.min(Math.max(dragState.originX + dx, 120), window.innerWidth - 120);
+    const ny = Math.min(Math.max(dragState.originY + dy, 120), window.innerHeight - 120);
+    stage.style.left = `${nx}px`;
+    stage.style.top = `${ny}px`;
+    stage.style.transform = 'translate(-50%, -50%)';
+  });
+
+  centerOrb.addEventListener('pointerup', () => {
+    if (dragState) {
+      const wasMoved = dragState.moved;
+      dragState = null;
+      if (wasMoved) {
+        centerOrb.dataset.suppressClick = '1';
+        setTimeout(() => delete centerOrb.dataset.suppressClick, 50);
+      }
+    }
+  });
+
+  // Setup preview cards
+  document.querySelectorAll('.setup-row').forEach(row => {
+    row.addEventListener('click', async () => {
+      document.querySelectorAll('.setup-row').forEach(r => {
+        r.classList.remove('selected');
+        r.querySelector('.check-circle').textContent = '';
+      });
+      row.classList.add('selected');
+      row.querySelector('.check-circle').textContent = '✓';
+      const mode = row.dataset.mode;
+      if (mode === 'Custom Folder') {
+        await pickOutputDirectory();
+      } else {
+        state.saveDirHandle = null;
+        state.saveFolderName = mode === 'Downloads/Orbs' ? 'Downloads / Orbs (web fallback)' : 'Same as Source (web fallback)';
+        saveFolderLabel.textContent = state.saveFolderName;
+      }
+    });
+  });
+
+  async function pickOutputDirectory() {
+    if (typeof window.showDirectoryPicker === 'function') {
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        state.saveDirHandle = handle;
+        state.saveFolderName = handle.name;
+        saveFolderLabel.textContent = handle.name;
+      } catch {}
+    } else {
+      state.saveFolderName = 'Browser Downloads';
+      saveFolderLabel.textContent = state.saveFolderName;
+    }
+  }
+  pickDirBtn.addEventListener('click', pickOutputDirectory);
 
   // Copy buttons
   document.querySelectorAll('.copy-btn').forEach(btn => {
@@ -90,7 +189,7 @@
     });
   });
 
-  // Polar geometry helpers (exact match to Swift RadialWheelView)
+  // Polar Wheel Helpers
   function activeTargets() {
     if (!state.files.length) return WEB_FORMATS;
     const uniqueExts = new Set(state.files.map(f => f.formatId));
@@ -123,10 +222,8 @@
 
   function hitTestWheel(clientX, clientY) {
     const rect = wheelSvg.getBoundingClientRect();
-    const scaleX = 380 / rect.width;
-    const scaleY = 380 / rect.height;
-    const x = (clientX - rect.left) * scaleX - CX;
-    const y = (clientY - rect.top) * scaleY - CY;
+    const x = (clientX - rect.left) * (380 / rect.width) - CX;
+    const y = (clientY - rect.top) * (380 / rect.height) - CY;
     const dist = Math.hypot(x, y);
     if (dist < INNER_R - 2 || dist > OUTER_R + 10) return null;
 
@@ -160,7 +257,6 @@
       g.classList.add('wheel-slice');
       if (isHovered) g.classList.add('is-hovered');
       if (!fmt.available) g.classList.add('is-disabled');
-      g.dataset.format = fmt.id;
       g.style.transform = `translate(${(Math.cos(midRad) * lift).toFixed(2)}px, ${(Math.sin(midRad) * lift).toFixed(2)}px)`;
 
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -197,7 +293,7 @@
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3">
               <circle cx="12" cy="12" r="9"></circle>
               <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 3v5M19.8 7.5l-4.3 2.5M19.8 16.5l-4.3-2.5M12 21v-5M4.2 16.5l4.3-2.5M4.2 7.5l4.3 2.5" opacity="0.55"></path>
+              <path d="M12 3v5M19.8 7.5l-4.3 2.5M19.8 16.5l-4.3-2.5M12 21v-5M4.2 16.5l4.3-2.5M4.2 7.5l4.3 2.5" opacity="0.5"></path>
             </svg>
           </div>
           <span class="orb-caption">Orbs</span>`;
@@ -251,20 +347,20 @@
 
   function renderFooter() {
     orbFooter.innerHTML = '';
-    if (state.mode === 'ready') {
+    if (state.mode === 'idle' && state.floating) {
+      const dockBtn = document.createElement('button');
+      dockBtn.type = 'button';
+      dockBtn.className = 'footer-pill muted';
+      dockBtn.textContent = 'Dock Orbit · Esc';
+      dockBtn.addEventListener('click', () => setFloatingMode(false));
+      orbFooter.appendChild(dockBtn);
+    } else if (state.mode === 'ready') {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'footer-pill';
       const rLabel = state.resize === 'original' ? 'Original' : state.resize === '1080p' ? '1080p' : `${state.resize}%`;
-      btn.innerHTML = `
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="17" x2="20" y2="17"></line>
-          <circle cx="9" cy="7" r="2.2" fill="currentColor"></circle>
-          <circle cx="15" cy="17" r="2.2" fill="currentColor"></circle>
-        </svg>
-        <span>${state.quality}% · ${rLabel}</span>`;
-      btn.addEventListener('click', (e) => {
+      btn.textContent = `${state.quality}% · ${rLabel}`;
+      btn.addEventListener('click', e => {
         e.stopPropagation();
         state.optionsOpen = !state.optionsOpen;
         optionsPopover.hidden = !state.optionsOpen;
@@ -275,9 +371,9 @@
       dlBtn.type = 'button';
       dlBtn.className = 'footer-pill';
       dlBtn.textContent = state.results.length === 1
-        ? `Download ${state.results[0].name}`
-        : `Download All (${state.results.length})`;
-      dlBtn.addEventListener('click', () => triggerDownloads(state.results));
+        ? `Save ${state.results[0].name}`
+        : `Save All (${state.results.length})`;
+      dlBtn.addEventListener('click', () => deliverOutputs(state.results));
 
       const doneBtn = document.createElement('button');
       doneBtn.type = 'button';
@@ -301,10 +397,7 @@
     stage.classList.toggle('is-ready', state.mode === 'ready');
     stage.classList.toggle('is-converting', state.mode === 'converting');
     optionsPopover.hidden = !state.optionsOpen || state.mode !== 'ready';
-
-    const offset = CIRCUMFERENCE * (1 - Math.max(0.04, state.progress));
-    progressArc.style.strokeDashoffset = offset.toFixed(1);
-
+    progressArc.style.strokeDashoffset = (CIRCUMFERENCE * (1 - Math.max(0.04, state.progress))).toFixed(1);
     if (state.mode === 'ready') buildWheel();
     renderOrbInner();
     renderFooter();
@@ -329,32 +422,24 @@
     render();
   }
 
-  // Real offline image ingestion
   function loadFileObject(file) {
     return new Promise((resolve, reject) => {
-      if (!file.type.startsWith('image/')) {
-        reject(new Error('Unsupported format'));
-        return;
-      }
+      if (!file.type.startsWith('image/')) return reject(new Error('Unsupported format'));
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
         const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-        const formatId = ext === 'jpeg' ? 'jpg' : ext;
         resolve({
           name: file.name,
           ext,
-          formatId,
+          formatId: ext === 'jpeg' ? 'jpg' : ext,
           thumbURL: url,
           image: img,
           width: img.naturalWidth,
           height: img.naturalHeight
         });
       };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error("Couldn't read file"));
-      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't read file")); };
       img.src = url;
     });
   }
@@ -362,30 +447,24 @@
   async function ingestFiles(fileList, immediateFormat = null) {
     const incoming = [...fileList];
     if (!incoming.length) return;
-    try {
-      const loaded = [];
-      for (const f of incoming) {
-        try { loaded.push(await loadFileObject(f)); } catch {}
-      }
-      if (!loaded.length) {
-        state.mode = 'error';
-        state.errorMsg = 'Unsupported format';
-        render();
-        return;
-      }
-      cleanupResultURLs();
-      state.files = loaded;
-      state.hoveredId = null;
-      state.optionsOpen = false;
-      state.mode = 'ready';
-      render();
-      if (immediateFormat && immediateFormat.available) {
-        startConversion(immediateFormat);
-      }
-    } catch (e) {
+    const loaded = [];
+    for (const f of incoming) {
+      try { loaded.push(await loadFileObject(f)); } catch {}
+    }
+    if (!loaded.length) {
       state.mode = 'error';
-      state.errorMsg = e.message || "Couldn't read file";
+      state.errorMsg = 'Unsupported format';
       render();
+      return;
+    }
+    cleanupResultURLs();
+    state.files = loaded;
+    state.hoveredId = null;
+    state.optionsOpen = false;
+    state.mode = 'ready';
+    render();
+    if (immediateFormat && immediateFormat.available) {
+      startConversion(immediateFormat);
     }
   }
 
@@ -399,7 +478,6 @@
     return { w, h };
   }
 
-  // Pure JS 24-bit BMP encoder (zero dependencies)
   function canvasToBMPBlob(canvas) {
     const ctx = canvas.getContext('2d');
     const { width: w, height: h } = canvas;
@@ -410,14 +488,10 @@
     const dv = new DataView(buf);
     dv.setUint8(0, 0x42); dv.setUint8(1, 0x4d);
     dv.setUint32(2, 54 + pixelSize, true);
-    dv.setUint32(10, 54, true);
-    dv.setUint32(14, 40, true);
-    dv.setInt32(18, w, true);
-    dv.setInt32(22, h, true);
-    dv.setUint16(26, 1, true);
-    dv.setUint16(28, 24, true);
+    dv.setUint32(10, 54, true); dv.setUint32(14, 40, true);
+    dv.setInt32(18, w, true); dv.setInt32(22, h, true);
+    dv.setUint16(26, 1, true); dv.setUint16(28, 24, true);
     dv.setUint32(34, pixelSize, true);
-
     const bytes = new Uint8Array(buf);
     for (let y = 0; y < h; y++) {
       const srcY = h - 1 - y;
@@ -432,94 +506,84 @@
     return new Blob([buf], { type: 'image/bmp' });
   }
 
-  // Minimal pure JS PDF 1.4 writer wrapping JPEG DCTDecode bytes (zero dependencies)
   async function canvasToPDFBlob(canvas, quality) {
     const jpegBlob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
     const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-    const iw = canvas.width;
-    const ih = canvas.height;
+    const iw = canvas.width, ih = canvas.height;
     const landscape = iw > ih;
-    const pw = landscape ? 792 : 612;
-    const ph = landscape ? 612 : 792;
+    const pw = landscape ? 792 : 612, ph = landscape ? 612 : 792;
     const margin = 24;
     const scale = Math.min((pw - margin * 2) / iw, (ph - margin * 2) / ih);
-    const dw = (iw * scale).toFixed(2);
-    const dh = (ih * scale).toFixed(2);
-    const dx = ((pw - iw * scale) / 2).toFixed(2);
-    const dy = ((ph - ih * scale) / 2).toFixed(2);
+    const dw = (iw * scale).toFixed(2), dh = (ih * scale).toFixed(2);
+    const dx = ((pw - iw * scale) / 2).toFixed(2), dy = ((ph - ih * scale) / 2).toFixed(2);
 
     const enc = new TextEncoder();
-    const parts = [];
-    const offsets = [0];
+    const parts = [], offsets = [0];
     let pos = 0;
-
-    function pushStr(s) {
-      const b = enc.encode(s);
-      parts.push(b);
-      pos += b.length;
-    }
-    function pushBytes(b) {
-      parts.push(b);
-      pos += b.length;
-    }
+    const pushStr = s => { const b = enc.encode(s); parts.push(b); pos += b.length; };
+    const pushBytes = b => { parts.push(b); pos += b.length; };
 
     pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-    offsets.push(pos);
-    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-    offsets.push(pos);
-    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-    offsets.push(pos);
-    pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
-    offsets.push(pos);
-    pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
-    pushBytes(jpegBytes);
-    pushStr('\nendstream\nendobj\n');
-    const contentStream = `q\n${dw} 0 0 ${dh} ${dx} ${dy} cm\n/Im0 Do\nQ\n`;
-    offsets.push(pos);
-    pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
-
+    offsets.push(pos); pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets.push(pos); pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offsets.push(pos); pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+    offsets.push(pos); pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+    pushBytes(jpegBytes); pushStr('\nendstream\nendobj\n');
+    const cs = `q\n${dw} 0 0 ${dh} ${dx} ${dy} cm\n/Im0 Do\nQ\n`;
+    offsets.push(pos); pushStr(`5 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}endstream\nendobj\n`);
     const xrefPos = pos;
     pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
-    for (let i = 1; i < offsets.length; i++) {
-      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-    }
+    for (let i = 1; i < offsets.length; i++) pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
     pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
-
     return new Blob(parts, { type: 'application/pdf' });
   }
 
   async function convertOne(item, fmt) {
     const { w, h } = computeTargetSize(item.width, item.height);
     const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
+    canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d');
-    if (fmt.opaque) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-    }
+    if (fmt.opaque) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
     ctx.drawImage(item.image, 0, 0, w, h);
-
     const q = state.quality / 100;
-    let blob;
-    if (fmt.id === 'bmp') {
-      blob = canvasToBMPBlob(canvas);
-    } else if (fmt.id === 'pdf') {
-      blob = await canvasToPDFBlob(canvas, q);
-    } else {
-      blob = await new Promise(resolve => {
-        canvas.toBlob(resolve, fmt.mime, fmt.lossy ? q : undefined);
-      });
-    }
+    const blob = fmt.id === 'bmp'
+      ? canvasToBMPBlob(canvas)
+      : fmt.id === 'pdf'
+        ? await canvasToPDFBlob(canvas, q)
+        : await new Promise(resolve => canvas.toBlob(resolve, fmt.mime, fmt.lossy ? q : undefined));
     const baseName = item.name.replace(/\.[^.]+$/, '');
-    const outName = `${baseName}.${fmt.ext}`;
     return {
-      name: outName,
+      name: `${baseName}.${fmt.ext}`,
       blob,
       url: URL.createObjectURL(blob),
       size: blob.size,
       targetLabel: fmt.label
     };
+  }
+
+  async function deliverOutputs(results) {
+    // Use allotted directory via File System Access API when chosen!
+    if (state.saveDirHandle) {
+      try {
+        for (const res of results) {
+          const fh = await state.saveDirHandle.getFileHandle(res.name, { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(res.blob);
+          await writable.close();
+        }
+        return;
+      } catch {}
+    }
+    results.forEach((res, idx) => {
+      setTimeout(() => {
+        const a = document.createElement('a');
+        a.href = res.url;
+        a.download = res.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }, idx * 140);
+    });
   }
 
   async function startConversion(fmt) {
@@ -535,163 +599,100 @@
 
     const results = [];
     const total = state.files.length;
-
     for (let i = 0; i < total; i++) {
-      if (state.cancelFlag) {
-        state.mode = 'ready';
-        render();
-        return;
-      }
+      if (state.cancelFlag) { state.mode = 'ready'; render(); return; }
       await new Promise(r => setTimeout(r, total === 1 ? 260 : 180));
-      const res = await convertOne(state.files[i], fmt);
-      results.push(res);
+      results.push(await convertOne(state.files[i], fmt));
       state.progress = (i + 1) / total;
       state.progressLabel = total > 1 ? `${i + 1} / ${total}` : `${Math.round(state.progress * 100)}%`;
       render();
     }
-
     await new Promise(r => setTimeout(r, 180));
     state.results = results;
     state.mode = 'completed';
     render();
-    triggerDownloads(results);
+    deliverOutputs(results);
   }
 
-  function triggerDownloads(results) {
-    results.forEach((res, idx) => {
-      setTimeout(() => {
-        const a = document.createElement('a');
-        a.href = res.url;
-        a.download = res.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      }, idx * 140);
-    });
-  }
-
-  // Generate sample monochrome alpine PNG for instant one-click demo
   function loadSampleImage() {
     const c = document.createElement('canvas');
-    c.width = 1280;
-    c.height = 960;
+    c.width = 1280; c.height = 960;
     const ctx = c.getContext('2d');
     const sky = ctx.createLinearGradient(0, 0, 0, 720);
-    sky.addColorStop(0, '#363b45');
-    sky.addColorStop(0.55, '#8f949e');
-    sky.addColorStop(1, '#e1e2e5');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 1280, 960);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.beginPath();
-    ctx.arc(880, 290, 92, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#42464f';
+    sky.addColorStop(0, '#c8d2e0'); sky.addColorStop(0.55, '#e6ebf2'); sky.addColorStop(1, '#f8f9fc');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, 1280, 960);
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.beginPath(); ctx.arc(880, 290, 92, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6c7686';
     ctx.beginPath();
     ctx.moveTo(0, 960); ctx.lineTo(0, 560); ctx.lineTo(350, 390);
     ctx.lineTo(710, 540); ctx.lineTo(1060, 410); ctx.lineTo(1280, 580); ctx.lineTo(1280, 960);
     ctx.closePath(); ctx.fill();
-
-    ctx.fillStyle = '#1b1d22';
+    ctx.fillStyle = '#2b303a';
     ctx.beginPath();
     ctx.moveTo(0, 960); ctx.lineTo(0, 680); ctx.lineTo(440, 520);
     ctx.lineTo(860, 690); ctx.lineTo(1280, 560); ctx.lineTo(1280, 960);
     ctx.closePath(); ctx.fill();
-
-    c.toBlob(blob => {
-      const sampleFile = new File([blob], 'alpine-sample.png', { type: 'image/png' });
-      ingestFiles([sampleFile]);
-    }, 'image/png');
+    c.toBlob(blob => ingestFiles([new File([blob], 'glass-alpine.png', { type: 'image/png' })]), 'image/png');
   }
 
-  // Event listeners
+  // Events
   centerOrb.addEventListener('click', () => {
-    if (state.mode === 'idle' || state.mode === 'error') {
-      fileInput.click();
-    } else if (state.mode === 'converting') {
-      state.cancelFlag = true;
-    }
+    if (centerOrb.dataset.suppressClick) return;
+    if (state.mode === 'idle' || state.mode === 'error') fileInput.click();
+    else if (state.mode === 'converting') state.cancelFlag = true;
   });
 
   dismissBtn.addEventListener('click', resetOrb);
-
   fileInput.addEventListener('change', () => {
     if (fileInput.files.length) ingestFiles(fileInput.files);
     fileInput.value = '';
   });
-
   trySampleBtn.addEventListener('click', loadSampleImage);
 
-  // Polar hover & click on radial wheel
   wheelSvg.addEventListener('mousemove', e => {
     if (state.mode !== 'ready') return;
     const hit = hitTestWheel(e.clientX, e.clientY);
     const nextId = hit ? hit.id : null;
-    if (nextId !== state.hoveredId) {
-      state.hoveredId = nextId;
-      buildWheel();
-      renderOrbInner();
-    }
+    if (nextId !== state.hoveredId) { state.hoveredId = nextId; buildWheel(); renderOrbInner(); }
   });
 
   wheelSvg.addEventListener('mouseleave', () => {
     if (state.mode !== 'ready' || !state.hoveredId) return;
-    state.hoveredId = null;
-    buildWheel();
-    renderOrbInner();
+    state.hoveredId = null; buildWheel(); renderOrbInner();
   });
 
   wheelSvg.addEventListener('click', e => {
     if (state.mode !== 'ready') return;
     const hit = hitTestWheel(e.clientX, e.clientY);
-    if (hit && hit.available) {
-      startConversion(hit);
-    }
+    if (hit && hit.available) startConversion(hit);
   });
 
-  // Drag & Drop (supports both drop-to-open AND drag-to-slice-and-release!)
   ['dragenter', 'dragover'].forEach(evtName => {
     arena.addEventListener(evtName, e => {
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       if (state.mode === 'ready') {
         const hit = hitTestWheel(e.clientX, e.clientY);
         const nextId = hit ? hit.id : null;
-        if (nextId !== state.hoveredId) {
-          state.hoveredId = nextId;
-          buildWheel();
-          renderOrbInner();
-        }
+        if (nextId !== state.hoveredId) { state.hoveredId = nextId; buildWheel(); renderOrbInner(); }
       } else if (state.mode !== 'hovering' && state.mode !== 'converting') {
-        state.mode = 'hovering';
-        render();
+        state.mode = 'hovering'; render();
       }
     });
   });
 
   arena.addEventListener('dragleave', e => {
     if (e.relatedTarget && arena.contains(e.relatedTarget)) return;
-    if (state.mode === 'hovering') {
-      state.mode = 'idle';
-      render();
-    }
+    if (state.mode === 'hovering') { state.mode = 'idle'; render(); }
   });
 
   arena.addEventListener('drop', e => {
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     const targetSlice = state.mode === 'ready' ? hitTestWheel(e.clientX, e.clientY) : null;
-    if (e.dataTransfer.files && e.dataTransfer.files.length) {
-      ingestFiles(e.dataTransfer.files, targetSlice);
-    } else if (state.mode === 'hovering') {
-      state.mode = 'idle';
-      render();
-    }
+    if (e.dataTransfer.files && e.dataTransfer.files.length) ingestFiles(e.dataTransfer.files, targetSlice);
+    else if (state.mode === 'hovering') { state.mode = 'idle'; render(); }
   });
 
-  // Options controls
   qualityRange.addEventListener('input', () => {
     state.quality = Number(qualityRange.value);
     qualityVal.textContent = `${state.quality}%`;
@@ -707,10 +708,6 @@
     });
   });
 
-  metaToggle.addEventListener('change', () => {
-    metaLabel.textContent = metaToggle.checked ? 'Keep EXIF (macOS app)' : 'Strip EXIF (Canvas)';
-  });
-
   document.addEventListener('click', e => {
     if (state.optionsOpen && !optionsPopover.contains(e.target) && !orbFooter.contains(e.target)) {
       state.optionsOpen = false;
@@ -718,7 +715,13 @@
     }
   });
 
+  // Global keyboard shortcuts matching macOS app: ⌃⌘O / Ctrl+Alt+O toggles floating Orbit; Esc resets/docks!
   document.addEventListener('keydown', e => {
+    if ((e.ctrlKey && e.metaKey && e.key.toLowerCase() === 'o') || (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'o')) {
+      e.preventDefault();
+      setFloatingMode(!state.floating);
+      return;
+    }
     if (e.key === 'Escape') {
       if (state.optionsOpen) {
         state.optionsOpen = false;
@@ -727,6 +730,8 @@
         state.cancelFlag = true;
       } else if (state.mode !== 'idle') {
         resetOrb();
+      } else if (state.floating) {
+        setFloatingMode(false);
       }
     }
   });

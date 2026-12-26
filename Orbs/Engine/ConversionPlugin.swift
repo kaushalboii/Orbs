@@ -126,15 +126,19 @@ public final class ConversionRegistry: Sendable {
         return ordered.filter { intersection.contains($0) }
     }
 
-    /// Returns a collision-safe URL inside `sourceURL`'s directory (`photo.webp`, `photo 2.webp`, ...).
-    /// Never overwrites an existing file silently.
+    /// Returns a collision-safe URL inside `outputDirectory` (defaults to `sourceURL`'s directory)
+    /// using sequential suffixes (`photo.webp`, `photo 2.webp`, ...). Never overwrites existing files.
     public static func uniqueOutputURL(
         for sourceURL: URL,
         targetFormat: ConversionFormat,
+        outputDirectory: URL? = nil,
         reservedPaths: inout Set<String>,
         fileManager: FileManager = .default
     ) -> URL {
-        let directory = sourceURL.deletingLastPathComponent()
+        let directory = outputDirectory ?? sourceURL.deletingLastPathComponent()
+        if !fileManager.fileExists(atPath: directory.path) {
+            try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let ext = targetFormat.fileExtension
 

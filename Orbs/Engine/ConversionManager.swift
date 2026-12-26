@@ -16,6 +16,7 @@ public final class ConversionManager {
     public var isDraggingOver = false
 
     public let registry: ConversionRegistry
+    public let preferences: AppPreferences
 
     private var conversionTask: Task<Void, Never>?
     private var inspectTask: Task<Void, Never>?
@@ -30,8 +31,12 @@ public final class ConversionManager {
         return targets.isEmpty ? ConversionFormat.targets(excluding: files.uniformSourceFormat) : targets
     }
 
-    public init(registry: ConversionRegistry = .standard) {
+    public init(
+        registry: ConversionRegistry = .standard,
+        preferences: AppPreferences = AppPreferences()
+    ) {
         self.registry = registry
+        self.preferences = preferences
     }
 
     // MARK: - Drag & Hover Lifecycle
@@ -150,9 +155,11 @@ public final class ConversionManager {
         contexts.reserveCapacity(files.count)
 
         for item in files {
+            let allottedDir = preferences.saveLocationMode.resolveDirectory(for: item.url)
             let outputURL = ConversionRegistry.uniqueOutputURL(
                 for: item.url,
                 targetFormat: format,
+                outputDirectory: allottedDir,
                 reservedPaths: &reserved
             )
             contexts.append(

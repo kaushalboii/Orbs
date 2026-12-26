@@ -1,8 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Root view coordinating the center orb, radial wheel, drag-and-drop bridge,
-/// quick-access options popover, completion action pills, and inline error feedback.
+/// Root view coordinating the pure Liquid Glass onboarding setup, center orb,
+/// radial wheel, drag-and-drop bridge, quick-access options popover, and action pills.
 public struct OrbHubView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Bindable public var manager: ConversionManager
@@ -16,72 +16,103 @@ public struct OrbHubView: View {
         self.onDesiredWindowSizeChange = onDesiredWindowSizeChange
     }
 
-    public static func windowSize(for state: OrbState) -> CGSize {
+    public static func windowSize(for state: OrbState, showingOnboarding: Bool = false) -> CGSize {
+        if showingOnboarding {
+            return CGSize(width: 372, height: 432)
+        }
         switch state {
         case .ready:
-            return CGSize(width: 420, height: 452)
+            return CGSize(width: 428, height: 458)
         case .completed:
-            return CGSize(width: 300, height: 268)
+            return CGSize(width: 312, height: 274)
         case .error:
-            return CGSize(width: 260, height: 244)
+            return CGSize(width: 272, height: 248)
         case .idle, .hoveringFiles, .converting:
-            return CGSize(width: 230, height: 230)
+            return CGSize(width: 244, height: 244)
         }
     }
 
     public var body: some View {
-        let isExpanded = manager.state.isWheelExpanded
+        let showingOnboarding = !manager.preferences.hasCompletedSetup
+        let isExpanded = manager.state.isWheelExpanded && !showingOnboarding
 
         ZStack {
-            // Radial wheel fans smoothly behind the center orb in `ready` state.
-            ZStack {
-                if isExpanded {
-                    RadialWheelView(
-                        formats: manager.targetFormats,
+            if showingOnboarding {
+                OnboardingGlassView(preferences: manager.preferences) {
+                    onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: false))
+                }
+                .transition(.scale(scale: 0.90).combined(with: .opacity))
+            } else {
+                // Radial wheel fans smoothly behind the center orb in `ready` state.
+                ZStack {
+                    if isExpanded {
+                        RadialWheelView(
+                            formats: manager.targetFormats,
+                            hoveredFormat: manager.hoveredFormat,
+                            onHoverChange: { format in
+                                manager.updateHoveredSlice(format)
+                            },
+                            onSelect: { format in
+                                manager.startConversion(to: format)
+                            }
+                        )
+                        .transition(
+                            .scale(scale: 0.42)
+                                .combined(with: .opacity)
+                        )
+                    }
+
+                    // Core circular pure Liquid Glass orb hub
+                    CenterOrbView(
+                        state: manager.state,
                         hoveredFormat: manager.hoveredFormat,
-                        onHoverChange: { format in
-                            manager.updateHoveredSlice(format)
-                        },
-                        onSelect: { format in
-                            manager.startConversion(to: format)
-                        }
-                    )
-                    .transition(
-                        .scale(scale: 0.42)
-                            .combined(with: .opacity)
+                        isDraggingOver: manager.isDraggingOver,
+                        onTapIdle: { manager.openFilePanel() },
+                        onDismiss: { manager.reset() },
+                        onCancel: { manager.cancelConversion() }
                     )
                 }
+                .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
 
-                // Core circular orb hub
-                CenterOrbView(
-                    state: manager.state,
-                    hoveredFormat: manager.hoveredFormat,
-                    isDraggingOver: manager.isDraggingOver,
-                    onTapIdle: { manager.openFilePanel() },
-                    onDismiss: { manager.reset() },
-                    onCancel: { manager.cancelConversion() }
-                )
-            }
-            .frame(width: RadialWheelView.canvasSize, height: RadialWheelView.canvasSize)
-
-            // Bottom contextual controls (options trigger, completion pills, inline error)
-            VStack {
-                Spacer()
-                bottomBar
-                    .padding(.bottom, isExpanded ? 14 : 18)
+                // Bottom contextual controls (options trigger, completion pills, inline error)
+                VStack {
+                    Spacer()
+                    bottomBar
+                        .padding(.bottom, isExpanded ? 14 : 16)
+                }
+                .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .animation(.spring(response: 0.36, dampingFraction: 0.78), value: manager.state)
         .animation(.spring(response: 0.36, dampingFraction: 0.78), value: manager.hoveredFormat)
+        .animation(.spring(response: 0.38, dampingFraction: 0.80), value: showingOnboarding)
         .onDrop(of: [.fileURL], delegate: OrbDropDelegate(manager: manager))
         .onChange(of: manager.state) { _, newState in
-            onDesiredWindowSizeChange?(Self.windowSize(for: newState))
+            onDesiredWindowSizeChange?(Self.windowSize(for: newState, showingOnboarding: !manager.preferences.hasCompletedSetup))
+        }
+        .onChange(of: manager.preferences.hasCompletedSetup) { _, completed in
+            onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: !completed))
         }
         .contextMenu {
-            Button("Open Files…") {
+            Button("Open Files… (⌘O)") {
                 manager.openFilePanel()
+            }
+            Menu("Save To: \(manager.preferences.saveLocationMode.shortLabel)") {
+                Button("Downloads / Orbs (Default)") {
+                    manager.preferences.saveLocationMode = .defaultOrbsFolder
+                }
+                Button("Same as Source") {
+                    manager.preferences.saveLocationMode = .sameAsSource
+                }
+                Divider()
+                Button("Choose Folder…") {
+                    _ = manager.preferences.pickCustomSaveFolder()
+                }
+                Button("Open Save Folder") {
+                    manager.preferences.openAllottedFolderInFinder()
+                }
             }
             if case .ready = manager.state {
                 Button("Conversion Options…") {
@@ -100,6 +131,9 @@ public struct OrbHubView: View {
                 }
             }
             Divider()
+            Button("Setup Wizard…") {
+                manager.preferences.hasCompletedSetup = false
+            }
             Button("Quit Orbs") {
                 NSApplication.shared.terminate(nil)
             }
@@ -109,6 +143,15 @@ public struct OrbHubView: View {
     @ViewBuilder
     private var bottomBar: some View {
         switch manager.state {
+        case .idle:
+            Text("⌃⌘O · \(manager.preferences.saveLocationMode.shortLabel)")
+                .font(.system(size: 9.2, weight: .medium, design: .rounded))
+                .tracking(0.3)
+                .foregroundStyle(Color.secondary.opacity(0.75))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 3.5)
+                .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: false, emphasis: 0.0)
+
         case .ready:
             Button {
                 manager.isOptionsPresented.toggle()
@@ -120,14 +163,14 @@ public struct OrbHubView: View {
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .monospacedDigit()
                 }
-                .foregroundStyle(Color.primary.opacity(0.82))
-                .padding(.horizontal, 10)
+                .foregroundStyle(Color.primary.opacity(0.88))
+                .padding(.horizontal, 11)
                 .padding(.vertical, 5)
-                .orbsGlass(in: Capsule(), interactive: true, emphasis: manager.isOptionsPresented ? 0.45 : 0.08)
+                .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: manager.isOptionsPresented ? 0.45 : 0.10)
             }
             .buttonStyle(.plain)
             .popover(isPresented: $manager.isOptionsPresented, arrowEdge: .bottom) {
-                OptionsPopoverView(options: $manager.options)
+                OptionsPopoverView(options: $manager.options, preferences: manager.preferences)
             }
             .transition(.move(edge: .bottom).combined(with: .opacity))
 
@@ -145,7 +188,7 @@ public struct OrbHubView: View {
                     .foregroundStyle(Color.primary)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .orbsGlass(in: Capsule(), interactive: true, emphasis: 0.25)
+                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.28)
                 }
                 .buttonStyle(.plain)
 
@@ -157,7 +200,7 @@ public struct OrbHubView: View {
                         .foregroundStyle(Color.secondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .orbsGlass(in: Capsule(), interactive: true, emphasis: 0.0)
+                        .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.0)
                 }
                 .buttonStyle(.plain)
             }
@@ -167,7 +210,7 @@ public struct OrbHubView: View {
             HStack(spacing: 6) {
                 Text(message)
                     .font(.system(size: 10.5, weight: .medium))
-                    .foregroundStyle(Color.primary.opacity(0.82))
+                    .foregroundStyle(Color.primary.opacity(0.88))
                     .lineLimit(1)
                 Button {
                     manager.reset()
@@ -180,10 +223,10 @@ public struct OrbHubView: View {
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 5)
-            .orbsGlass(in: Capsule(), interactive: true, emphasis: 0.12)
+            .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.14)
             .transition(.opacity.combined(with: .scale(scale: 0.94)))
 
-        case .idle, .hoveringFiles, .converting:
+        case .hoveringFiles, .converting:
             EmptyView()
         }
     }
@@ -205,13 +248,14 @@ private final class OrbDropDelegate: DropDelegate {
     }
 
     func dropEntered(info: DropInfo) {
-        manager.setHoveringFiles(true)
+        if manager.preferences.hasCompletedSetup {
+            manager.setHoveringFiles(true)
+        }
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
         if case .ready = manager.state {
-            // Track polar slice hover while dragging files over the expanded wheel.
-            let windowSize = OrbHubView.windowSize(for: manager.state)
+            let windowSize = OrbHubView.windowSize(for: manager.state, showingOnboarding: !manager.preferences.hasCompletedSetup)
             let localPoint = CGPoint(
                 x: info.location.x - (windowSize.width - RadialWheelView.canvasSize) / 2.0,
                 y: info.location.y - (windowSize.height - RadialWheelView.canvasSize) / 2.0
@@ -238,7 +282,11 @@ private final class OrbDropDelegate: DropDelegate {
             return false
         }
 
-        // Capture target slice immediately if user released directly on a wheel segment.
+        // Auto-complete setup gracefully if a user drops files right away.
+        if !manager.preferences.hasCompletedSetup {
+            manager.preferences.hasCompletedSetup = true
+        }
+
         let immediateTarget: ConversionFormat?
         if case .ready = manager.state {
             immediateTarget = manager.hoveredFormat

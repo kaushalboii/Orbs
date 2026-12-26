@@ -1,7 +1,7 @@
-# Orbs v1.0.0 — Initial Verified Release
+# Orbs v1.1.0 — Pure Liquid Glass & Global Orbit Overlay
 
-**Drop. Aim. Convert.**
-The first standalone, verified release of **Orbs** — a 100% offline, ultra-minimal macOS file and image converter centered around a single radial-wheel interface with native macOS **Liquid Glass** aesthetics.
+**Weightless. Pure glass.**
+Orbs **v1.1.0** elevates the app and web experience to pure native **Liquid Glass** across every surface, introduces a system-wide **`⌃⌘O`** global hotkey to summon the floating Orbit over any active or full-screen macOS app, and adds first-run **allotted default save folder** setup.
 
 ---
 
@@ -9,49 +9,41 @@ The first standalone, verified release of **Orbs** — a 100% offline, ultra-min
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `Orbs-1.0.0.dmg` | 1.0 MB | `da6b6683aebf63b27c5199fb9b7c7a51bfb99b56f195a33ef6ca0f5535cb146c` |
+| `Orbs-1.1.0.dmg` | 1.0 MB | `eef372ab32afe572d7d9afcd220a823d83f3ef1cce78376d2a8fc1a4b69a736d` |
 
 Verify after downloading:
 ```bash
-shasum -a 256 -c Orbs-1.0.0.dmg.sha256
+shasum -a 256 -c Orbs-1.1.0.dmg.sha256
 ```
 
 ---
 
-## Highlights
+## What's New in v1.1.0
 
-- **Native Liquid Glass Interface:** Uses macOS 26 `glassEffect(_:in:)` and `GlassEffectContainer` with an automatic `NSVisualEffectView` (`.hudWindow` / `.popover`) + `.ultraThinMaterial` fallback for macOS 14–15.
-- **Exact Polar Hit-Testing:** Curved annular slices (`innerRadius: 82pt`, `outerRadius: 158pt`) hit-tested via `atan2` + `hypot`, lifted outward on hover with subtle trackpad haptics.
-- **Full State Machine:** `idle` → `hoveringFiles` → `ready(files)` → `converting(progress)` → `completed(results)` | `error(message)`.
-- **Click or Drag-to-Slice:** Click any slice to convert immediately, or drag files straight onto a slice and release.
-- **Minimal Options Popover:** Quality slider (default `85%`), Resize presets (`Original`, `75%`, `50%`, `1080p`), and EXIF toggle (`Keep EXIF` / `Strip EXIF`).
-- **Extensible Plugin Engine:** Protocol-oriented `ConversionPlugin` / `ConversionRegistry` keyed by `UTType`.
-- **100% Offline & Safe:** Zero network calls, zero uploads, zero external dependencies, collision-safe output naming (`name.ext`, `name 2.ext`, …), and memory-bounded parallel `TaskGroup` execution with `autoreleasepool`.
-- **Zero-Account Ad-Hoc Signing:** Signed with `CODE_SIGN_IDENTITY="-"` and packaged via `build_and_package.sh`.
+- **100% Pure Liquid Glass UI:** Every surface — center orb, radial slices, dismiss `×` button, action pills, error badge, options popover, and onboarding card — uses native macOS 26 `glassEffect(.clear.interactive())` / `.regular` inside `GlassEffectContainer` with luminous caustic rim highlights (and a graceful `NSVisualEffectView` fallback on macOS 14–15).
+- **Global Overlay Hotkey (`⌃⌘O`):** Powered by zero-permission Carbon `RegisterEventHotKey`. Press **Control + Command + O** from **any app** (including full-screen Spaces) to summon or hide the floating Orbit right at your cursor, and drag it anywhere freely.
+- **First-Run Save Location Setup:** Minimal Liquid Glass onboarding asks where converted files should be saved — **`~/Downloads/Orbs`** (default, auto-created), **`Same as Source`**, or **any custom folder** via `NSOpenPanel`. Editable anytime from the Options popover or Menu Bar Extra.
+- **Menu Bar Extra (`camera.aperture`):** Quick access to `Summon / Hide Orbit (⌃⌘O)`, `Open Files…`, `Save To` folder switcher, `Summon at Cursor` toggle, `Run Setup Again…`, and `Quit`.
+- **Antigravity Liquid Glass Website (`docs/`):** Redesigned light-first floating Liquid Glass web experience with draggable **`⌃⌘O` overlay mode**, File System Access API folder picker, live offline conversion (`PNG`, `JPG`, `WEBP`, `BMP`, `PDF`), and interactive onboarding preview.
 
 ---
 
-## Verification Matrix (macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64)
+## Verification Summary (macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64)
 
-- ✅ `xcodebuild` Release build succeeded cleanly (Swift 6 strict concurrency)
-- ✅ `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` passed
-- ✅ Standalone DMG packaged and checksummed (`Orbs-1.0.0.dmg`)
-- ✅ App launch & quit smoke test passed
-- ✅ **26 / 26** automated engine tests passed (`scripts/verify_engine.swift`):
-  - `PNG`, `JPG`, `HEIC`, `TIFF`, `BMP`, `GIF`, `PDF` encode/decode verified
-  - White alpha compositing verified for `JPG` and `BMP`
-  - `WEBP` gracefully flagged unavailable (ImageIO has no native WebP encoder on macOS 26.2)
-  - EXIF orientation preservation & Keep/Strip metadata verified
-  - Resize presets (`75%`, `50%`, `1080p`) verified
-  - Collision-safe naming & error handling verified
+- ✅ `xcodebuild` `Release` build succeeded (Swift 6 strict concurrency, zero errors)
+- ✅ `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` → `valid on disk`, `satisfies its Designated Requirement`
+- ✅ Packaged & checksummed `dist/Orbs-1.1.0.dmg`
+- ✅ App launch & clean quit smoke test passed
+- ✅ **27 / 27** automated engine tests passed (`scripts/verify_engine.swift`), including allotted custom output folder saving
+- ℹ️ On macOS 26.2, `CGImageDestinationCopyTypeIdentifiers()` does not include a native `WEBP` encoder, so `WEBP` is gracefully flagged `N/A` and throws `ConversionError.formatUnavailable` without crashing.
 
 ---
 
-## First-Launch Trust (Ad-Hoc Signed App)
+## First-Launch Trust (Ad-Hoc Signed)
 
-1. Mount **`Orbs-1.0.0.dmg`** and drag **`Orbs.app`** into **`Applications`**.
-2. If macOS Gatekeeper prompts on first launch, run:
+1. Mount **`Orbs-1.1.0.dmg`** and drag **`Orbs.app`** into **`/Applications`**.
+2. If Gatekeeper prompts on first launch, run:
    ```bash
    xattr -cr /Applications/Orbs.app
    ```
-   **or** open **System Settings → Privacy & Security → Open Anyway**.
+   or open **System Settings → Privacy & Security → Open Anyway**.
