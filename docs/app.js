@@ -288,7 +288,26 @@
   });
 
   function tickClock() { mbClock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
-  tickClock(); setInterval(tickClock, 30000);
+  let clockInterval = null;
+  let desktopInView = true;
+  function syncPowerState() {
+    const active = !document.hidden && desktopInView;
+    macFrame.dataset.paused = String(!active);
+    if (active && !clockInterval) {
+      tickClock();
+      clockInterval = setInterval(tickClock, 30000);
+    } else if (!active && clockInterval) {
+      clearInterval(clockInterval);
+      clockInterval = null;
+    }
+  }
+  const desktopIO = new IntersectionObserver(entries => {
+    desktopInView = entries[0] ? entries[0].isIntersecting : true;
+    syncPowerState();
+  }, { threshold: 0.05 });
+  desktopIO.observe(macFrame);
+  document.addEventListener('visibilitychange', syncPowerState);
+  syncPowerState();
 
   macFrame.addEventListener('pointermove', e => {
     const r = centerOrb.getBoundingClientRect();

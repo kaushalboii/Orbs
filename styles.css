@@ -391,6 +391,7 @@ body {
   background: rgba(18, 18, 22, 0.28);
   border-color: rgba(255, 255, 255, 0.52);
 }
+.mac-screen[data-paused="true"] .bk { animation-play-state: paused !important; }
 .mac-screen[data-lowpower="true"] .bk { animation: none; filter: blur(18px); }
 .mac-screen[data-lowpower="true"] .lg-orb,
 .mac-screen[data-lowpower="true"] .lg-surface,

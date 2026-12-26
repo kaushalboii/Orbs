@@ -77,17 +77,21 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
     private let globalHotKey = GlobalHotKey()
     private var panel: FloatingGlassWindow?
     private var keyMonitor: Any?
+    private var lastPanelCenter: CGPoint?
 
     var isOverlayVisible: Bool {
         panel?.isVisible ?? false
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Run quietly as a menu-bar agent (like Blip) unless user opts into Show in Dock.
+        // Run quietly as a zero-idle menu-bar agent (like Blip) unless user opts into Show in Dock.
         NSApp.setActivationPolicy(manager.preferences.showInDock ? .regular : .accessory)
-        setupFloatingWindow(showImmediately: !manager.preferences.hasCompletedSetup)
-        installEscapeMonitor()
         registerGlobalHotKey()
+        // Zero-GPU hibernate: only allocate the Liquid Glass panel & Metal surfaces
+        // on very first setup or when the user summons Orbs with ⌃⌘O.
+        if !manager.preferences.hasCompletedSetup {
+            showOrbitOverlay(atCursor: false)
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -105,20 +109,31 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         globalHotKey.unregister()
-        if let keyMonitor {
-            NSEvent.removeMonitor(keyMonitor)
-        }
+        removeEscapeMonitor()
+        panel?.orderOut(nil)
+        panel?.contentViewController = nil
+        panel = nil
     }
 
     func toggleOrbitOverlay() {
-        guard let panel else {
-            setupFloatingWindow()
-            return
-        }
-        if panel.isVisible && !manager.isDraggingOver {
-            panel.orderOut(nil)
+        if let panel, panel.isVisible && !manager.isDraggingOver {
+            hideAndHibernateOverlay()
         } else {
             showOrbitOverlay(atCursor: manager.preferences.summonAtCursor)
+        }
+    }
+
+    /// Hides the floating panel and releases its `NSHostingController` / Metal Liquid Glass
+    /// backing textures so idle GPU and CPU usage stay at true zero until summoned again.
+    func hideAndHibernateOverlay() {
+        guard let panel else { return }
+        lastPanelCenter = CGPoint(x: panel.frame.midX, y: panel.frame.midY)
+        panel.orderOut(nil)
+        removeEscapeMonitor()
+        if !manager.state.isConverting {
+            panel.contentViewController = nil
+            panel.close()
+            self.panel = nil
         }
     }
 
@@ -135,9 +150,17 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         if atCursor {
             panel.summonAtCursor(size: desiredSize)
         } else {
+            if let lastPanelCenter {
+                let origin = CGPoint(
+                    x: (lastPanelCenter.x - desiredSize.width / 2.0).rounded(),
+                    y: (lastPanelCenter.y - desiredSize.height / 2.0).rounded()
+                )
+                panel.setFrame(NSRect(origin: origin, size: desiredSize), display: true)
+            }
             panel.resizeKeepingCenter(to: desiredSize, animated: false)
             panel.orderFrontRegardless()
         }
+        installEscapeMonitor()
         Haptics.performAlignment()
     }
 
@@ -146,21 +169,22 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
         manager.openFilePanel()
     }
 
-    private func setupFloatingWindow(showImmediately: Bool = true) {
+    private func setupFloatingWindow() {
         let initialSize = OrbHubView.windowSize(
             for: manager.state,
             showingOnboarding: !manager.preferences.hasCompletedSetup,
             orbSize: manager.preferences.orbSize
         )
         let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+        let center = lastPanelCenter ?? CGPoint(x: screenFrame.midX, y: screenFrame.midY)
         let origin = CGPoint(
-            x: (screenFrame.midX - initialSize.width / 2.0).rounded(),
-            y: (screenFrame.midY - initialSize.height / 2.0).rounded()
+            x: (center.x - initialSize.width / 2.0).rounded(),
+            y: (center.y - initialSize.height / 2.0).rounded()
         )
 
         let window = FloatingGlassWindow(contentRect: NSRect(origin: origin, size: initialSize))
         let rootView = OrbHubView(manager: manager) { [weak window] newSize in
-            window?.resizeKeepingCenter(to: newSize, animated: true)
+            window?.resizeKeepingCenter(to: newSize, animated: false)
         }
 
         // Use NSHostingController with empty sizingOptions so AppKit never locks
@@ -175,12 +199,6 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
             cv.needsLayout = true
             cv.layoutSubtreeIfNeeded()
         }
-        if showImmediately {
-            window.orderFrontRegardless()
-            window.makeKey()
-        } else {
-            window.orderOut(nil)
-        }
         self.panel = window
     }
 
@@ -191,12 +209,13 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func installEscapeMonitor() {
+        guard keyMonitor == nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if event.keyCode == 53 { // Escape key
                 Task { @MainActor in
                     guard let self else { return }
                     if case .idle = self.manager.state, !self.manager.isOptionsPresented {
-                        self.panel?.orderOut(nil)
+                        self.hideAndHibernateOverlay()
                     } else {
                         self.manager.handleEscape()
                     }
@@ -204,6 +223,13 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
                 return nil
             }
             return event
+        }
+    }
+
+    private func removeEscapeMonitor() {
+        if let keyMonitor {
+            NSEvent.removeMonitor(keyMonitor)
+            self.keyMonitor = nil
         }
     }
 }

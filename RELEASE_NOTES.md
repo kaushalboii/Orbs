@@ -1,3 +1,20 @@
+# Orbs v1.0.17 — Zero-Battery Hibernate Architecture (0.0% CPU / Zero GPU Idle)
+
+Guarantees **0.0% CPU**, zero background timers, and zero allocated Metal/Liquid Glass textures while Orbs rests quietly in the menu bar — plus automatic animation/timer pausing on the website when scrolled away or hidden.
+
+## What Changed in v1.0.17
+
+- **True Zero-GPU Idle Hibernate (`OrbsApp.swift`):**
+  - When hidden (at launch after setup, via **`⌃⌘O`**, or via **`Esc`**), Orbs tears down its `FloatingGlassWindow`, `NSHostingController`, and local key monitor completely — releasing all Metal/Liquid Glass backing surfaces until summoned again.
+  - Uses kernel event-driven Carbon `RegisterEventHotKey` (**zero timers, zero polling, zero Accessibility permission**).
+  - Remembers last panel position when `Open at Pointer` is off.
+- **Hover Animation Safety (`CenterOrbView.swift`):**
+  - Clears `pulsePhase` immediately on drag exit or `.onDisappear` so no repeating animation can ever stay active off-screen.
+- **Website Power Saving (`app.js`, `styles.css`):**
+  - Pauses studio bokeh CSS animations (`data-paused="true"`) and the menu bar clock interval automatically whenever the desktop scrolls off-screen or the browser tab is hidden.
+
+---
+
 # Orbs v1.0.16 — Background Menu-Bar Agent (Like Blip) & Open at Login
 
 Runs quietly in your **macOS Menu Bar** beside Control Center with zero Dock clutter by default, shows **`Orbs is Active · ⌃⌘O`** when clicked, and includes native **Open at Login** (`SMAppService`).

@@ -134,11 +134,7 @@ public struct CenterOrbView: View {
             }
         }
         .onChange(of: state) { _, newValue in
-            if case .hoveringFiles = newValue {
-                pulsePhase = true
-            } else {
-                pulsePhase = false
-            }
+            pulsePhase = newValue.isHovering && !lowPower
 
             if case .completed = newValue {
                 checkmarkTrim = 0
@@ -148,6 +144,12 @@ public struct CenterOrbView: View {
             } else {
                 checkmarkTrim = 0
             }
+        }
+        .onChange(of: isDraggingOver) { _, dragging in
+            pulsePhase = (state.isHovering || dragging) && !lowPower
+        }
+        .onDisappear {
+            pulsePhase = false
         }
         .onAppear {
             if state.isHovering { pulsePhase = true }
