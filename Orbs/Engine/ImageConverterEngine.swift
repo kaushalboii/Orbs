@@ -41,20 +41,11 @@ public struct ImageConverterPlugin: ConversionPlugin {
     public func convert(_ context: ConversionContext) throws -> ConversionResult {
         try Task.checkCancellation()
 
-        let sourceURL = context.item.url
         let fileManager = FileManager.default
 
-        // Validate source readability and non-zero size.
-        guard fileManager.fileExists(atPath: sourceURL.path),
-              fileManager.isReadableFile(atPath: sourceURL.path) else {
-            throw ConversionError.unreadableFile(sourceURL.lastPathComponent)
-        }
-
-        let attrs = (try? fileManager.attributesOfItem(atPath: sourceURL.path)) ?? [:]
-        let inputBytes = (attrs[.size] as? NSNumber)?.int64Value ?? context.item.fileSizeBytes
-        if inputBytes <= 0 {
-            throw ConversionError.emptyFile(sourceURL.lastPathComponent)
-        }
+        // Security validation: regular file check, symlink resolution, size & magic-byte header verification.
+        let (sourceURL, inputBytes) = try FileSecurityGuard.validateRegularFile(at: context.item.url, fileManager: fileManager)
+        try FileSecurityGuard.validateHeader(at: sourceURL, declaredUTType: context.item.utType)
 
         // Validate destination directory write access.
         let outputDir = context.outputURL.deletingLastPathComponent()
@@ -70,6 +61,11 @@ public struct ImageConverterPlugin: ConversionPlugin {
         return try autoreleasepool {
             // Decode source image (or first page of PDF if converting PDF -> image).
             let decoded = try loadSourceImage(from: sourceURL, utType: context.item.utType)
+            try FileSecurityGuard.validateDimensions(
+                width: decoded.image.width,
+                height: decoded.image.height,
+                fileName: sourceURL.lastPathComponent
+            )
             try Task.checkCancellation()
 
             // Determine orientation-aware logical size.
@@ -102,18 +98,20 @@ public struct ImageConverterPlugin: ConversionPlugin {
 
             try Task.checkCancellation()
 
-            // Encode target format locally.
-            if context.targetFormat == .pdf {
-                try writePDF(image: resizedImage, to: context.outputURL, sourceName: sourceURL.lastPathComponent)
-            } else {
-                try writeImageIO(
-                    image: resizedImage,
-                    to: context.outputURL,
-                    format: context.targetFormat,
-                    options: context.options,
-                    sourceProperties: decoded.properties,
-                    appliedOrientation: orientedBase.bakedOrientation ? .up : rawOrientation
-                )
+            // Encode target format locally using atomic write-then-move so partial files never persist.
+            try FileSecurityGuard.writeAtomically(to: context.outputURL, fileManager: fileManager) { tempURL in
+                if context.targetFormat == .pdf {
+                    try writePDF(image: resizedImage, to: tempURL, sourceName: sourceURL.lastPathComponent)
+                } else {
+                    try writeImageIO(
+                        image: resizedImage,
+                        to: tempURL,
+                        format: context.targetFormat,
+                        options: context.options,
+                        sourceProperties: decoded.properties,
+                        appliedOrientation: orientedBase.bakedOrientation ? .up : rawOrientation
+                    )
+                }
             }
 
             let outAttrs = (try? fileManager.attributesOfItem(atPath: context.outputURL.path)) ?? [:]

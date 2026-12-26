@@ -271,5 +271,41 @@ let allottedOut = ConversionRegistry.uniqueOutputURL(for: samplePNG, targetForma
 _ = try plugin.convert(ConversionContext(item: pngItem, targetFormat: .jpg, options: ConversionOptions(), outputURL: allottedOut))
 assertCheck(fm.fileExists(atPath: allottedOut.path) && allottedOut.deletingLastPathComponent().lastPathComponent == "AllottedOutput", "Saves converted output inside allotted folder with collision-safe naming")
 
+// 9. Security Guard checks
+print("\n-- Security Hardening (FileSecurityGuard) --")
+let cleanName = FileSecurityGuard.sanitizeBaseFileName("../../etc/passwd:evil")
+assertCheck(!cleanName.contains("..") && !cleanName.contains("/") && !cleanName.contains(":"), "Sanitizes path traversal characters (\(cleanName))")
+
+var bombRejected = false
+do {
+    try FileSecurityGuard.validateDimensions(width: 30000, height: 30000, fileName: "bomb.png")
+} catch ConversionError.imageDimensionsTooLarge {
+    bombRejected = true
+} catch {}
+assertCheck(bombRejected, "Rejects decompression-bomb pixel dimensions (30000x30000)")
+
+let spoofPDF = tmp.appendingPathComponent("fake.pdf")
+try Data("#!/bin/sh\necho pwned".utf8).write(to: spoofPDF)
+var spoofRejected = false
+do {
+    try FileSecurityGuard.validateHeader(at: spoofPDF, declaredUTType: .pdf)
+} catch ConversionError.invalidFileSignature {
+    spoofRejected = true
+} catch {}
+assertCheck(spoofRejected, "Rejects spoofed PDF with shell-script magic bytes")
+
+let leftoverDir = tmp.appendingPathComponent("AtomicCheck", isDirectory: true)
+try fm.createDirectory(at: leftoverDir, withIntermediateDirectories: true)
+let failTarget = leftoverDir.appendingPathComponent("partial.jpg")
+var atomicFailed = false
+do {
+    try FileSecurityGuard.writeAtomically(to: failTarget) { tempURL in
+        try Data([1, 2, 3]).write(to: tempURL)
+        throw ConversionError.encodingFailed("partial.jpg")
+    }
+} catch { atomicFailed = true }
+let leftovers = (try? fm.contentsOfDirectory(atPath: leftoverDir.path)) ?? []
+assertCheck(atomicFailed && leftovers.isEmpty, "Atomic write leaves zero partial/temp files on failure")
+
 print("\n=== SUMMARY: \(passed) passed, \(failed) failed ===")
 if failed > 0 { exit(1) }

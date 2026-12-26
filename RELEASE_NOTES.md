@@ -1,40 +1,43 @@
-# Orbs v2.0.0 — Spatial Liquid Glass & 3D Scroll Film
+# Orbs v1.0.2 — Security Hardening & Spatial Liquid Glass
 
-**Weightless. Spatial. Pure Glass.**
-Orbs **v2.0.0** elevates the macOS app to sculpted multi-layered **Spatial Liquid Glass** (with 3D slice hover tilt, dual caustic Fresnel rim highlights, and orbiting lens sheen), and introduces a **real-time 3D scroll-driven Liquid Glass film** on the website alongside the live offline converter.
+**Weightless. Hardened. Pure Glass.**
+Orbs **v1.0.2** continues the initial `1.0.x` line with real offline **file-security hardening**, sculpted **Spatial Liquid Glass** UI, the global **`⌃⌘O`** overlay hotkey, allotted save folder setup, and the **real-time 3D scroll-driven website**.
 
 ---
 
 ## Downloads & Artifacts
 
-GitHub automatically attaches **Source code (`zip` & `tar.gz`)** alongside the verified release binaries:
-
-| Asset | Size | Notes |
-| --- | --- | --- |
-| **`Orbs-2.0.0.dmg`** | ~1.1 MB | Standalone ad-hoc signed macOS app + `/Applications` installer |
-| **`Orbs-2.0.0.dmg.sha256`** | 115 B | Verified SHA-256 checksum |
-| **`Source code (zip / tar.gz)`** | — | Full Xcode project, Swift 6 sources, tests & 3D web companion |
+| Asset | Notes |
+| --- | --- |
+| **`Orbs-1.0.2.dmg`** | Standalone ad-hoc signed macOS app + `/Applications` installer |
+| **`Orbs-1.0.2.dmg.sha256`** | Verified SHA-256 checksum |
+| **`Source code (zip / tar.gz)`** | Attached automatically by GitHub |
 
 Verify checksum locally:
 ```bash
-shasum -a 256 -c Orbs-2.0.0.dmg.sha256
+shasum -a 256 -c Orbs-1.0.2.dmg.sha256
 ```
 
 ---
 
-## What's New in v2.0.0
+## What's New in v1.0.2
 
-- **Spatial Multi-Layer Liquid Glass UI:** Upgraded `FloatingGlassWindow`, `CenterOrbView`, and `RadialWheelView` with dual chromatic Fresnel rim highlights, curved upper caustic lens reflection, subtle orbiting glass halo ring, and **live 3D perspective hover tilt** (`rotation3DEffect`) on radial wheel slices.
-- **Global `⌃⌘O` Overlay & Allotted Save Folder Setup:** Zero-permission Carbon `RegisterEventHotKey` summons Orbs at your cursor over any active or full-screen macOS app; first launch presents a sculpted Liquid Glass onboarding card to allot `~/Downloads/Orbs`, `Same as Source`, or any custom directory.
-- **Real-Time 3D Scroll-Driven Website (`docs/scene3d.js`):** Zero-dependency 60–120fps perspective 3D engine where manually scrolling scrubs the camera orbit through 5 chapters — thick extruded 3D glass annular wedges, recessed macOS app plane, flying file cards, glowing 3D progress ring, sculpted checkmark, and allotted `~/Downloads/Orbs` tray — plus interactive mouse parallax and the live offline converter.
-- **Cross-Xcode CI Compatibility:** Guarded macOS 26 `glassEffect` APIs with `#if compiler(>=6.2)` so both local Xcode 26 builds (native Liquid Glass) and Xcode 16 CI runners (`NSVisualEffectView` fallback) compile cleanly.
+- **Security Hardening (`FileSecurityGuard.swift` & `SECURITY.md`):**
+  - Regular-file & symlink validation (blocks directories, FIFOs, sockets, device nodes).
+  - Magic-byte header verification (`CGImageSourceGetType` / `%PDF-` signature) before decoding — rejects spoofed scripts/executables renamed `.png` / `.pdf`.
+  - Decompression-bomb guard (`24,000 px` max edge / `120 MP` max pixels) & `250 MB` file-size cap.
+  - Output filename sanitization (strips `/`, `\`, `:`, control chars, `..`).
+  - Atomic write-then-move via hidden `.orbs-tmp-<UUID>` sibling files — zero partial/corrupted files left behind on error or cancel.
+  - Website strict **Content Security Policy** (`connect-src 'none'`) + client-side size/dimension guards.
+- **Spatial Liquid Glass UI + Global `⌃⌘O` Overlay + First-Run Setup:** Native macOS 26 `glassEffect` with dual prismatic Fresnel rims, 3D slice hover tilt, Carbon zero-permission `⌃⌘O` overlay over any app, Menu Bar Extra, and allotted save location setup (`~/Downloads/Orbs`, `Same as Source`, or custom folder).
+- **Real-Time 3D Scroll-Driven Website (`docs/scene3d.js`):** Interactive 5-chapter extruded 3D glass film scrubbed by manual scroll + live offline converter sandbox.
+- **Clean GitHub Pages Check:** Detects `has_pages` before deploying so pushes do not spam red failures while Pages is disabled in repository settings.
 
 ---
 
 ## Verification Summary (macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64)
 
-- ✅ `xcodebuild` `Release` build succeeded (Swift 6 strict concurrency, zero errors)
-- ✅ `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` passed (`valid on disk`)
-- ✅ Local DMG SHA-256: `c0c286980a70a2d9892306d8e86b7f06e1dca85b32acb050bde631a6c0716b15`
-- ✅ **27 / 27** automated engine tests passed (`scripts/verify_engine.swift`)
-- ℹ️ On macOS 26.2, `CGImageDestinationCopyTypeIdentifiers()` does not expose a native `WEBP` encoder, so `WEBP` is gracefully flagged `N/A` and throws `ConversionError.formatUnavailable` without crashing.
+- ✅ `xcodebuild` `Release` build succeeded (Swift 6 strict concurrency)
+- ✅ `codesign --verify --deep --strict --verbose=2 dist/Orbs.app` passed
+- ✅ Local DMG SHA-256: `bc95e9a15fc6ed3fb9ba467807e2db427d87a9689d9c895e6c938d46785f9374`
+- ✅ **31 / 31** automated engine & security tests passed (`scripts/verify_engine.swift`)

@@ -422,12 +422,25 @@
     render();
   }
 
+  const MAX_WEB_FILE_BYTES = 100 * 1024 * 1024;
+  const MAX_WEB_DIM = 16000;
+
+  function sanitizeWebName(raw) {
+    return (raw || 'orb-output').replace(/[\/\\:<>|?*"\x00-\x1f]/g, '_').replace(/\.\.+/g, '_').slice(0, 140) || 'orb-output';
+  }
+
   function loadFileObject(file) {
     return new Promise((resolve, reject) => {
       if (!file.type.startsWith('image/')) return reject(new Error('Unsupported format'));
+      if (file.size <= 0) return reject(new Error('File is empty'));
+      if (file.size > MAX_WEB_FILE_BYTES) return reject(new Error('File too large (max 100 MB)'));
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
+        if (img.naturalWidth > MAX_WEB_DIM || img.naturalHeight > MAX_WEB_DIM) {
+          URL.revokeObjectURL(url);
+          return reject(new Error('Image dimensions too large'));
+        }
         const ext = (file.name.split('.').pop() || 'png').toLowerCase();
         resolve({
           name: file.name,
@@ -551,7 +564,7 @@
       : fmt.id === 'pdf'
         ? await canvasToPDFBlob(canvas, q)
         : await new Promise(resolve => canvas.toBlob(resolve, fmt.mime, fmt.lossy ? q : undefined));
-    const baseName = item.name.replace(/\.[^.]+$/, '');
+    const baseName = sanitizeWebName(item.name.replace(/\.[^.]+$/, ''));
     return {
       name: `${baseName}.${fmt.ext}`,
       blob,

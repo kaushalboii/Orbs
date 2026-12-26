@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orbs v2.0 — Spatial Liquid Glass Converter for macOS</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self';" />
+  <title>Orbs v1.0.2 — Spatial Liquid Glass Converter for macOS</title>
   <meta name="description" content="A weightless, 100% offline macOS file and image converter rendered in spatial Liquid Glass. Scroll through a real-time 3D interactive walkthrough and try Orbs live in your browser." />
   <link rel="icon" type="image/png" href="assets/orbs-icon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -44,7 +45,7 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <a class="cta-sm" href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">v2.0</a>
+        <a class="cta-sm" href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">v1.0.2</a>
       </div>
     </div>
   </header>
@@ -62,7 +63,7 @@
         <div class="film-hud">
           <div class="hud-kicker liquid-chip">
             <span class="pulse-dot"></span>
-            Orbs v2.0 · Spatial Liquid Glass
+            Orbs v1.0.2 · Spatial Liquid Glass
           </div>
           <div class="hud-chapter">
             <span id="chapterIndex" class="chapter-num">01</span>
@@ -73,7 +74,7 @@
           </div>
           <div class="hud-actions">
             <a class="btn btn-primary" href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">
-              Download v2.0.0 (.dmg)
+              Download v1.0.2 (.dmg)
             </a>
             <a class="btn btn-glass liquid-glass" href="#orbit">
               Try Live Converter ↓
@@ -118,7 +119,7 @@
         </div>
 
         <div class="hero-specs">
-          <div class="spec-chip liquid-chip"><strong>27 / 27</strong> Engine Tests</div>
+          <div class="spec-chip liquid-chip"><strong>31 / 31</strong> Engine &amp; Security Tests</div>
           <div class="spec-chip liquid-chip"><strong>0</strong> Uploads</div>
           <div class="spec-chip liquid-chip"><strong>Ad-Hoc</strong> Signed</div>
         </div>
@@ -265,10 +266,10 @@
     <section id="install" class="container section">
       <div class="install-grid">
         <div class="card liquid-glass install-card">
-          <h2>Install Orbs v2.0.0</h2>
+          <h2>Install Orbs v1.0.2</h2>
           <p class="sub">Zero paid Apple Developer account required — ad-hoc signed standalone `.app` &amp; `.dmg`.</p>
           <ol class="steps">
-            <li>Download <strong>Orbs-2.0.0.dmg</strong> (and source archives) directly from <a href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> and drag <strong>Orbs.app</strong> into <code>/Applications</code>.</li>
+            <li>Download <strong>Orbs-1.0.2.dmg</strong> (and source archives) directly from <a href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> and drag <strong>Orbs.app</strong> into <code>/Applications</code>.</li>
             <li>On first launch, clear quarantine safely (or use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>):</li>
           </ol>
           <div class="code-box">
@@ -277,25 +278,25 @@
           </div>
           <p class="sub" style="margin-top:16px">Or build &amp; sign from source locally:</p>
           <div class="code-box">
-            <code id="buildCmd">chmod +x build_and_package.sh &amp;&amp; VERSION=2.0.0 ./build_and_package.sh</code>
+            <code id="buildCmd">chmod +x build_and_package.sh &amp;&amp; VERSION=1.0.2 ./build_and_package.sh</code>
             <button type="button" class="copy-btn liquid-chip" data-copy="buildCmd">Copy</button>
           </div>
         </div>
 
         <div class="card liquid-glass verify-card">
-          <h2>Verified Release v2.0.0</h2>
+          <h2>Verified Release v1.0.2</h2>
           <p class="sub">macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64</p>
           <ul class="check-list">
             <li>Spatial multi-layer Liquid Glass with 3D hover tilt</li>
             <li>Global <strong>⌃⌘O</strong> Carbon hotkey overlay over any app</li>
             <li>First-run allotted save folder setup + Menu Bar Extra</li>
             <li><code>codesign --verify --deep --strict</code> passed</li>
-            <li><strong>27 / 27</strong> automated engine tests passed</li>
+            <li><strong>31 / 31</strong> automated engine &amp; security tests passed</li>
             <li>DMG + SHA-256 + Source archives published on GitHub Releases</li>
           </ul>
           <div class="checksum-box">
-            <span>Local Build SHA-256 · Orbs-2.0.0.dmg</span>
-            <code>c0c286980a70a2d9892306d8e86b7f06e1dca85b32acb050bde631a6c0716b15</code>
+            <span>Local Build SHA-256 · Orbs-1.0.2.dmg</span>
+            <code>bc95e9a15fc6ed3fb9ba467807e2db427d87a9689d9c895e6c938d46785f9374</code>
           </div>
         </div>
       </div>
@@ -306,7 +307,7 @@
     <div class="footer-inner">
       <div class="brand-foot">
         <img src="assets/orbs-icon.png" alt="" width="24" height="24" />
-        <span>Orbs v2.0.0 · MIT License · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
+        <span>Orbs v1.0.2 · MIT License · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
       </div>
       <div class="foot-links">
         <a href="https://github.com/kaushalboii/Orbs" target="_blank" rel="noopener">GitHub</a>

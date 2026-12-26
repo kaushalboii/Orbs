@@ -7,6 +7,10 @@ public enum ConversionError: LocalizedError, Sendable, Equatable {
     case formatUnavailable(ConversionFormat)
     case unreadableFile(String)
     case emptyFile(String)
+    case fileTooLarge(String)
+    case unsafeFile(String)
+    case invalidFileSignature(String)
+    case imageDimensionsTooLarge(String)
     case noWriteAccess(String)
     case encodingFailed(String)
     case cancelled
@@ -21,6 +25,14 @@ public enum ConversionError: LocalizedError, Sendable, Equatable {
             return "Couldn't read file"
         case .emptyFile:
             return "File is empty"
+        case .fileTooLarge:
+            return "File too large (max 250 MB)"
+        case .unsafeFile:
+            return "Unsafe file type"
+        case .invalidFileSignature:
+            return "Invalid file header"
+        case .imageDimensionsTooLarge:
+            return "Image dimensions too large"
         case .noWriteAccess:
             return "No write access"
         case .encodingFailed:
@@ -36,6 +48,10 @@ public enum ConversionError: LocalizedError, Sendable, Equatable {
         case .formatUnavailable(let format): return "macOS ImageIO cannot encode \(format.displayName) on this system"
         case .unreadableFile(let name): return "Couldn't decode \(name)"
         case .emptyFile(let name): return "\(name) is zero bytes"
+        case .fileTooLarge(let name): return "\(name) exceeds 250 MB safety limit"
+        case .unsafeFile(let name): return "\(name) is not a regular readable file"
+        case .invalidFileSignature(let name): return "\(name) header does not match a valid image or PDF"
+        case .imageDimensionsTooLarge(let name): return "\(name) exceeds 24,000 px / 120 MP safety limit"
         case .noWriteAccess(let dir): return "Cannot write to \(dir)"
         case .encodingFailed(let name): return "Failed while encoding \(name)"
         case .cancelled: return "Conversion cancelled by user"
@@ -139,7 +155,8 @@ public final class ConversionRegistry: Sendable {
         if !fileManager.fileExists(atPath: directory.path) {
             try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         }
-        let baseName = sourceURL.deletingPathExtension().lastPathComponent
+        let rawBaseName = sourceURL.deletingPathExtension().lastPathComponent
+        let baseName = FileSecurityGuard.sanitizeBaseFileName(rawBaseName)
         let ext = targetFormat.fileExtension
 
         var candidate = directory.appendingPathComponent("\(baseName).\(ext)")

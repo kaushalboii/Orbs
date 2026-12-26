@@ -28,16 +28,26 @@ jobs:
         run: |
           git clone --depth 1 --branch "${{ github.ref_name }}" "https://github.com/${{ github.repository }}.git" .
 
+      - name: Check if GitHub Pages is enabled
+        id: pages_check
+        run: |
+          ENABLED=$(curl -sf "https://api.github.com/repos/${{ github.repository }}" | python3 -c "import json,sys; print('true' if json.load(sys.stdin).get('has_pages') else 'false')" || echo "false")
+          echo "enabled=${ENABLED}" >> "$GITHUB_OUTPUT"
+          if [[ "${ENABLED}" != "true" ]]; then
+            echo "::notice::GitHub Pages is not enabled yet (has_pages=false). Enable it once in Settings -> Pages -> Source: GitHub Actions (or Branch: main /docs), then re-run this workflow."
+          fi
+
       - name: Setup Pages
+        if: steps.pages_check.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload docs artifact
+        if: steps.pages_check.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./docs
 
       - name: Deploy to GitHub Pages
+        if: steps.pages_check.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
