@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Minimal pure Liquid Glass options popover for quality, resize preset, EXIF metadata,
-/// allotted default save location, and **⌃⌘O** global overlay hotkey behavior.
+/// Native macOS HIG Liquid Glass options popover matching Finder's "Convert Image" terminology
+/// and exact SF Pro macOS font hierarchy (`13pt` labels, `11pt` captions, `276pt` width).
 public struct OptionsPopoverView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Binding public var options: ConversionOptions
@@ -13,16 +13,16 @@ public struct OptionsPopoverView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            // Lossy Quality Slider
+        VStack(alignment: .leading, spacing: 12) {
+            // Quality
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("Quality")
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary)
                     Spacer()
                     Text("\(options.qualityPercent)%")
-                        .font(.system(size: 11, weight: .regular, design: .rounded))
+                        .font(.system(size: 12))
                         .monospacedDigit()
                         .foregroundStyle(Color.secondary)
                 }
@@ -31,21 +31,20 @@ public struct OptionsPopoverView: View {
                     .tint(Color.primary)
                     .controlSize(.small)
 
-                Text("Applies to JPG, WEBP, and HEIC")
-                    .font(.system(size: 9.5))
-                    .foregroundStyle(Color.secondary.opacity(0.8))
+                Text("Used for JPG, HEIC, AVIF, WEBP, and JP2.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.secondary)
             }
 
             Divider()
-                .opacity(colorScheme == .dark ? 0.32 : 0.55)
 
-            // Resize Preset Segmented Control
+            // Size
             VStack(alignment: .leading, spacing: 6) {
-                Text("Resize")
-                    .font(.system(size: 11.5, weight: .medium))
+                Text("Image Size")
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Color.primary)
 
-                Picker("Resize", selection: $options.resizePreset) {
+                Picker("Image Size", selection: $options.resizePreset) {
                     ForEach(ResizePreset.allCases) { preset in
                         Text(preset.label).tag(preset)
                     }
@@ -56,130 +55,123 @@ public struct OptionsPopoverView: View {
             }
 
             Divider()
-                .opacity(colorScheme == .dark ? 0.32 : 0.55)
 
-            // Metadata Toggle
+            // Preserve Metadata (exact macOS Finder wording)
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Metadata")
-                        .font(.system(size: 11.5, weight: .medium))
+                    Text("Preserve Metadata")
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary)
-                    Text(options.preserveMetadata ? "Keep EXIF" : "Strip EXIF")
-                        .font(.system(size: 9.5))
+                    Text("EXIF, location, and camera details")
+                        .font(.system(size: 11))
                         .foregroundStyle(Color.secondary)
                 }
                 Spacer()
-                Toggle("Metadata", isOn: $options.preserveMetadata)
+                Toggle("Preserve Metadata", isOn: $options.preserveMetadata)
                     .labelsHidden()
                     .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .tint(Color.primary)
+                    .controlSize(.small)
             }
 
             Divider()
-                .opacity(colorScheme == .dark ? 0.32 : 0.55)
 
-            // On-Device Vision Background Remover Toggle
+            // Remove Background (exact macOS Finder Quick Action wording)
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Remove Background")
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary)
-                    Text("Apple Vision · 100% offline")
-                        .font(.system(size: 9.5))
+                    Text("Processed on device with Vision")
+                        .font(.system(size: 11))
                         .foregroundStyle(Color.secondary)
                 }
                 Spacer()
                 Toggle("Remove Background", isOn: $options.removeBackground)
                     .labelsHidden()
                     .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .tint(Color.primary)
+                    .controlSize(.small)
             }
 
             Divider()
-                .opacity(colorScheme == .dark ? 0.32 : 0.55)
 
-            // Allotted Save Location
+            // Destination
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Save To")
-                        .font(.system(size: 11.5, weight: .medium))
+                    Text("Destination")
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.primary)
                     Spacer()
-                    Button("Open") {
+                    Button("Show in Finder") {
                         preferences.openAllottedFolderInFinder()
                     }
                     .buttonStyle(.plain)
-                    .font(.system(size: 9.8, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.secondary)
                 }
 
                 HStack(spacing: 6) {
                     Image(systemName: "folder")
-                        .font(.system(size: 10.5, weight: .light))
+                        .font(.system(size: 12))
                         .foregroundStyle(Color.secondary)
                     Text(preferences.saveLocationMode.shortLabel)
-                        .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                        .font(.system(size: 12))
                         .foregroundStyle(Color.primary)
                         .lineLimit(1)
                     Spacer()
-                    Menu("Change") {
-                        Button("Downloads / Orbs (Default)") {
+                    Menu("Change…") {
+                        Button("Downloads/Orbs") {
                             preferences.saveLocationMode = .defaultOrbsFolder
                         }
-                        Button("Same as Source") {
+                        Button("Same as Original") {
                             preferences.saveLocationMode = .sameAsSource
                         }
                         Divider()
-                        Button("Choose Folder…") {
+                        Button("Choose…") {
                             _ = preferences.pickCustomSaveFolder()
                         }
                     }
                     .menuStyle(.borderlessButton)
                     .fixedSize()
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                 }
-                .padding(.horizontal, 9)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .orbsLiquidGlass(in: RoundedRectangle(cornerRadius: 9, style: .continuous), style: .clear, interactive: true, emphasis: 0.08)
+                .orbsLiquidGlass(in: RoundedRectangle(cornerRadius: 8, style: .continuous), style: .clear, interactive: true, emphasis: 0.0)
             }
 
             Divider()
-                .opacity(colorScheme == .dark ? 0.32 : 0.55)
 
-            // Global Hotkey Row
+            // Keyboard Shortcut
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 5) {
-                        Text("Orbit Hotkey")
-                            .font(.system(size: 11.5, weight: .medium))
+                    HStack(spacing: 6) {
+                        Text("Keyboard Shortcut")
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(Color.primary)
                         Text("⌃⌘O")
-                            .font(.system(size: 9.5, weight: .semibold, design: .rounded))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1.5)
-                            .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: false, emphasis: 0.22)
+                            .font(.system(size: 11, weight: .medium))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0)
                     }
-                    Text(preferences.summonAtCursor ? "Opens at cursor over any app" : "Opens at last position")
-                        .font(.system(size: 9.5))
+                    Text(preferences.summonAtCursor ? "Opens at pointer position" : "Opens at last position")
+                        .font(.system(size: 11))
                         .foregroundStyle(Color.secondary)
                 }
                 Spacer()
-                Toggle("Summon at Cursor", isOn: $preferences.summonAtCursor)
+                Toggle("Opens at pointer position", isOn: $preferences.summonAtCursor)
                     .labelsHidden()
                     .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .tint(Color.primary)
+                    .controlSize(.small)
             }
         }
-        .padding(14)
-        .frame(width: 248)
+        .padding(16)
+        .frame(width: 276)
         .orbsLiquidGlass(
             in: RoundedRectangle(cornerRadius: 18, style: .continuous),
             style: .regular,
             interactive: false,
-            emphasis: 0.10
+            emphasis: 0.0
         )
     }
 }

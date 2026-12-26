@@ -22,7 +22,7 @@ public struct OrbHubView: View {
         }
         switch state {
         case .ready:
-            return CGSize(width: 428, height: 458)
+            return CGSize(width: 448, height: 466)
         case .completed:
             return CGSize(width: 312, height: 274)
         case .error:
@@ -81,42 +81,42 @@ public struct OrbHubView: View {
             onDesiredWindowSizeChange?(Self.windowSize(for: manager.state, showingOnboarding: !completed))
         }
         .contextMenu {
-            Button("Open Files… (⌘O)") {
+            Button("Open…") {
                 manager.openFilePanel()
             }
-            Menu("Save To: \(manager.preferences.saveLocationMode.shortLabel)") {
-                Button("Downloads / Orbs (Default)") {
+            Menu("Destination: \(manager.preferences.saveLocationMode.shortLabel)") {
+                Button("Downloads/Orbs") {
                     manager.preferences.saveLocationMode = .defaultOrbsFolder
                 }
-                Button("Same as Source") {
+                Button("Same as Original") {
                     manager.preferences.saveLocationMode = .sameAsSource
                 }
                 Divider()
-                Button("Choose Folder…") {
+                Button("Choose…") {
                     _ = manager.preferences.pickCustomSaveFolder()
                 }
-                Button("Open Save Folder") {
+                Button("Show in Finder") {
                     manager.preferences.openAllottedFolderInFinder()
                 }
             }
             if case .ready = manager.state {
-                Button("Conversion Options…") {
+                Button("Options…") {
                     manager.isOptionsPresented.toggle()
                 }
-                Button("Reset") {
+                Button("Clear") {
                     manager.reset()
                 }
             }
             if case .completed = manager.state {
-                Button("Reveal in Finder") {
+                Button("Show in Finder") {
                     manager.revealResultsInFinder()
                 }
-                Button("Reset") {
+                Button("Done") {
                     manager.reset()
                 }
             }
             Divider()
-            Button("Setup Wizard…") {
+            Button("Show Welcome Window…") {
                 manager.preferences.hasCompletedSetup = false
             }
             Button("Quit Orbs") {
@@ -170,43 +170,40 @@ public struct OrbHubView: View {
 
         case .ready:
             HStack(spacing: 6) {
-                // Quick Remove BG toggle pill (Vision Neural Engine)
                 Button {
                     manager.options.removeBackground.toggle()
                     Haptics.performAlignment()
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: manager.options.removeBackground ? "person.crop.circle.badge.checkmark" : "person.crop.circle")
-                            .font(.system(size: 10.5, weight: .medium))
-                        Text("BG Off")
-                            .font(.system(size: 10, weight: manager.options.removeBackground ? .semibold : .medium, design: .rounded))
+                            .font(.system(size: 11, weight: .medium))
+                        Text("Remove Background")
+                            .font(.system(size: 11, weight: manager.options.removeBackground ? .semibold : .medium))
                     }
-                    .foregroundStyle(Color.primary.opacity(manager.options.removeBackground ? 1.0 : 0.78))
+                    .foregroundStyle(Color.primary.opacity(manager.options.removeBackground ? 1.0 : 0.85))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: manager.options.removeBackground ? 0.45 : 0.0)
                 }
                 .buttonStyle(.plain)
-                .help("Toggle on-device Vision background removal")
 
-                // Extended Formats menu (GIF, BMP, ICO, WEBP, PSD, TGA, JP2, EXR)
                 Menu {
                     ForEach(manager.extraFormats) { fmt in
                         Button {
                             manager.startConversion(to: fmt)
                         } label: {
-                            Text(fmt.isEncoderAvailable ? "\(fmt.displayName) — \(fmt.subtitle)" : "\(fmt.displayName) (N/A on macOS)")
+                            Text(fmt.isEncoderAvailable ? "\(fmt.displayName) — \(fmt.subtitle)" : "\(fmt.displayName) (Unavailable)")
                         }
                         .disabled(!fmt.isEncoderAvailable)
                     }
                 } label: {
                     HStack(spacing: 3) {
-                        Text("More")
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                        Text("More…")
+                            .font(.system(size: 11, weight: .medium))
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 8.5, weight: .semibold))
+                            .font(.system(size: 9, weight: .semibold))
                     }
-                    .foregroundStyle(Color.primary.opacity(0.84))
+                    .foregroundStyle(Color.primary.opacity(0.88))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: true, emphasis: 0.0)
@@ -214,16 +211,14 @@ public struct OrbHubView: View {
                 .menuStyle(.borderlessButton)
                 .fixedSize()
 
-                // Options popover pill
                 Button {
                     manager.isOptionsPresented.toggle()
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 10.5, weight: .medium))
-                        Text("\(manager.options.qualityPercent)%")
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
-                            .monospacedDigit()
+                            .font(.system(size: 11, weight: .medium))
+                        Text("Options…")
+                            .font(.system(size: 11, weight: .medium))
                     }
                     .foregroundStyle(Color.primary.opacity(0.88))
                     .padding(.horizontal, 10)
@@ -246,8 +241,8 @@ public struct OrbHubView: View {
                         HStack(spacing: 5) {
                             Image(systemName: "folder")
                                 .font(.system(size: 10.5, weight: .medium))
-                            Text("Reveal in Finder")
-                                .font(.system(size: 11, weight: .medium))
+                            Text("Show in Finder")
+                                .font(.system(size: 12, weight: .medium))
                         }
                         .foregroundStyle(Color.primary)
                         .padding(.horizontal, 12)

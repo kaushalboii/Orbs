@@ -9,30 +9,30 @@ struct OrbsApp: App {
 
     var body: some Scene {
         MenuBarExtra("Orbs", systemImage: "camera.aperture") {
-            Button("Summon / Hide Orbit (⌃⌘O)") {
+            Button("Show / Hide Orbs") {
                 appDelegate.toggleOrbitOverlay()
             }
-            Button("Open Files… (⌘O)") {
+            Button("Open…") {
                 appDelegate.showOrbitAndOpenPicker()
             }
             Divider()
-            Menu("Save To: \(appDelegate.manager.preferences.saveLocationMode.shortLabel)") {
-                Button("Downloads / Orbs (Default)") {
+            Menu("Destination: \(appDelegate.manager.preferences.saveLocationMode.shortLabel)") {
+                Button("Downloads/Orbs") {
                     appDelegate.manager.preferences.saveLocationMode = .defaultOrbsFolder
                 }
-                Button("Same as Source") {
+                Button("Same as Original") {
                     appDelegate.manager.preferences.saveLocationMode = .sameAsSource
                 }
                 Divider()
-                Button("Choose Folder…") {
+                Button("Choose…") {
                     _ = appDelegate.manager.preferences.pickCustomSaveFolder()
                 }
-                Button("Open Save Folder") {
+                Button("Show in Finder") {
                     appDelegate.manager.preferences.openAllottedFolderInFinder()
                 }
             }
-            Toggle("Summon at Cursor", isOn: Bindable(appDelegate.manager.preferences).summonAtCursor)
-            Button("Run Setup Again…") {
+            Toggle("Open at Pointer", isOn: Bindable(appDelegate.manager.preferences).summonAtCursor)
+            Button("Show Welcome Window…") {
                 appDelegate.manager.preferences.hasCompletedSetup = false
                 appDelegate.showOrbitOverlay(atCursor: false)
             }
@@ -48,16 +48,16 @@ struct OrbsApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Open Files…") {
+                Button("Open…") {
                     appDelegate.showOrbitAndOpenPicker()
                 }
                 .keyboardShortcut("o", modifiers: [.command])
 
-                Button("Toggle Orbit Overlay (⌃⌘O)") {
+                Button("Show / Hide Orbs") {
                     appDelegate.toggleOrbitOverlay()
                 }
 
-                Button("Reset Orb") {
+                Button("Reset") {
                     appDelegate.manager.handleEscape()
                 }
                 .keyboardShortcut(.escape, modifiers: [])

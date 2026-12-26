@@ -146,25 +146,23 @@ public struct RadialWheelView: View {
                     VStack(spacing: 1.5) {
                         Text(format.displayName)
                             .font(.system(
-                                size: 12.5,
-                                weight: isHovered && available ? .semibold : .medium,
-                                design: .rounded
+                                size: 12,
+                                weight: isHovered && available ? .semibold : .medium
                             ))
-                            .tracking(0.5)
+                            .tracking(0.2)
                             .foregroundStyle(
                                 available
-                                    ? Color.primary.opacity(isHovered ? 1.0 : 0.84)
+                                    ? Color.primary.opacity(isHovered ? 1.0 : 0.88)
                                     : Color.secondary.opacity(0.68)
                             )
 
                         if !available {
-                            Text("N/A")
-                                .font(.system(size: 7.5, weight: .semibold, design: .rounded))
-                                .tracking(0.4)
+                            Text("Unavailable")
+                                .font(.system(size: 9, weight: .regular))
                                 .foregroundStyle(Color.secondary.opacity(0.75))
                         } else if isHovered {
                             Text(format.subtitle)
-                                .font(.system(size: 8.5, weight: .regular, design: .rounded))
+                                .font(.system(size: 9, weight: .regular))
                                 .foregroundStyle(Color.secondary)
                                 .transition(.opacity)
                         }

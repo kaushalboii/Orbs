@@ -39,7 +39,7 @@
     removeBG: false,
     quality: 85,
     resize: 'original',
-    saveFolder: 'Downloads / Orbs',
+    saveFolder: 'Downloads/Orbs',
     progress: 0,
     progressLabel: '0%',
     activeFmt: null,
@@ -348,16 +348,16 @@
   function renderOrbBody() {
     switch (state.mode) {
       case 'idle':
-        orbBody.innerHTML = `<div class="aperture"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg></div><span class="orb-lbl">Drop</span>`;
+        orbBody.innerHTML = `<div class="aperture"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg></div><span class="orb-lbl">Orbs</span>`;
         break;
       case 'hovering':
-        orbBody.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/></svg><span class="orb-lbl">Release</span>`;
+        orbBody.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/></svg><span class="orb-lbl">Drop Files</span>`;
         break;
       case 'ready': {
         const first = state.files[0];
         const hov = WHEEL_FORMATS.find(f => f.id === state.hoveredId);
         const preview = state.removeBG && first.bgPreviewURL ? first.bgPreviewURL : first.thumbURL;
-        const caption = hov ? (hov.available ? `→ ${hov.label}` : 'macOS only') : (state.removeBG ? 'BG Removed' : first.ext.toUpperCase());
+        const caption = hov ? (hov.available ? `→ ${hov.label}` : 'Unavailable') : (state.removeBG ? 'Background Removed' : first.ext.toUpperCase());
         orbBody.innerHTML = `<div class="orb-thumb-box"><img class="orb-thumb" src="${preview}" alt="" />${state.files.length > 1 ? `<span class="orb-badge">${state.files.length}</span>` : ''}</div><span class="orb-lbl">${caption}</span>`;
         break;
       }
@@ -368,7 +368,7 @@
         orbBody.innerHTML = `<svg viewBox="0 0 32 24" width="28" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l8 8L29 3"/></svg><span class="orb-lbl">Saved</span>`;
         break;
       case 'error':
-        orbBody.innerHTML = `<span class="orb-lbl">${state.errorMsg || 'Retry'}</span>`;
+        orbBody.innerHTML = `<span class="orb-lbl">${state.errorMsg || 'Try Again'}</span>`;
         break;
     }
   }
@@ -379,7 +379,7 @@
       const bgBtn = document.createElement('button');
       bgBtn.type = 'button';
       bgBtn.className = `orb-pill${state.removeBG ? ' active' : ''}`;
-      bgBtn.textContent = state.removeBG ? 'BG Removed ✓' : 'Remove BG';
+      bgBtn.textContent = state.removeBG ? 'Background Removed' : 'Remove Background';
       bgBtn.addEventListener('click', e => {
         e.stopPropagation();
         state.removeBG = !state.removeBG;
@@ -391,7 +391,7 @@
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'orb-pill';
-      moreBtn.textContent = 'More ▾';
+      moreBtn.textContent = 'More…';
       moreBtn.addEventListener('click', e => {
         e.stopPropagation();
         state.optionsOpen = false; optionsPop.hidden = true;
@@ -401,7 +401,7 @@
       const optBtn = document.createElement('button');
       optBtn.type = 'button';
       optBtn.className = 'orb-pill';
-      optBtn.textContent = `${state.quality}%`;
+      optBtn.textContent = 'Options…';
       optBtn.addEventListener('click', e => {
         e.stopPropagation();
         state.moreOpen = false; morePop.hidden = true;
@@ -413,7 +413,7 @@
       const latest = state.savedItems[0];
       const saveBtn = document.createElement('button');
       saveBtn.type = 'button'; saveBtn.className = 'orb-pill active';
-      saveBtn.textContent = latest ? `Download ${latest.name}` : 'Done';
+      saveBtn.textContent = latest ? 'Show in Finder' : 'Done';
       saveBtn.addEventListener('click', () => latest && triggerDownload(latest));
       const doneBtn = document.createElement('button');
       doneBtn.type = 'button'; doneBtn.className = 'orb-pill'; doneBtn.textContent = 'Done';

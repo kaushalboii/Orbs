@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self';" />
-  <title>Orbs v1.0.4 — Native Liquid Glass Converter + BG Remover</title>
+  <title>Orbs — File Converter for macOS</title>
   <meta name="description" content="100% offline macOS file converter in pure native Liquid Glass. Convert PNG, JPG, SVG, HEIC, AVIF, PDF, TIFF, ICNS, ICO, GIF, BMP, PSD, TGA, JP2, EXR + Vision background removal." />
   <link rel="icon" type="image/png" href="assets/orbs-icon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -14,7 +14,7 @@
     <a class="brand" href="#top">
       <img src="assets/orbs-icon.png" alt="Orbs" width="24" height="24" />
       <span>Orbs</span>
-      <span class="ver">v1.0.4</span>
+      <span class="ver">v1.0.5</span>
     </a>
     <nav class="topnav">
       <a href="#demo">Live App</a>
@@ -23,14 +23,14 @@
     </nav>
     <div class="top-actions">
       <button id="themeBtn" class="chip-btn" type="button">Dark</button>
-      <a class="dl-btn" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.4/Orbs-1.0.4.dmg">Download DMG</a>
+      <a class="dl-btn" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download</a>
     </div>
   </header>
 
   <main id="top">
     <section class="intro">
-      <h1>Every format. Pure glass.<br /><span>With offline BG removal.</span></h1>
-      <p>Convert PNG, JPG, SVG, HEIC, AVIF, PDF, TIFF, ICNS, ICO &amp; more — plus remove backgrounds locally with Apple Vision. Drop real files on the desktop below.</p>
+      <h1>Convert files.<br /><span>Right on your desktop.</span></h1>
+      <p>An offline macOS converter designed with native Liquid Glass. Press <kbd>⌃⌘O</kbd> to show Orbs over any app, drop your files, and choose a format or Remove Background.</p>
     </section>
 
     <!-- LIVE INTERACTIVE macOS DESKTOP WITH REAL REFRACTIVE LIQUID GLASS -->
@@ -143,9 +143,9 @@
             </div>
             <div class="pop-sep"></div>
             <div class="pop-row">
-              <span class="pop-label">Resize</span>
+              <span class="pop-label">Image Size</span>
               <div class="seg-group">
-                <button type="button" data-resize="original" class="seg active">Orig</button>
+                <button type="button" data-resize="original" class="seg active">Original</button>
                 <button type="button" data-resize="75" class="seg">75%</button>
                 <button type="button" data-resize="50" class="seg">50%</button>
                 <button type="button" data-resize="1080p" class="seg">1080p</button>
@@ -153,17 +153,17 @@
             </div>
             <div class="pop-sep"></div>
             <div class="pop-row pop-inline">
-              <div><span class="pop-label">Remove BG</span><small>Live alpha cutout</small></div>
+              <div><span class="pop-label">Remove Background</span><small>On-device transparency cutout</small></div>
               <label class="toggle"><input type="checkbox" id="bgPopToggle" /><span class="toggle-track"></span></label>
             </div>
             <div class="pop-sep"></div>
             <div class="pop-row">
               <div class="pop-head">
-                <span>Save To</span>
+                <span>Destination</span>
                 <select id="saveModeSelect" class="mini-select">
-                  <option value="Downloads / Orbs">Downloads / Orbs</option>
-                  <option value="Same as Source">Same as Source</option>
-                  <option value="Desktop / Orbs">Desktop / Orbs</option>
+                  <option value="Downloads/Orbs">Downloads/Orbs</option>
+                  <option value="Same as Original">Same as Original</option>
+                  <option value="Desktop/Orbs">Desktop/Orbs</option>
                 </select>
               </div>
             </div>
@@ -194,9 +194,9 @@
       </div>
 
       <div class="demo-controls">
-        <button type="button" id="summonDemoBtn" class="soft-pill">Summon / Hide Orbs (<kbd>⌃⌘O</kbd>)</button>
-        <button type="button" id="browseRealBtn" class="soft-pill">Convert Your Own File</button>
-        <button type="button" id="quickBgDemoBtn" class="soft-pill">Try Instant BG Removal</button>
+        <button type="button" id="summonDemoBtn" class="soft-pill">Show / Hide Orbs (<kbd>⌃⌘O</kbd>)</button>
+        <button type="button" id="browseRealBtn" class="soft-pill">Open…</button>
+        <button type="button" id="quickBgDemoBtn" class="soft-pill">Remove Background</button>
         <button type="button" id="resetDesktopBtn" class="soft-pill">Reset</button>
       </div>
     </section>
@@ -231,11 +231,11 @@
         <div class="dl-left">
           <img src="assets/orbs-icon.png" alt="Orbs" width="60" height="60" class="dl-icon" />
           <div>
-            <h2>Orbs v1.0.4 for macOS</h2>
-            <p>Pure native macOS 26 Liquid Glass · Vision BG remover · <strong>39 / 39</strong> tests passed · Ad-hoc signed.</p>
+            <h2>Orbs v1.0.5 for macOS</h2>
+            <p>macOS 14 or later · Native Liquid Glass on macOS 26 · Vision background removal · <strong>39 / 39</strong> tests passed.</p>
             <div class="dl-links">
-              <a class="dl-btn" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.4/Orbs-1.0.4.dmg">Download Orbs-1.0.4.dmg</a>
-              <a class="chip-btn" href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.4" target="_blank" rel="noopener">Release &amp; Source</a>
+              <a class="dl-btn" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download Orbs-1.0.5.dmg</a>
+              <a class="chip-btn" href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.5" target="_blank" rel="noopener">Release &amp; Source</a>
             </div>
           </div>
         </div>
@@ -245,14 +245,14 @@
             <code id="xattrCmd">xattr -cr /Applications/Orbs.app</code>
             <button type="button" id="copyBtn" class="copy-btn">Copy</button>
           </div>
-          <span class="sha-note">Local DMG SHA-256: <code>87211f947f5bae668422a8e39740f830110b703cab27d82799e1dc7ad5574874</code></span>
+          <span class="sha-note">Local DMG SHA-256: <code>cbefeaea6d4ef3ea89cb3c6733520ef770ed036e2ed625b3bdfed50242eb0367</code></span>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer container">
-    <span>Orbs v1.0.4 · MIT License · Zero network calls · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
+    <span>Orbs v1.0.5 · MIT License · Zero network calls · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
     <div class="foot-links">
       <a href="https://github.com/kaushalboii/Orbs/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
       <a href="https://github.com/kaushalboii/Orbs/blob/main/INSTALL.md" target="_blank" rel="noopener">Install</a>

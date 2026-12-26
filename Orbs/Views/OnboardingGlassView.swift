@@ -27,12 +27,11 @@ public struct OnboardingGlassView: View {
 
             VStack(spacing: 4) {
                 Text("Welcome to Orbs")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .tracking(-0.2)
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Color.primary)
 
-                Text("Choose where converted files are saved.")
-                    .font(.system(size: 11.5))
+                Text("Choose a default destination for converted files.")
+                    .font(.system(size: 13))
                     .foregroundStyle(Color.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -40,8 +39,8 @@ public struct OnboardingGlassView: View {
             // Allotted Save Location choices
             VStack(spacing: 8) {
                 locationRow(
-                    title: "Downloads / Orbs",
-                    subtitle: "Dedicated clean default folder",
+                    title: "Downloads/Orbs",
+                    subtitle: "Default destination folder",
                     icon: "folder.badge.plus",
                     isSelected: isDefaultSelected
                 ) {
@@ -49,8 +48,8 @@ public struct OnboardingGlassView: View {
                 }
 
                 locationRow(
-                    title: "Same as Source",
-                    subtitle: "Beside each dropped file",
+                    title: "Same as Original",
+                    subtitle: "Next to each source file",
                     icon: "doc.on.doc",
                     isSelected: isSameAsSourceSelected
                 ) {
@@ -72,15 +71,15 @@ public struct OnboardingGlassView: View {
                 Image(systemName: "command")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color.secondary)
-                Text("Summon over any app with")
-                    .font(.system(size: 10.5))
+                Text("Show or hide Orbs anytime with")
+                    .font(.system(size: 11))
                     .foregroundStyle(Color.secondary)
                 Text("⌃⌘O")
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.primary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: false, emphasis: 0.25)
+                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: false, emphasis: 0.0)
             }
 
             // Primary Continue button
@@ -88,12 +87,12 @@ public struct OnboardingGlassView: View {
                 preferences.hasCompletedSetup = true
                 onFinish()
             }) {
-                Text("Start with Orbs")
-                    .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                Text("Continue")
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .background(Capsule().fill(Color.primary.opacity(0.92)))
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Color.primary))
             }
             .buttonStyle(.plain)
         }
@@ -132,7 +131,7 @@ public struct OnboardingGlassView: View {
         if case .customFolder(let url) = preferences.saveLocationMode {
             return url.lastPathComponent.isEmpty ? "Custom Folder" : url.lastPathComponent
         }
-        return "Choose Folder…"
+        return "Choose…"
     }
 
     private var customSubtitle: String {
@@ -159,11 +158,11 @@ public struct OnboardingGlassView: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
-                        .font(.system(size: 12, weight: isSelected ? .semibold : .medium, design: .rounded))
+                        .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
                         .foregroundStyle(Color.primary)
                         .lineLimit(1)
                     Text(subtitle)
-                        .font(.system(size: 9.8))
+                        .font(.system(size: 11))
                         .foregroundStyle(Color.secondary)
                         .lineLimit(1)
                 }

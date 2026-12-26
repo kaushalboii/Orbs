@@ -11,7 +11,7 @@ public enum SaveLocationMode: Sendable, Equatable {
     public var shortLabel: String {
         switch self {
         case .sameAsSource:
-            return "Same as Source"
+            return "Same as Original"
         case .defaultOrbsFolder:
             return "Downloads/Orbs"
         case .customFolder(let url):
@@ -22,9 +22,9 @@ public enum SaveLocationMode: Sendable, Equatable {
     public var detailLabel: String {
         switch self {
         case .sameAsSource:
-            return "Saves right beside each original file"
+            return "Save next to each original file"
         case .defaultOrbsFolder:
-            return "~/Downloads/Orbs (auto-created)"
+            return "Save in ~/Downloads/Orbs"
         case .customFolder(let url):
             return url.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")
         }

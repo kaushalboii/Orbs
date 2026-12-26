@@ -155,8 +155,7 @@ public struct CenterOrbView: View {
                     .foregroundStyle(Color.primary.opacity(0.82))
             }
             Text("Orbs")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .tracking(0.6)
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.secondary)
         }
         .accessibilityLabel("Orbs — Drop files or click to select")
@@ -167,10 +166,9 @@ public struct CenterOrbView: View {
             Image(systemName: "arrow.down.circle")
                 .font(.system(size: 28, weight: .light))
                 .foregroundStyle(Color.primary.opacity(0.92))
-            Text("Drop")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
-                .tracking(0.5)
-                .foregroundStyle(Color.primary.opacity(0.84))
+            Text("Drop Files")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Color.primary.opacity(0.88))
         }
     }
 
@@ -193,15 +191,13 @@ public struct CenterOrbView: View {
 
             if let hovered = hoveredFormat {
                 Text(hovered.isEncoderAvailable ? "→ \(hovered.displayName)" : "Unavailable")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .tracking(0.3)
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(hovered.isEncoderAvailable ? Color.primary : Color.secondary)
                     .lineLimit(1)
                     .transition(.opacity)
             } else {
                 Text(files.count > 1 ? "\(files.detectedFormatSummary) · \(files.formattedTotalSize)" : files.detectedFormatSummary)
-                    .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                    .tracking(0.3)
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color.secondary)
                     .lineLimit(1)
             }
@@ -280,13 +276,12 @@ public struct CenterOrbView: View {
                     .foregroundStyle(Color.secondary)
             } else {
                 Text(progress.totalCount > 1 ? progress.batchLabel : "\(progress.percentage)%")
-                    .font(.system(size: 20, weight: .light, design: .rounded))
+                    .font(.system(size: 21, weight: .regular))
                     .monospacedDigit()
                     .foregroundStyle(Color.primary)
 
                 Text(progress.targetFormat.displayName)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .tracking(0.6)
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.secondary)
             }
         }
@@ -323,8 +318,8 @@ public struct CenterOrbView: View {
             Image(systemName: "exclamationmark.circle")
                 .font(.system(size: 26, weight: .light))
                 .foregroundStyle(Color.primary.opacity(0.75))
-            Text("Retry")
-                .font(.system(size: 10.5, weight: .medium, design: .rounded))
+            Text("Try Again")
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.secondary)
         }
         .help(message)
