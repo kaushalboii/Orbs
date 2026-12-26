@@ -301,11 +301,18 @@ public struct CenterOrbView: View {
                         .frame(width: 56, height: 56)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 } else {
+                    let placeholderSymbol: String = {
+                        guard let utType = files.first?.utType else { return "photo" }
+                        if utType.conforms(to: .audio) { return "waveform" }
+                        if utType.conforms(to: .movie) || utType.conforms(to: .video) { return "film" }
+                        if utType.conforms(to: .pdf) { return "doc.text" }
+                        return "photo"
+                    }()
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(Color.primary.opacity(0.08))
                         .frame(width: 56, height: 56)
                         .overlay {
-                            Image(systemName: "photo")
+                            Image(systemName: placeholderSymbol)
                                 .font(.system(size: 20, weight: .light))
                                 .foregroundStyle(Color.secondary)
                         }

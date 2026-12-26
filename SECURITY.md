@@ -8,7 +8,7 @@ Orbs is designed to be **100% offline, local, and minimal by construction**.
 
 ### 1. Zero Network Activity
 - Zero cloud uploads, zero telemetry, zero analytics, zero remote API calls.
-- All decoding, resizing, encoding, and PDF generation run strictly locally using Apple's native frameworks (`ImageIO`, `CoreGraphics`, `PDFKit`, `UniformTypeIdentifiers`, `AppKit`, `Carbon`).
+- All decoding, resizing, encoding, PDF, media, and Shortcuts processing run strictly locally using Apple's native frameworks (`ImageIO`, `CoreGraphics`, `PDFKit`, `Vision`, `AVFoundation`, `AppIntents`, `UniformTypeIdentifiers`, `AppKit`, `Carbon`).
 - The web companion (`docs/`) enforces a strict **Content Security Policy** (`connect-src 'none'`), preventing dropped files from ever leaving the user's browser.
 
 ### 2. Input Validation & Hardening (`FileSecurityGuard.swift`)
@@ -31,7 +31,7 @@ Orbs is designed to be **100% offline, local, and minimal by construction**.
 - Zero third-party Swift/CocoaPods/SPM/JS dependencies.
 - Release DMGs include verified **`.sha256`** checksums:
   ```bash
-  shasum -a 256 -c Orbs-1.0.19.dmg.sha256
+  shasum -a 256 -c Orbs-1.0.20.dmg.sha256
   ```
 - Ad-hoc signature verification:
   ```bash

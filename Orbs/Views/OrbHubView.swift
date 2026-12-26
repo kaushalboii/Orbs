@@ -202,43 +202,47 @@ public struct OrbHubView: View {
 
         case .ready:
             HStack(spacing: 8) {
-                Button {
-                    manager.options.removeBackground.toggle()
-                    Haptics.performAlignment()
-                } label: {
-                    Label(
-                        "Remove Background",
-                        systemImage: manager.options.removeBackground ? "person.crop.circle.badge.checkmark" : "person.crop.circle"
-                    )
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(Color.primary)
-                }
-                .orbsGlassButton(
-                    prominent: manager.options.removeBackground,
-                    lowPower: manager.preferences.effectiveLowPower
-                )
-                .controlSize(.small)
-
-                Menu {
-                    ForEach(manager.extraFormats) { fmt in
-                        Button {
-                            manager.startConversion(to: fmt)
-                        } label: {
-                            Text(fmt.isEncoderAvailable ? "\(fmt.displayName) — \(fmt.subtitle)" : "\(fmt.displayName) (Unavailable)")
-                        }
-                        .disabled(!fmt.isEncoderAvailable)
-                    }
-                } label: {
-                    Text("More")
+                if !manager.hasMediaFiles {
+                    Button {
+                        manager.options.removeBackground.toggle()
+                        Haptics.performAlignment()
+                    } label: {
+                        Label(
+                            "Remove Background",
+                            systemImage: manager.options.removeBackground ? "person.crop.circle.badge.checkmark" : "person.crop.circle"
+                        )
                         .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color.primary)
+                    }
+                    .orbsGlassButton(
+                        prominent: manager.options.removeBackground,
+                        lowPower: manager.preferences.effectiveLowPower
+                    )
+                    .controlSize(.small)
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.visible)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 5)
-                .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
-                .fixedSize()
+
+                if !manager.extraFormats.isEmpty {
+                    Menu {
+                        ForEach(manager.extraFormats) { fmt in
+                            Button {
+                                manager.startConversion(to: fmt)
+                            } label: {
+                                Text(fmt.isEncoderAvailable ? "\(fmt.displayName) — \(fmt.subtitle)" : "\(fmt.displayName) (Unavailable)")
+                            }
+                            .disabled(!fmt.isEncoderAvailable)
+                        }
+                    } label: {
+                        Text("More")
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(.primary)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.visible)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 5)
+                    .orbsLiquidGlass(in: Capsule(), style: .regular, interactive: true, emphasis: 0.0, lowPower: manager.preferences.effectiveLowPower)
+                    .fixedSize()
+                }
 
                 Button {
                     manager.isOptionsPresented.toggle()

@@ -26,17 +26,40 @@ public enum ConversionFormat: String, CaseIterable, Identifiable, Sendable, Hash
     case jp2
     case exr
 
+    // Native AVFoundation audio & video formats
+    case mp4
+    case mov
+    case m4a
+    case wav
+
     public var id: String { rawValue }
 
-    /// The 8 crisp slices displayed directly on the radial wheel.
+    /// The 8 crisp slices displayed directly on the radial wheel for images & PDFs.
     public static let wheelFormats: [ConversionFormat] = [
         .png, .jpg, .svg, .heic, .avif, .pdf, .tiff, .icns
     ]
 
-    /// Additional supported formats revealed cleanly in the "More" menu.
+    /// Radial-wheel targets shown automatically when a video file is dropped.
+    public static let videoWheelFormats: [ConversionFormat] = [
+        .gif, .m4a, .wav, .mp4, .mov, .png
+    ]
+
+    /// Radial-wheel targets shown automatically when an audio file is dropped.
+    public static let audioWheelFormats: [ConversionFormat] = [
+        .m4a, .wav
+    ]
+
+    /// Additional image formats revealed cleanly in the "More" menu.
     public static let extraFormats: [ConversionFormat] = [
         .gif, .bmp, .ico, .webp, .psd, .tga, .jp2, .exr
     ]
+
+    public var isMedia: Bool {
+        switch self {
+        case .mp4, .mov, .m4a, .wav: return true
+        default: return false
+        }
+    }
 
     public var displayName: String {
         switch self {
@@ -56,29 +79,14 @@ public enum ConversionFormat: String, CaseIterable, Identifiable, Sendable, Hash
         case .tga:  return "TGA"
         case .jp2:  return "JP2"
         case .exr:  return "EXR"
+        case .mp4:  return "MP4"
+        case .mov:  return "MOV"
+        case .m4a:  return "M4A"
+        case .wav:  return "WAV"
         }
     }
 
-    public var fileExtension: String {
-        switch self {
-        case .png:  return "png"
-        case .jpg:  return "jpg"
-        case .svg:  return "svg"
-        case .heic: return "heic"
-        case .avif: return "avif"
-        case .pdf:  return "pdf"
-        case .tiff: return "tiff"
-        case .icns: return "icns"
-        case .gif:  return "gif"
-        case .bmp:  return "bmp"
-        case .ico:  return "ico"
-        case .webp: return "webp"
-        case .psd:  return "psd"
-        case .tga:  return "tga"
-        case .jp2:  return "jp2"
-        case .exr:  return "exr"
-        }
-    }
+    public var fileExtension: String { rawValue }
 
     public var utType: UTType {
         switch self {
@@ -98,6 +106,10 @@ public enum ConversionFormat: String, CaseIterable, Identifiable, Sendable, Hash
         case .tga:  return UTType("com.truevision.tga-image") ?? .image
         case .jp2:  return UTType("public.jpeg-2000") ?? .image
         case .exr:  return UTType("com.ilm.openexr-image") ?? .image
+        case .mp4:  return .mpeg4Movie
+        case .mov:  return .quickTimeMovie
+        case .m4a:  return .mpeg4Audio
+        case .wav:  return .wav
         }
     }
 
@@ -137,12 +149,16 @@ public enum ConversionFormat: String, CaseIterable, Identifiable, Sendable, Hash
         case .tga:  return "Raster"
         case .jp2:  return "JPEG 2000"
         case .exr:  return "HDR"
+        case .mp4:  return "Video"
+        case .mov:  return "QuickTime"
+        case .m4a:  return "Audio"
+        case .wav:  return "Lossless Audio"
         }
     }
 
     public var isEncoderAvailable: Bool {
-        if self == .pdf || self == .svg {
-            return true // Rendered natively via CoreGraphics / SVG 1.1 container writer.
+        if self == .pdf || self == .svg || isMedia {
+            return true // Rendered natively via CoreGraphics, SVG 1.1, or AVFoundation.
         }
         return Self.availableImageIODestinationTypes.contains(utType.identifier)
     }
@@ -186,6 +202,10 @@ public enum ConversionFormat: String, CaseIterable, Identifiable, Sendable, Hash
         if utType.identifier == "com.truevision.tga-image" { return .tga }
         if utType.identifier == "public.jpeg-2000" { return .jp2 }
         if utType.identifier == "com.ilm.openexr-image" { return .exr }
+        if utType.conforms(to: .mpeg4Movie) { return .mp4 }
+        if utType.conforms(to: .quickTimeMovie) { return .mov }
+        if utType.conforms(to: .mpeg4Audio) { return .m4a }
+        if utType.conforms(to: .wav) { return .wav }
         return nil
     }
 
@@ -207,6 +227,10 @@ public enum ConversionFormat: String, CaseIterable, Identifiable, Sendable, Hash
         case "tga": return .tga
         case "jp2", "j2k": return .jp2
         case "exr": return .exr
+        case "mp4", "m4v": return .mp4
+        case "mov": return .mov
+        case "m4a": return .m4a
+        case "wav": return .wav
         default: return nil
         }
     }

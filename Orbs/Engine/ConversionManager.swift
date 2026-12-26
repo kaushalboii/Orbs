@@ -27,17 +27,31 @@ public final class ConversionManager {
     private var conversionTask: Task<Void, Never>?
     private var inspectTask: Task<Void, Never>?
 
-    /// Primary 8 crisp radial-wheel slices dynamically computed for the currently staged files.
+    /// True when the currently staged batch contains video or audio files.
+    public var hasMediaFiles: Bool {
+        state.readyFiles.contains { MediaConverterPlugin.isMediaType($0.utType) }
+    }
+
+    /// Dynamic radial-wheel slices computed for the currently staged files (images, video, or audio).
     public var targetFormats: [ConversionFormat] {
         let files = state.readyFiles
         if files.isEmpty {
             return ConversionFormat.wheelFormats
         }
+        if files.contains(where: { MediaConverterPlugin.isVideoType($0.utType) }) {
+            let source = files.uniformSourceFormat
+            return ConversionFormat.videoWheelFormats.filter { $0 != source }
+        }
+        if files.allSatisfy({ MediaConverterPlugin.isMediaType($0.utType) && !MediaConverterPlugin.isVideoType($0.utType) }) {
+            let source = files.uniformSourceFormat
+            return ConversionFormat.audioWheelFormats.filter { $0 != source }
+        }
         return ConversionFormat.wheelTargets(excluding: files.uniformSourceFormat)
     }
 
-    /// Extended formats accessible cleanly from the "More" menu (`GIF`, `BMP`, `ICO`, `WEBP`, `PSD`, `TGA`, `JP2`, `EXR`).
+    /// Extended image formats accessible cleanly from the "More" menu (`GIF`, `BMP`, `ICO`, `WEBP`, `PSD`, `TGA`, `JP2`, `EXR`).
     public var extraFormats: [ConversionFormat] {
+        if hasMediaFiles { return [] }
         let source = state.readyFiles.uniformSourceFormat
         return ConversionFormat.extraFormats.filter { $0 != source }
     }
@@ -91,7 +105,9 @@ public final class ConversionManager {
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [
             .image, .png, .jpeg, .svg, .webP, .heic, .heif, .tiff, .bmp, .gif, .icns, .ico, .pdf,
-            UTType("public.avif") ?? .image
+            UTType("public.avif") ?? .image,
+            .movie, .video, .mpeg4Movie, .quickTimeMovie,
+            .audio, .mp3, .mpeg4Audio, .wav, .aiff
         ]
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK, !panel.urls.isEmpty {
@@ -116,7 +132,7 @@ public final class ConversionManager {
             let items: [FileItem] = await Task.detached(priority: .userInitiated) {
                 var collected: [FileItem] = []
                 for url in incomingURLs {
-                    if let item = ImageConverterPlugin.inspect(url: url) {
+                    if let item = ImageConverterPlugin.inspect(url: url) ?? MediaConverterPlugin.inspect(url: url) {
                         collected.append(item)
                     }
                 }

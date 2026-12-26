@@ -29,9 +29,9 @@ public struct ImageConverterPlugin: ConversionPlugin {
     public init() {}
 
     public func supportedTargets(for inputType: UTType) -> [ConversionFormat] {
-        // Every image/PDF input exposes the full MVP wheel so availability badges
+        // Every image/PDF input exposes all image formats so availability badges
         // (such as WEBP when ImageIO lacks a native WebP encoder) render accurately.
-        return ConversionFormat.allCases
+        return ConversionFormat.allCases.filter { !$0.isMedia }
     }
 
     public func canConvert(from inputType: UTType, to targetFormat: ConversionFormat) -> Bool {
@@ -166,6 +166,7 @@ public struct ImageConverterPlugin: ConversionPlugin {
         let ext = resolvedURL.pathExtension.lowercased()
         let resourceValues = try? resolvedURL.resourceValues(forKeys: [.contentTypeKey])
         let utType = resourceValues?.contentType ?? UTType(filenameExtension: ext) ?? .data
+        if MediaConverterPlugin.isMediaType(utType) { return nil }
 
         let formatLabel: String = {
             if let known = ConversionFormat.from(utType: utType) ?? ConversionFormat.from(fileExtension: ext) {

@@ -113,7 +113,8 @@ public final class ConversionRegistry: Sendable {
 
     /// Default registry configured with all built-in offline Apple-framework plugins.
     public static let standard = ConversionRegistry(plugins: [
-        ImageConverterPlugin()
+        ImageConverterPlugin(),
+        MediaConverterPlugin()
     ])
 
     /// Resolves the first plugin capable of reading the given `UTType`.

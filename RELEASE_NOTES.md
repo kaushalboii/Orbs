@@ -1,3 +1,26 @@
+# Orbs v1.0.20 — Shortcuts & Siri (`AppIntents`), Finder Services, Audio/Video (`AVFoundation`) & Layered `.icon`
+
+Expands Orbs into a full macOS system citizen with native **Shortcuts & Siri actions**, **Finder Right-Click → Services → Open in Orbs**, **AVFoundation / CoreAudio video & audio plugins**, and a native **macOS 26 Icon Composer (`.icon`)** layered Liquid Glass app icon — with zero UI clutter and **`0.0% CPU` idle**.
+
+## What Changed in v1.0.20
+
+- **Apple Shortcuts, Siri & Spotlight (`Orbs/Intents/OrbsAppIntents.swift`):**
+  - Added **`Convert Image with Orbs`**, **`Remove Background with Orbs`**, and **`Convert Audio or Video with Orbs`** (`AppIntents` + `AppShortcutsProvider`).
+  - Compiled cleanly via `appintentsmetadataprocessor` into `Contents/Resources/Metadata.appintents`.
+- **Finder Right-Click → Services → `Open in Orbs` (`Info.plist`, `OrbsApp.swift`):**
+  - Registered `NSServices` (`openInOrbsService`) for images, PDFs, SVGs, video, and audio files, and expanded `CFBundleDocumentTypes` for `public.movie` and `public.audio`.
+- **Video & Audio Drop-In Plugin (`Orbs/Engine/MediaConverterEngine.swift`):**
+  - Registered `MediaConverterPlugin` inside `ConversionRegistry.standard` with zero UI rewrites.
+  - Video inputs (`MP4`, `MOV`, `M4V`) → `GIF`, `M4A`, `WAV`, `MP4`, `MOV`, `PNG` (poster frame).
+  - Audio inputs (`MP3`, `M4A`, `WAV`, `AIFF`, `FLAC`, `AAC`) → `M4A`, `WAV` via pure CoreAudio `AVAudioFile` (verified exact 22,050-frame `WAV ↔ M4A` roundtrip — fixes macOS 26 `-12780` failures from `AVAssetExportPresetAppleM4A`).
+  - Replaced deprecated `copyCGImage(at:actualTime:)` calls with `generateCGImageAsynchronously(for:)` (zero compiler warnings).
+  - Dynamically hides `Remove Background` and empty `More` pills when media files are staged, and shows semantic `waveform` / `film` placeholders.
+- **Native macOS 26 Layered Icon Composer Bundle (`Orbs/Resources/Orbs.icon`):**
+  - Added `scripts/generate_layered_icon.swift` generating `Orbs.icon` (`wheel.png`, `orb.png`, `ring.png` + `icon.json`) with `glass: true`, Light/Dark specializations, and live Dock parallax — validated cleanly with `actool` 26.4 while preserving `Orbs.icns` fallback for macOS 14–15.
+- **Verification:** **42 / 42** passed in `scripts/verify_engine.swift` (including exact audio frame counts).
+
+---
+
 # Orbs v1.0.19 — Clipboard Workflow, One-Key Slices (`1`–`8`), Copy Result & Recent Menu
 
 Supercharges everyday speed with native clipboard paste/copy, instant keyboard slice selection, and a zero-bloat in-memory Recent menu — while staying at **`0.0% CPU` idle** in the menu bar.

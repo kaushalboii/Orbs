@@ -2,6 +2,7 @@ import Foundation
 import CoreGraphics
 import ImageIO
 import PDFKit
+import AVFoundation
 import UniformTypeIdentifiers
 
 // End-to-end verification harness compiled directly with Orbs Models + Engine.
@@ -130,7 +131,7 @@ assertCheck(pngItem.thumbnailData != nil && !pngItem.thumbnailData!.isEmpty, "In
 
 print("\n-- Format Matrix Conversions (from transparent Display P3 PNG) --")
 var reserved = Set<String>()
-for fmt in ConversionFormat.allCases where fmt != .png {
+for fmt in ConversionFormat.allCases where fmt != .png && !fmt.isMedia {
     if fmt.isEncoderAvailable {
         let outURL = ConversionRegistry.uniqueOutputURL(for: samplePNG, targetFormat: fmt, reservedPaths: &reserved)
         let ctx = ConversionContext(item: pngItem, targetFormat: fmt, options: ConversionOptions(), outputURL: outURL)
@@ -306,6 +307,44 @@ do {
 } catch { atomicFailed = true }
 let leftovers = (try? fm.contentsOfDirectory(atPath: leftoverDir.path)) ?? []
 assertCheck(atomicFailed && leftovers.isEmpty, "Atomic write leaves zero partial/temp files on failure")
+
+// 10. AVFoundation Media Plugin roundtrip (WAV -> M4A -> WAV)
+print("\n-- Media Plugin (AVFoundation WAV <-> M4A) --")
+let wavURL = tmp.appendingPathComponent("orbs_tone.wav")
+let sampleFrames: AVAudioFrameCount = 22050
+do {
+    let audioFmt = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)!
+    let audioFile = try AVAudioFile(forWriting: wavURL, settings: audioFmt.settings)
+    let pcmBuf = AVAudioPCMBuffer(pcmFormat: audioFmt, frameCapacity: sampleFrames)!
+    pcmBuf.frameLength = sampleFrames
+    for ch in 0..<2 {
+        let ptr = pcmBuf.floatChannelData![ch]
+        for i in 0..<Int(sampleFrames) {
+            ptr[i] = Float(sin(2.0 * .pi * 440.0 * Double(i) / 44100.0) * 0.25)
+        }
+    }
+    try audioFile.write(from: pcmBuf)
+}
+
+let mediaPlugin = MediaConverterPlugin()
+if let wavItem = MediaConverterPlugin.inspect(url: wavURL) {
+    assertCheck(ImageConverterPlugin.inspect(url: wavURL) == nil, "ImageConverterPlugin ignores media files cleanly")
+    let m4aOut = tmp.appendingPathComponent("orbs_tone.m4a")
+    let m4aRes = try mediaPlugin.convert(ConversionContext(item: wavItem, targetFormat: .m4a, options: ConversionOptions(), outputURL: m4aOut))
+    let m4aFrames = (try? AVAudioFile(forReading: m4aOut).length) ?? 0
+    assertCheck(fm.fileExists(atPath: m4aRes.outputURL.path) && m4aFrames == Int64(sampleFrames), "WAV -> M4A produced \(m4aRes.outputBytes) bytes (\(m4aFrames) frames)")
+
+    if let m4aItem = MediaConverterPlugin.inspect(url: m4aOut) {
+        let wavRound = tmp.appendingPathComponent("orbs_tone_round.wav")
+        let wavRes = try mediaPlugin.convert(ConversionContext(item: m4aItem, targetFormat: .wav, options: ConversionOptions(), outputURL: wavRound))
+        let wavFrames = (try? AVAudioFile(forReading: wavRound).length) ?? 0
+        assertCheck(fm.fileExists(atPath: wavRes.outputURL.path) && wavFrames >= Int64(sampleFrames), "M4A -> WAV roundtrip produced \(wavRes.outputBytes) bytes (\(wavFrames) frames)")
+    } else {
+        assertCheck(false, "MediaConverterPlugin.inspect reads generated M4A")
+    }
+} else {
+    assertCheck(false, "MediaConverterPlugin.inspect reads generated WAV")
+}
 
 print("\n=== SUMMARY: \(passed) passed, \(failed) failed ===")
 if failed > 0 { exit(1) }

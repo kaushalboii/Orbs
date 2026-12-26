@@ -90,12 +90,31 @@ final class OrbsAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Run quietly as a zero-idle menu-bar agent (like Blip) unless user opts into Show in Dock.
         NSApp.setActivationPolicy(manager.preferences.showInDock ? .regular : .accessory)
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
         registerGlobalHotKey()
         // Zero-GPU hibernate: only allocate the Liquid Glass panel & Metal surfaces
         // on very first setup or when the user summons Orbs with ⌃⌘O.
         if !manager.preferences.hasCompletedSetup {
             showOrbitOverlay(atCursor: false)
         }
+    }
+
+    /// Finder Right-Click → Services → **Open in Orbs**.
+    @objc func openInOrbsService(
+        _ pboard: NSPasteboard,
+        userData: String?,
+        error: AutoreleasingUnsafeMutablePointer<NSString?>
+    ) {
+        guard let urls = pboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
+              !urls.isEmpty else {
+            return
+        }
+        if !manager.preferences.hasCompletedSetup {
+            manager.preferences.hasCompletedSetup = true
+        }
+        showOrbitOverlay(atCursor: false)
+        manager.handleDroppedURLs(urls)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
