@@ -173,7 +173,14 @@ public struct RadialWheelView: View {
                             x: cos(midRadians) * liftOffset,
                             y: sin(midRadians) * liftOffset
                         )
-                        .opacity(available ? 1.0 : 0.48)
+                        // Subtle 3D spatial tilt lifting hovered slice toward the viewer
+                        .rotation3DEffect(
+                            .degrees(isHovered && available ? 9.0 : 0.0),
+                            axis: (x: -sin(midRadians), y: cos(midRadians), z: 0),
+                            perspective: 0.55
+                        )
+                        .scaleEffect(isHovered && available ? 1.035 : 1.0)
+                        .opacity(available ? 1.0 : 0.44)
 
                     VStack(spacing: 1.5) {
                         Text(format.displayName)

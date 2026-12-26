@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orbs — Liquid Glass File Converter for macOS</title>
-  <meta name="description" content="A weightless, 100% offline macOS file and image converter rendered in pure native Liquid Glass. Press ⌃⌘O anywhere to summon the floating Orbit." />
+  <title>Orbs v2.0 — Spatial Liquid Glass Converter for macOS</title>
+  <meta name="description" content="A weightless, 100% offline macOS file and image converter rendered in spatial Liquid Glass. Scroll through a real-time 3D interactive walkthrough and try Orbs live in your browser." />
   <link rel="icon" type="image/png" href="assets/orbs-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Weightless Antigravity Liquid Light Field -->
+  <!-- Luminous spatial background field -->
   <div class="sky" aria-hidden="true">
-    <div class="drift-orb orb-a"></div>
-    <div class="drift-orb orb-b"></div>
-    <div class="drift-orb orb-c"></div>
-    <div class="dot-field"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    <div class="grain"></div>
   </div>
 
-  <!-- Floating Liquid Glass Navbar -->
+  <!-- Minimal floating spatial glass nav -->
   <header class="nav">
     <div class="nav-pill liquid-glass">
       <a class="brand" href="#top">
@@ -25,17 +25,17 @@
         <span>Orbs</span>
       </a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#orbit">Orbit</a>
+        <a href="#filmTrack">3D Film</a>
+        <a href="#orbit">Try Live</a>
         <a href="#setup">Setup</a>
-        <a href="#states">States</a>
         <a href="#formats">Formats</a>
         <a href="#install">Install</a>
       </nav>
       <div class="nav-actions">
-        <button id="summonBtn" class="key-pill liquid-chip" type="button" title="Toggle floating Orbit overlay (Ctrl+Cmd+O)">
-          <span>⌃⌘O</span>
+        <button id="summonBtn" class="key-pill liquid-chip" type="button" title="Toggle floating Orbit overlay (⌃⌘O)">
+          ⌃⌘O
         </button>
-        <button id="themeToggle" class="icon-btn liquid-chip" type="button" aria-label="Toggle Light and Dark Liquid Glass">
+        <button id="themeToggle" class="icon-btn liquid-chip" type="button" aria-label="Toggle Light and Dark Glass">
           <svg id="sunIcon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
@@ -44,59 +44,88 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <a class="cta-sm" href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">v1.1.0</a>
+        <a class="cta-sm" href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">v2.0</a>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero — Weightless Antigravity Stage -->
+    <!-- ============================================================
+         REAL-TIME 3D SCROLL-DRIVEN LIQUID GLASS FILM (520vh)
+         Scroll manually to scrub camera orbit & 3D wedge explosion!
+    ============================================================ -->
+    <section id="filmTrack" class="film-track" aria-label="Interactive 3D Liquid Glass walkthrough">
+      <div class="film-sticky">
+        <canvas id="scene3d" aria-hidden="true"></canvas>
+
+        <!-- Sculptural Editorial HUD anchored left -->
+        <div class="film-hud">
+          <div class="hud-kicker liquid-chip">
+            <span class="pulse-dot"></span>
+            Orbs v2.0 · Spatial Liquid Glass
+          </div>
+          <div class="hud-chapter">
+            <span id="chapterIndex" class="chapter-num">01</span>
+            <h1 id="chapterTitle" class="chapter-title">Weightless Optical Core</h1>
+            <p id="chapterDesc" class="chapter-desc">
+              A single sculpted sphere of Liquid Glass floats silently over your desktop — zero toolbars, zero clutter.
+            </p>
+          </div>
+          <div class="hud-actions">
+            <a class="btn btn-primary" href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">
+              Download v2.0.0 (.dmg)
+            </a>
+            <a class="btn btn-glass liquid-glass" href="#orbit">
+              Try Live Converter ↓
+            </a>
+          </div>
+          <div class="scroll-cue">
+            <span class="scroll-line"></span>
+            <span>Scroll to scrub the 3D glass model · Move cursor to orbit</span>
+          </div>
+        </div>
+
+        <!-- Bottom floating 3D timeline chapter scrubber -->
+        <div class="film-scrubber liquid-glass" role="navigation" aria-label="3D Film Chapters">
+          <div class="scrub-bar"><div id="filmProgressFill" class="scrub-fill"></div></div>
+          <div class="scrub-steps">
+            <button type="button" class="chapter-btn active">01 Core</button>
+            <button type="button" class="chapter-btn">02 ⌃⌘O</button>
+            <button type="button" class="chapter-btn">03 Unfold</button>
+            <button type="button" class="chapter-btn">04 Convert</button>
+            <button type="button" class="chapter-btn">05 Saved</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LIVE WORKING OFFLINE RADIAL-WHEEL CONVERTER
+    ============================================================ -->
     <section id="orbit" class="hero container">
       <div class="hero-copy">
-        <div class="eyebrow liquid-chip">
-          <span class="pulse-dot"></span>
-          100% Pure Liquid Glass · macOS 14+ &amp; macOS 26
-        </div>
-        <h1>
-          Weightless.<br />
-          <span class="thin">Pure glass.</span>
-        </h1>
+        <div class="eyebrow liquid-chip">Live Browser Sandbox · 100% Client-Side</div>
+        <h2>Try the real<br /><span class="thin">Liquid Glass wheel.</span></h2>
         <p class="lead">
-          Summon a floating radial-wheel converter over <strong>any app</strong> with <kbd>⌃⌘O</kbd>. Drop files, sweep onto a glass slice, release — saved offline straight into your allotted folder.
+          Drop any image onto the orb, click to browse, or press <kbd>⌃⌘O</kbd> anywhere on this page to float the Orbit freely above the layout — everything converts locally inside your browser.
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Download Orbs v1.1.0
-          </a>
+          <button type="button" id="trySampleBtn" class="btn btn-primary">Load Sample Image</button>
           <button type="button" id="heroSummonBtn" class="btn btn-glass liquid-glass">
-            Float Orbit Overlay
-            <kbd class="kbd-inline">⌃⌘O</kbd>
+            Float Overlay <kbd class="kbd-inline">⌃⌘O</kbd>
           </button>
         </div>
 
         <div class="hero-specs">
-          <div class="spec-chip liquid-chip"><strong>27 / 27</strong> Tests Passed</div>
-          <div class="spec-chip liquid-chip"><strong>0</strong> Network Calls</div>
-          <div class="spec-chip liquid-chip"><strong>1.0 MB</strong> DMG</div>
+          <div class="spec-chip liquid-chip"><strong>27 / 27</strong> Engine Tests</div>
+          <div class="spec-chip liquid-chip"><strong>0</strong> Uploads</div>
           <div class="spec-chip liquid-chip"><strong>Ad-Hoc</strong> Signed</div>
         </div>
-
-        <p class="hint">
-          Live offline converter → drop any image on the orb, click to browse, or
-          <button type="button" id="trySampleBtn" class="inline-link">load a sample image</button>.
-          Drag the center orb to float it anywhere on screen.
-        </p>
       </div>
 
-      <!-- Live Interactive Liquid Glass Orb (Docked OR Floating Overlay!) -->
       <div class="stage-anchor" id="stageAnchor">
-        <div class="orb-stage" id="orbStage" aria-label="Interactive Liquid Glass Orbs converter">
+        <div class="orb-stage" id="orbStage" aria-label="Interactive Orbs converter">
           <input type="file" id="fileInput" accept="image/*" multiple hidden />
 
           <div class="orb-arena" id="orbArena">
@@ -121,20 +150,16 @@
 
           <div class="orb-footer" id="orbFooter"></div>
 
-          <!-- Liquid Glass Options Popover -->
           <div class="options-popover liquid-glass" id="optionsPopover" hidden>
             <div class="opt-row">
-              <div class="opt-head">
-                <span>Quality</span>
-                <span id="qualityVal" class="mono">85%</span>
-              </div>
+              <div class="opt-head"><span>Quality</span><span id="qualityVal" class="mono">85%</span></div>
               <input type="range" id="qualityRange" min="10" max="100" step="5" value="85" />
               <small>Applies to JPG &amp; WEBP</small>
             </div>
             <div class="opt-divider"></div>
             <div class="opt-row">
               <span class="opt-label">Resize</span>
-              <div class="segmented" role="radiogroup" aria-label="Resize preset">
+              <div class="segmented" role="radiogroup">
                 <button type="button" data-resize="original" class="seg active">Original</button>
                 <button type="button" data-resize="75" class="seg">75%</button>
                 <button type="button" data-resize="50" class="seg">50%</button>
@@ -143,10 +168,7 @@
             </div>
             <div class="opt-divider"></div>
             <div class="opt-row">
-              <div class="opt-head">
-                <span>Save To</span>
-                <button type="button" id="pickDirBtn" class="tiny-link">Change…</button>
-              </div>
+              <div class="opt-head"><span>Save To</span><button type="button" id="pickDirBtn" class="tiny-link">Change…</button></div>
               <div class="save-badge liquid-chip" id="saveFolderLabel">Browser Downloads</div>
             </div>
             <div class="opt-divider"></div>
@@ -165,101 +187,51 @@
       </div>
     </section>
 
-    <!-- Allotted Save Location & First-Run Setup Showcase -->
+    <!-- First-Run Allotted Save Folder Setup -->
     <section id="setup" class="container section">
       <div class="split-feature">
         <div class="feature-copy">
-          <div class="section-eyebrow">Global Hotkey &amp; Setup</div>
-          <h2>Appears over any app.<br />Saves where you decide.</h2>
+          <div class="section-eyebrow">Global Hotkey &amp; Save Setup</div>
+          <h2>Floats over any app.<br />Saves where you tell it.</h2>
           <p class="feature-text">
-            On first launch, Orbs opens a quiet Liquid Glass setup card asking for your allotted output folder — <strong>Downloads/Orbs</strong>, <strong>Same as Source</strong>, or any custom folder on your Mac. No Accessibility permission prompt required.
+            First launch opens a quiet Liquid Glass setup card to allot your default folder — <strong>Downloads/Orbs</strong>, <strong>Same as Source</strong>, or any custom folder. Press <kbd>⌃⌘O</kbd> anywhere with zero Accessibility permission prompt.
           </p>
           <div class="interactive-setup liquid-glass" id="setupPreviewCard">
             <div class="setup-row selected" data-mode="Downloads/Orbs">
-              <div>
-                <strong>Downloads / Orbs</strong>
-                <span>Dedicated clean default folder</span>
-              </div>
+              <div><strong>Downloads / Orbs</strong><span>Dedicated clean default folder</span></div>
               <span class="check-circle">✓</span>
             </div>
             <div class="setup-row" data-mode="Same as Source">
-              <div>
-                <strong>Same as Source</strong>
-                <span>Beside each dropped file</span>
-              </div>
+              <div><strong>Same as Source</strong><span>Beside each dropped file</span></div>
               <span class="check-circle"></span>
             </div>
             <div class="setup-row" data-mode="Custom Folder">
-              <div>
-                <strong>Choose Folder…</strong>
-                <span>Pick any directory on your Mac</span>
-              </div>
+              <div><strong>Choose Folder…</strong><span>Pick any directory on your Mac</span></div>
               <span class="check-circle"></span>
             </div>
           </div>
         </div>
-
         <div class="showcase-frame liquid-glass">
-          <img src="assets/orbs-onboarding-glass.png" alt="Orbs first-run Liquid Glass setup card" />
+          <img src="assets/orbs-onboarding-glass.png" alt="Orbs first-run setup card" />
         </div>
-      </div>
-    </section>
-
-    <!-- Glass Craft Bento -->
-    <section class="container section">
-      <div class="section-head">
-        <h2>Liquid Glass, top to bottom.</h2>
-        <p>Every surface — orb, slices, dismiss badge, popover, pills, and onboarding — is pure translucent optical glass.</p>
-      </div>
-      <div class="bento">
-        <article class="card liquid-glass">
-          <div class="card-index">01</div>
-          <h3>⌃⌘O Global Orbit</h3>
-          <p>Zero-permission Carbon <code>RegisterEventHotKey</code> summons or hides Orbs at your cursor over any app — including full-screen Spaces.</p>
-        </article>
-        <article class="card liquid-glass">
-          <div class="card-index">02</div>
-          <h3>Pure Native Glass</h3>
-          <p>Built on macOS 26 <code>glassEffect(.clear.interactive())</code> &amp; <code>GlassEffectContainer</code> with optical caustic rim highlights.</p>
-        </article>
-        <article class="card liquid-glass">
-          <div class="card-index">03</div>
-          <h3>Polar Precision</h3>
-          <p>Hit-testing via <code>atan2</code> &amp; <code>hypot</code> tracks every curved slice accurately with spring lift and trackpad haptics.</p>
-        </article>
-        <article class="card liquid-glass">
-          <div class="card-index">04</div>
-          <h3>Allotted Output Folder</h3>
-          <p>Save into <code>~/Downloads/Orbs</code>, beside each source file, or any custom folder — always collision-safe (<code>name 2.ext</code>).</p>
-        </article>
-        <article class="card liquid-glass">
-          <div class="card-index">05</div>
-          <h3>Color &amp; Alpha Integrity</h3>
-          <p>Preserves Display P3 &amp; EXIF orientation, composites transparency cleanly onto white for JPG/BMP, and strips metadata on demand.</p>
-        </article>
-        <article class="card liquid-glass">
-          <div class="card-index">06</div>
-          <h3>Extensible Plugin Engine</h3>
-          <p><code>ConversionPlugin</code> keyed by <code>UTType</code> lets Audio, Video, Documents, and Archives plug in with zero UI rewrites.</p>
-        </article>
       </div>
     </section>
 
     <!-- State Machine Visual Showcase -->
     <section id="states" class="container section">
       <div class="section-head">
-        <h2>One calm state machine</h2>
+        <h2>Sculpted glass across every state.</h2>
         <p><code>idle → hoveringFiles → ready(files) → converting(progress) → completed | error</code></p>
       </div>
       <div class="showcase-frame liquid-glass">
-        <img id="statesImg" src="assets/orbs-states-light.png" alt="Orbs state machine strip" />
+        <img id="statesImg" src="assets/orbs-states-dark.png" alt="Orbs state machine strip" />
       </div>
       <div class="two-col-showcase">
         <div class="showcase-frame liquid-glass">
-          <img id="heroImg" src="assets/orbs-hero-light.png" alt="Orbs radial wheel" />
+          <img id="heroImg" src="assets/orbs-hero-dark.png" alt="Orbs radial wheel" />
         </div>
         <div class="showcase-frame liquid-glass">
-          <img src="assets/orbs-options-popover.png" alt="Orbs options popover" />
+          <img src="assets/orbs-options-popover.png" alt="Orbs minimal options popover" />
         </div>
       </div>
     </section>
@@ -267,19 +239,13 @@
     <!-- Format Matrix -->
     <section id="formats" class="container section">
       <div class="section-head">
-        <h2>Native format matrix</h2>
-        <p>Checked dynamically via <code>CGImageDestinationCopyTypeIdentifiers()</code> on macOS 26.2.</p>
+        <h2>Verified format matrix.</h2>
+        <p>Probed dynamically via <code>CGImageDestinationCopyTypeIdentifiers()</code> on macOS 26.2.</p>
       </div>
       <div class="table-wrap liquid-glass">
         <table>
           <thead>
-            <tr>
-              <th>Format</th>
-              <th>UTType</th>
-              <th>macOS App (ImageIO)</th>
-              <th>Web Demo (Canvas)</th>
-              <th>Notes</th>
-            </tr>
+            <tr><th>Format</th><th>UTType</th><th>macOS App (ImageIO)</th><th>Web Sandbox</th><th>Notes</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>PNG</strong></td><td><code>public.png</code></td><td><span class="badge-ok">Available</span></td><td><span class="badge-ok">Available</span></td><td>Lossless · Alpha preserved</td></tr>
@@ -295,41 +261,41 @@
       </div>
     </section>
 
-    <!-- Install & Verified Release -->
+    <!-- Install & Verified Releases -->
     <section id="install" class="container section">
       <div class="install-grid">
         <div class="card liquid-glass install-card">
-          <h2>Install with zero account</h2>
-          <p class="sub">Standalone ad-hoc signed <code>Orbs.app</code> — runs on any Mac in seconds.</p>
+          <h2>Install Orbs v2.0.0</h2>
+          <p class="sub">Zero paid Apple Developer account required — ad-hoc signed standalone `.app` &amp; `.dmg`.</p>
           <ol class="steps">
-            <li>Download <strong>Orbs-1.1.0.dmg</strong> and drag <strong>Orbs.app</strong> into <code>/Applications</code>.</li>
-            <li>On first launch, clear Gatekeeper quarantine (or click <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security):</li>
+            <li>Download <strong>Orbs-2.0.0.dmg</strong> (and source archives) directly from <a href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> and drag <strong>Orbs.app</strong> into <code>/Applications</code>.</li>
+            <li>On first launch, clear quarantine safely (or use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>):</li>
           </ol>
           <div class="code-box">
             <code id="xattrCmd">xattr -cr /Applications/Orbs.app</code>
             <button type="button" class="copy-btn liquid-chip" data-copy="xattrCmd">Copy</button>
           </div>
-          <p class="sub" style="margin-top:16px">Build &amp; package from source:</p>
+          <p class="sub" style="margin-top:16px">Or build &amp; sign from source locally:</p>
           <div class="code-box">
-            <code id="buildCmd">chmod +x build_and_package.sh &amp;&amp; VERSION=1.1.0 ./build_and_package.sh</code>
+            <code id="buildCmd">chmod +x build_and_package.sh &amp;&amp; VERSION=2.0.0 ./build_and_package.sh</code>
             <button type="button" class="copy-btn liquid-chip" data-copy="buildCmd">Copy</button>
           </div>
         </div>
 
         <div class="card liquid-glass verify-card">
-          <h2>Verified Release v1.1.0</h2>
-          <p class="sub">macOS 26.2 (25C56) · Xcode 26.4 · Swift 6.3 · arm64</p>
+          <h2>Verified Release v2.0.0</h2>
+          <p class="sub">macOS 26.2 · Xcode 26.4 · Swift 6.3 · arm64</p>
           <ul class="check-list">
-            <li>Pure native Liquid Glass across every surface</li>
-            <li>Global <strong>⌃⌘O</strong> overlay hotkey (zero Accessibility prompt)</li>
+            <li>Spatial multi-layer Liquid Glass with 3D hover tilt</li>
+            <li>Global <strong>⌃⌘O</strong> Carbon hotkey overlay over any app</li>
             <li>First-run allotted save folder setup + Menu Bar Extra</li>
             <li><code>codesign --verify --deep --strict</code> passed</li>
             <li><strong>27 / 27</strong> automated engine tests passed</li>
-            <li>App launch, overlay &amp; exit smoke test passed</li>
+            <li>DMG + SHA-256 + Source archives published on GitHub Releases</li>
           </ul>
           <div class="checksum-box">
-            <span>SHA-256 · Orbs-1.1.0.dmg</span>
-            <code>82ccd2a379411d6a7e252899065cf9ebbb01dbf93ab80f689ecc450f97d28c99</code>
+            <span>Local Build SHA-256 · Orbs-2.0.0.dmg</span>
+            <code>c0c286980a70a2d9892306d8e86b7f06e1dca85b32acb050bde631a6c0716b15</code>
           </div>
         </div>
       </div>
@@ -340,16 +306,17 @@
     <div class="footer-inner">
       <div class="brand-foot">
         <img src="assets/orbs-icon.png" alt="" width="24" height="24" />
-        <span>Orbs v1.1.0 · MIT License · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
+        <span>Orbs v2.0.0 · MIT License · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
       </div>
       <div class="foot-links">
         <a href="https://github.com/kaushalboii/Orbs" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/kaushalboii/Orbs/releases/latest" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/kaushalboii/Orbs/blob/main/INSTALL.md" target="_blank" rel="noopener">INSTALL.md</a>
       </div>
     </div>
   </footer>
 
+  <script src="scene3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

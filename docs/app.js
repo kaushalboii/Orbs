@@ -69,7 +69,7 @@
   }
 
   const savedTheme = (() => { try { return localStorage.getItem('orbs-theme'); } catch { return null; } })();
-  applyTheme(savedTheme || 'light');
+  applyTheme(savedTheme || 'dark');
 
   themeToggle.addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';

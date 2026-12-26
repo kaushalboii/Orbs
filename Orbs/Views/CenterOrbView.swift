@@ -68,27 +68,40 @@ public struct CenterOrbView: View {
                     .animation(.easeInOut(duration: 1.05).repeatForever(autoreverses: true), value: pulsePhase)
             }
 
-            // Primary circular Liquid Glass body
+            // Primary sculpted spatial Liquid Glass sphere
             Circle()
                 .fill(Color.clear)
                 .frame(width: Self.diameter, height: Self.diameter)
-                .orbsGlass(in: Circle(), interactive: true, emphasis: isHovering ? 0.35 : 0.05)
+                .orbsLiquidGlass(in: Circle(), style: .clear, interactive: true, emphasis: isHovering ? 0.38 : 0.08)
                 .overlay {
-                    // Subtle inner specular highlight arc
+                    // Curved upper caustic lens highlight simulating spherical glass refraction
+                    Ellipse()
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Color.white.opacity(colorScheme == .dark ? 0.36 : 0.85),
+                                    Color.white.opacity(colorScheme == .dark ? 0.08 : 0.25),
+                                    Color.clear
+                                ],
+                                center: .center,
+                                startRadius: 2,
+                                endRadius: 42
+                            )
+                        )
+                        .frame(width: Self.diameter * 0.68, height: Self.diameter * 0.34)
+                        .offset(x: -10, y: -Self.diameter * 0.24)
+                        .rotationEffect(.degrees(-16))
+                        .allowsHitTesting(false)
+                }
+                .overlay {
+                    // Subtle ambient orbiting hairline halo ring for spatial depth
                     Circle()
                         .strokeBorder(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(colorScheme == .dark ? 0.34 : 0.65),
-                                    Color.white.opacity(0.02),
-                                    Color.black.opacity(colorScheme == .dark ? 0.18 : 0.06)
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            ),
-                            lineWidth: 0.75
+                            Color.white.opacity(colorScheme == .dark ? 0.14 : 0.48),
+                            lineWidth: 0.5
                         )
-                        .padding(0.75)
+                        .padding(-5)
+                        .allowsHitTesting(false)
                 }
 
             // Circular monochrome progress arc hugging outer edge during conversion

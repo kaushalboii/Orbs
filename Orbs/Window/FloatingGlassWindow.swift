@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Frameless, transparent, weightless overlay `NSPanel` for Orbs.
+/// Frameless, transparent, weightless spatial overlay `NSPanel` for Orbs v2.0.
 /// Floats effortlessly above every macOS app — including full-screen Spaces — and can be
 /// summoned anywhere at the cursor with **⌃⌘O** (`Control + Command + O`) or dragged freely.
 @MainActor
@@ -16,11 +16,10 @@ public final class FloatingGlassWindow: NSPanel {
 
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = false // Native Liquid Glass renders exact shaped refraction & shadows.
+        hasShadow = false
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         isMovableByWindowBackground = true
-        // Float above normal and full-screen windows across all Spaces.
         level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.floatingWindow)) + 2)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         acceptsMouseMovedEvents = true
@@ -31,12 +30,10 @@ public final class FloatingGlassWindow: NSPanel {
     public override var canBecomeKey: Bool { true }
     public override var canBecomeMain: Bool { true }
 
-    /// Smoothly resizes the panel around its current center point so the orb stays pinned
-    /// on the desktop during expand/contract transitions.
     public func resizeKeepingCenter(to newSize: CGSize, animated: Bool = true) {
         let currentFrame = frame
         let center = CGPoint(x: currentFrame.midX, y: currentFrame.midY)
-        var targetFrame = clampedFrame(centeredAt: center, size: newSize, preferredScreen: screen)
+        let targetFrame = clampedFrame(centeredAt: center, size: newSize, preferredScreen: screen)
 
         guard abs(currentFrame.width - targetFrame.width) > 0.5 ||
               abs(currentFrame.height - targetFrame.height) > 0.5 else {
@@ -45,8 +42,8 @@ public final class FloatingGlassWindow: NSPanel {
 
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.30
-                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
+                ctx.duration = 0.32
+                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.20, 1.0, 0.32, 1.0)
                 animator().setFrame(targetFrame, display: true)
             }
         } else {
@@ -54,8 +51,6 @@ public final class FloatingGlassWindow: NSPanel {
         }
     }
 
-    /// Summons the floating Orbit overlay cleanly at the current mouse cursor location
-    /// (clamped inside the active screen's visible frame).
     public func summonAtCursor(size: CGSize) {
         let mouseLocation = NSEvent.mouseLocation
         let activeScreen = NSScreen.screens.first { $0.frame.contains(mouseLocation) } ?? NSScreen.main
@@ -80,8 +75,8 @@ public final class FloatingGlassWindow: NSPanel {
     }
 }
 
-/// AppKit `NSVisualEffectView` bridge used solely as a graceful translucent fallback on
-/// macOS 14–15 where native macOS 26 `glassEffect` is unavailable.
+/// AppKit `NSVisualEffectView` bridge used solely as a translucent fallback on macOS 14–15
+/// and when building on Xcode 16 toolchains prior to the macOS 26 SDK.
 public struct VisualEffectView: NSViewRepresentable {
     public var material: NSVisualEffectView.Material
     public var blendingMode: NSVisualEffectView.BlendingMode
@@ -113,19 +108,16 @@ public struct VisualEffectView: NSViewRepresentable {
     }
 }
 
-/// Style hint controlling refraction clarity across Orbs' pure Liquid Glass surfaces.
 public enum OrbsGlassStyle: Sendable {
-    /// Crystal-clear optical glass (ideal for the floating orb & radial slices).
     case clear
-    /// Slightly frosted regular glass (ideal for text-bearing popovers & onboarding).
     case regular
 }
 
-/// Pure native macOS Liquid Glass surface:
-/// - **macOS 26+**: renders **100% native** SwiftUI `glassEffect(_:in:)` with zero muddy opaque fills,
-///   crisp specular caustic rim highlights, and optical interactivity.
-/// - **macOS 14–15**: graceful `NSVisualEffectView` (`.hudWindow`/`.popover`, `.behindWindow`) +
-///   `.ultraThinMaterial` fallback with matching specular hairline borders.
+/// Spatial multi-layered Liquid Glass surface inspired by visionOS & next-gen Apple glass:
+/// - **macOS 26+ (Swift 6.2+)**: real native `glassEffect(_:in:)` paired with dual optical
+///   caustic rims (ice-white key highlight + cool bounce edge) and subtle internal depth lens.
+/// - **macOS 14–15 / Xcode 16**: graceful `NSVisualEffectView` + `.ultraThinMaterial` fallback
+///   carrying the exact same sculpted caustic rim geometry.
 public struct OrbsGlassBackground<S: InsettableShape>: View {
     @Environment(\.colorScheme) private var colorScheme
     public let shape: S
@@ -146,51 +138,75 @@ public struct OrbsGlassBackground<S: InsettableShape>: View {
     }
 
     public var body: some View {
-        let clampedEmphasis = max(0.0, emphasis)
-        let hairlineAlpha = colorScheme == .dark
-            ? (0.24 + clampedEmphasis * 0.34)
-            : (0.10 + clampedEmphasis * 0.22)
+        let e = max(0.0, emphasis)
+        let isDark = (colorScheme == .dark)
 
         Group {
             #if compiler(>=6.2)
             if #available(macOS 26.0, *) {
                 let baseGlass: Glass = (style == .clear) ? .clear : .regular
                 let configured = interactive ? baseGlass.interactive() : baseGlass
-                let tinted = clampedEmphasis > 0.05
-                    ? configured.tint(Color.white.opacity(colorScheme == .dark ? clampedEmphasis * 0.20 : clampedEmphasis * 0.28))
+                let tinted = e > 0.04
+                    ? configured.tint(Color.white.opacity(isDark ? e * 0.22 : e * 0.30))
                     : configured
 
                 shape
-                    .fill(Color.white.opacity(colorScheme == .dark ? 0.015 + clampedEmphasis * 0.06 : 0.04 + clampedEmphasis * 0.10))
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(isDark ? 0.09 + e * 0.10 : 0.34 + e * 0.16),
+                                Color.white.opacity(isDark ? 0.015 : 0.08),
+                                Color.white.opacity(isDark ? 0.04 + e * 0.04 : 0.18)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
                     .glassEffect(tinted, in: shape)
             } else {
-                fallbackGlassSurface(clampedEmphasis: clampedEmphasis)
+                fallbackGlassSurface(emphasis: e, isDark: isDark)
             }
             #else
-            fallbackGlassSurface(clampedEmphasis: clampedEmphasis)
+            fallbackGlassSurface(emphasis: e, isDark: isDark)
             #endif
         }
+        // Subtle prismatic internal Fresnel bevel
         .overlay {
-            // Luminous optical caustic rim highlight around every glass element
             shape.strokeBorder(
                 LinearGradient(
                     colors: [
-                        Color.white.opacity(colorScheme == .dark ? min(0.72, hairlineAlpha + 0.18) : min(0.95, 0.72 + clampedEmphasis * 0.2)),
-                        Color.white.opacity(colorScheme == .dark ? hairlineAlpha * 0.45 : 0.28),
-                        colorScheme == .dark
-                            ? Color.white.opacity(hairlineAlpha * 0.62)
-                            : Color.black.opacity(hairlineAlpha * 0.65)
+                        Color.white.opacity(isDark ? min(0.86, 0.42 + e * 0.38) : 0.96),
+                        Color(red: 0.86, green: 0.92, blue: 1.0).opacity(isDark ? 0.18 + e * 0.16 : 0.42),
+                        Color.white.opacity(isDark ? 0.06 : 0.18),
+                        Color(red: 0.88, green: 0.90, blue: 0.98).opacity(isDark ? 0.24 + e * 0.18 : 0.30)
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),
-                lineWidth: 0.65
+                lineWidth: e > 0.25 ? 1.15 : 0.85
             )
+        }
+        // Ultra-crisp inner shadow lip for thick sculpted crystal feel
+        .overlay {
+            shape
+                .inset(by: 1.0)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(isDark ? 0.18 : 0.55),
+                            Color.clear,
+                            Color.black.opacity(isDark ? 0.28 : 0.06)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.75
+                )
         }
     }
 
     @ViewBuilder
-    private func fallbackGlassSurface(clampedEmphasis: Double) -> some View {
+    private func fallbackGlassSurface(emphasis e: Double, isDark: Bool) -> some View {
         ZStack {
             VisualEffectView(
                 material: style == .regular ? .popover : .hudWindow,
@@ -201,16 +217,21 @@ public struct OrbsGlassBackground<S: InsettableShape>: View {
 
             shape.fill(.ultraThinMaterial)
             shape.fill(
-                colorScheme == .dark
-                    ? Color.white.opacity(0.03 + clampedEmphasis * 0.12)
-                    : Color.white.opacity(0.22 + clampedEmphasis * 0.24)
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(isDark ? 0.11 + e * 0.12 : 0.44 + e * 0.18),
+                        Color.white.opacity(isDark ? 0.02 + e * 0.05 : 0.14 + e * 0.10),
+                        Color.white.opacity(isDark ? 0.05 : 0.26)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             )
         }
     }
 }
 
 public extension View {
-    /// Applies Orbs' pure monochrome **Liquid Glass** material clipped to `shape`.
     func orbsLiquidGlass<S: InsettableShape>(
         in shape: S,
         style: OrbsGlassStyle = .clear,
@@ -222,7 +243,6 @@ public extension View {
         }
     }
 
-    /// Backwards-compatible alias kept for clean readability.
     func orbsGlass<S: InsettableShape>(
         in shape: S,
         interactive: Bool = true,
