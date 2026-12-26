@@ -83,6 +83,9 @@
   const mbClock = document.getElementById('mbClock');
   const copyBtn = document.getElementById('copyBtn');
   const scrollProgress = document.getElementById('scrollProgress');
+  const playTourBtn = document.getElementById('playTourBtn');
+  const tourCursor = document.getElementById('tourCursor');
+  const tourStatus = document.getElementById('tourStatus');
 
   // ============================================================
   // LIVE SYSTEM THEME (Auto follows macOS / OS appearance!)
@@ -206,10 +209,15 @@
     desktopFilesEl.appendChild(btn);
   });
 
+  const moreCap = document.createElement('div');
+  moreCap.className = 'more-caption';
+  moreCap.textContent = 'Native ImageIO formats inside Orbs.app for macOS';
+  morePop.appendChild(moreCap);
   EXTRA_FORMATS.forEach(fmt => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'more-item';
-    b.textContent = `${fmt.label} · ${fmt.sub}`;
+    b.textContent = fmt.label;
+    b.title = `${fmt.label} — available natively inside Orbs.app on macOS`;
     b.disabled = !fmt.available;
     morePop.appendChild(b);
   });
@@ -644,20 +652,113 @@
     if (!moved) { if (state.mode === 'idle' || state.mode === 'error') realFileInput.click(); else if (state.mode === 'converting') state.cancel = true; }
   });
 
+  // ============================================================
+  // LIVE GUIDED TOUR — Shows exactly how Orbs works step-by-step
+  // ============================================================
+  let tourActive = false;
+  let tourRunId = 0;
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function moveCursorToEl(el) {
+    if (!el) return;
+    const f = macFrame.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    tourCursor.style.left = `${(r.left - f.left + r.width / 2).toFixed(1)}px`;
+    tourCursor.style.top = `${(r.top - f.top + r.height / 2).toFixed(1)}px`;
+  }
+
+  function pulseCursorClick() {
+    tourCursor.classList.remove('is-click');
+    void tourCursor.offsetWidth;
+    tourCursor.classList.add('is-click');
+  }
+
+  function stopTour() {
+    tourActive = false;
+    tourRunId++;
+    tourCursor.hidden = true;
+    tourStatus.hidden = true;
+    playTourBtn.textContent = '▶ Watch Live Tour';
+  }
+
+  async function runLiveTour() {
+    if (tourActive) { stopTour(); return; }
+    const myRun = ++tourRunId;
+    tourActive = true;
+    playTourBtn.textContent = '■ Stop Tour';
+    const alive = () => tourActive && tourRunId === myRun;
+
+    fullReset();
+    tourCursor.hidden = false;
+    tourStatus.hidden = false;
+    tourStatus.textContent = '1 / 6 · Press ⌃⌘O anywhere to summon Orbs';
+    moveCursorToEl(centerOrb);
+    await sleep(1100); if (!alive()) return;
+
+    const firstFile = desktopFilesEl.querySelector('.desk-file');
+    tourStatus.textContent = '2 / 6 · Drag any file onto the orb';
+    moveCursorToEl(firstFile);
+    await sleep(950); if (!alive()) return;
+    pulseCursorClick();
+    await sleep(300); if (!alive()) return;
+    state.mode = 'hovering'; render();
+    moveCursorToEl(centerOrb);
+    await sleep(950); if (!alive()) return;
+
+    tourStatus.textContent = '3 / 6 · Radial Liquid Glass wheel fans out';
+    stageFiles([SAMPLES[0]], null, false);
+    await sleep(1100); if (!alive()) return;
+
+    tourStatus.textContent = '4 / 6 · Toggle Remove Background (Vision on-device)';
+    const bgBtn = orbBar.querySelector('.orb-pill');
+    moveCursorToEl(bgBtn);
+    await sleep(900); if (!alive()) return;
+    pulseCursorClick();
+    state.removeBG = true; bgPopToggle.checked = true;
+    refreshPreviewThumb(); renderBar();
+    await sleep(1200); if (!alive()) return;
+
+    tourStatus.textContent = '5 / 6 · Aim at WEBP slice and click (or release drag)';
+    const webpFmt = WHEEL_FORMATS.find(f => f.id === 'webp');
+    const targets = activeTargets();
+    const tIdx = Math.max(0, targets.findIndex(f => f.id === 'webp'));
+    const span = 360 / targets.length;
+    const midDeg = -90 + (tIdx + 0.5) * span;
+    const midPt = polar((INNER_R + OUTER_R) / 2, midDeg);
+    state.hoveredId = 'webp'; renderWheel(); renderOrbBody();
+    const wRect = wheelSvg.getBoundingClientRect();
+    const fRect = macFrame.getBoundingClientRect();
+    tourCursor.style.left = `${(wRect.left - fRect.left + (midPt.x / 388) * wRect.width).toFixed(1)}px`;
+    tourCursor.style.top = `${(wRect.top - fRect.top + (midPt.y / 388) * wRect.height).toFixed(1)}px`;
+    await sleep(1150); if (!alive()) return;
+    pulseCursorClick();
+    await startConvert(webpFmt);
+    if (!alive()) return;
+
+    tourStatus.textContent = '6 / 6 · Saved cleanly into Downloads/Orbs';
+    moveCursorToEl(outputShelf);
+    await sleep(1800); if (!alive()) return;
+
+    stopTour();
+  }
+
+  playTourBtn.addEventListener('click', runLiveTour);
+
   function fullReset() {
     state.hidden = false; state.savedItems = []; state.removeBG = false; bgPopToggle.checked = false;
     welcomeWin.hidden = true; state.menuOpen = false;
-    orbWindow.style.left = '50%'; orbWindow.style.top = '50%';
+    orbWindow.style.left = '50%'; orbWindow.style.top = '47%';
     outputShelf.style.left = '22px'; outputShelf.style.top = '48px';
     resetOrb();
   }
 
-  dismissBtn.addEventListener('click', resetOrb);
-  browseRealBtn.addEventListener('click', () => realFileInput.click());
+  dismissBtn.addEventListener('click', () => { stopTour(); resetOrb(); });
+  browseRealBtn.addEventListener('click', () => { stopTour(); realFileInput.click(); });
   realFileInput.addEventListener('change', () => { if (realFileInput.files.length) handleRealFiles(realFileInput.files); realFileInput.value = ''; });
-  quickBgDemoBtn.addEventListener('click', () => stageFiles([SAMPLES[0]], null, true));
-  summonDemoBtn.addEventListener('click', () => { state.hidden = !state.hidden; render(); });
-  resetDesktopBtn.addEventListener('click', fullReset);
+  quickBgDemoBtn.addEventListener('click', () => { stopTour(); stageFiles([SAMPLES[0]], null, true); });
+  summonDemoBtn.addEventListener('click', () => { stopTour(); state.hidden = !state.hidden; render(); });
+  resetDesktopBtn.addEventListener('click', () => { stopTour(); fullReset(); });
   qualSlider.addEventListener('input', () => { state.quality = Number(qualSlider.value); qualVal.textContent = `${state.quality}%`; });
   document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', () => { document.querySelectorAll('.seg').forEach(s => s.classList.remove('active')); seg.classList.add('active'); state.resize = seg.dataset.resize; }));
   bgPopToggle.addEventListener('change', () => { state.removeBG = bgPopToggle.checked; refreshPreviewThumb(); renderBar(); });
@@ -673,6 +774,7 @@
     if ((e.ctrlKey && e.metaKey && e.key.toLowerCase() === 'o') || (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'o')) { e.preventDefault(); state.hidden = !state.hidden; render(); return; }
     if (e.metaKey && !e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); realFileInput.click(); return; }
     if (e.key === 'Escape') {
+      if (tourActive) { stopTour(); return; }
       if (!welcomeWin.hidden) welcomeWin.hidden = true;
       else if (state.menuOpen) { state.menuOpen = false; render(); }
       else if (state.optionsOpen || state.moreOpen) { state.optionsOpen = false; state.moreOpen = false; optionsPop.hidden = true; morePop.hidden = true; }

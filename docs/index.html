@@ -24,7 +24,7 @@
           <circle cx="12" cy="12" r="3.4"></circle>
         </svg>
         <span>Orbs</span>
-        <span class="nav-ver">1.0.5</span>
+        <span class="nav-ver">1.0.6</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
@@ -40,7 +40,7 @@
           <button type="button" data-theme-pref="light" title="Light">Light</button>
           <button type="button" data-theme-pref="dark" title="Dark">Dark</button>
         </div>
-        <a class="nav-dl" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download</a>
+        <a class="nav-dl" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.6/Orbs-1.0.6.dmg">Download</a>
       </div>
     </div>
   </header>
@@ -120,38 +120,35 @@
 
       <div class="ws-frame-outer reveal" style="--d: 0.08s">
         <div class="mac-screen" id="macFrame" aria-label="Working macOS Orbs software">
-          <!-- Adaptive Day / Night Scenic Wallpaper -->
+          <!-- Luminous Atmospheric macOS Liquid Glass Wallpaper (Zero External Assets) -->
           <svg class="wallpaper-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
-              <linearGradient id="skyDay" x1="0" y1="0" x2="0.2" y2="1">
-                <stop offset="0%" stop-color="#648ac4" />
-                <stop offset="46%" stop-color="#b4cae6" />
-                <stop offset="78%" stop-color="#efe3d8" />
-                <stop offset="100%" stop-color="#cfd8e6" />
-              </linearGradient>
-              <linearGradient id="skyNight" x1="0" y1="0" x2="0.2" y2="1">
-                <stop offset="0%" stop-color="#050912" />
-                <stop offset="46%" stop-color="#111b30" />
-                <stop offset="82%" stop-color="#252f46" />
-                <stop offset="100%" stop-color="#0b0f1a" />
-              </linearGradient>
-              <linearGradient id="mFar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#586e92" /><stop offset="100%" stop-color="#889db8" />
-              </linearGradient>
-              <linearGradient id="mMid" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#27344d" /><stop offset="100%" stop-color="#4c5e7c" />
-              </linearGradient>
-              <linearGradient id="mNear" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0d131e" /><stop offset="100%" stop-color="#1b2435" />
+              <filter id="wpBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="28" />
+              </filter>
+              <linearGradient id="auroraBand" x1="0" y1="0" x2="1" y2="0.6">
+                <stop offset="0%" stop-color="#a8d4ff" stop-opacity="0.72" />
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.54" />
+                <stop offset="100%" stop-color="#d4bdf5" stop-opacity="0.62" />
               </linearGradient>
             </defs>
-            <rect class="wp-sky" width="1280" height="720" fill="url(#skyDay)" />
-            <circle class="wp-sun" cx="640" cy="252" r="94" fill="#ffffff" opacity="0.90" />
-            <circle cx="640" cy="252" r="175" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.34" />
-            <circle cx="640" cy="252" r="265" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.20" />
-            <path d="M0 465 L165 338 L330 412 L525 270 L685 385 L875 292 L1080 395 L1280 310 L1280 720 L0 720 Z" fill="url(#mFar)" opacity="0.76" />
-            <path d="M0 520 L205 390 L388 468 L590 330 L790 456 L990 356 L1185 466 L1280 412 L1280 720 L0 720 Z" fill="url(#mMid)" opacity="0.90" />
-            <path d="M0 588 L228 476 L458 550 L678 442 L920 538 L1135 468 L1280 525 L1280 720 L0 720 Z" fill="url(#mNear)" />
+            <g filter="url(#wpBlur)" class="wp-aurora">
+              <ellipse cx="420" cy="240" rx="410" ry="155" fill="url(#auroraBand)" transform="rotate(-14 420 240)" />
+              <ellipse cx="890" cy="340" rx="360" ry="140" fill="url(#auroraBand)" transform="rotate(16 890 340)" />
+            </g>
+            <circle class="wp-sun-orb" cx="640" cy="296" r="118" filter="url(#wpBlur)" />
+            <circle cx="640" cy="296" r="186" fill="none" stroke="#ffffff" stroke-width="0.75" opacity="0.22" />
+            <circle cx="640" cy="296" r="286" fill="none" stroke="#ffffff" stroke-width="0.6" opacity="0.12" />
+            <path class="wp-ridge-1" d="M0 492 C190 370, 390 426, 610 344 C820 264, 1040 410, 1280 326 L1280 720 L0 720 Z" />
+            <path class="wp-ridge-2" d="M0 554 C240 440, 440 508, 690 420 C910 344, 1110 472, 1280 418 L1280 720 L0 720 Z" />
+            <path class="wp-ridge-3" d="M0 622 C280 546, 540 598, 820 532 C1040 480, 1160 544, 1280 518 L1280 720 L0 720 Z" />
+          </svg>
+          <div class="wallpaper-grain" aria-hidden="true"></div>
+
+          <!-- Animated Guided Tour Cursor & Status Pill -->
+          <div class="tour-status lg-popover" id="tourStatus" hidden>Starting live walkthrough…</div>
+          <svg class="tour-cursor" id="tourCursor" viewBox="0 0 24 24" hidden aria-hidden="true">
+            <path d="M4.5 2.5 L19 12.2 L12 13.4 L15.4 20.4 L12.6 21.7 L9.3 14.7 L4.5 19 Z" fill="#111214" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
           </svg>
 
           <!-- Real macOS Menu Bar + Interactive Dropdown -->
@@ -305,12 +302,16 @@
 
       <!-- Quick control strip below desktop -->
       <div class="ws-controls reveal">
+        <button type="button" id="playTourBtn" class="pill-btn primary">▶ Watch Live Tour</button>
         <button type="button" id="summonDemoBtn" class="pill-btn">Show / Hide (<kbd>⌃⌘O</kbd>)</button>
         <button type="button" id="browseRealBtn" class="pill-btn">Open…</button>
         <button type="button" id="quickBgDemoBtn" class="pill-btn">Remove Background</button>
         <button type="button" id="openWelcomeBtn" class="pill-btn">Welcome Window</button>
         <button type="button" id="resetDesktopBtn" class="pill-btn">Reset</button>
       </div>
+      <p class="ws-honesty reveal">
+        <strong>What you get when installing Orbs-1.0.6.dmg:</strong> Only the floating Liquid Glass orb &amp; menu bar icon live on your real macOS desktop — zero window borders, zero chrome. On macOS 26 it uses Apple's native optical <code>.glassEffect</code>, real Vision Neural Engine background removal, and all 16 local ImageIO formats.
+      </p>
     </section>
 
     <!-- ============================================================
@@ -389,11 +390,11 @@
         <div class="inst-left">
           <img src="assets/orbs-icon.png" alt="Orbs" width="60" height="60" class="inst-icon" />
           <div>
-            <h2>Orbs v1.0.5 for macOS</h2>
+            <h2>Orbs v1.0.6 for macOS</h2>
             <p>macOS 14 or later · Native Liquid Glass on macOS 26 · Zero dependencies · <strong>39 / 39</strong> tests passed.</p>
             <div class="hero-ctas left">
-              <a class="btn-solid magnetic" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.5/Orbs-1.0.5.dmg">Download Orbs-1.0.5.dmg</a>
-              <a class="btn-glass magnetic" href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.5" target="_blank" rel="noopener">Release &amp; Source</a>
+              <a class="btn-solid magnetic" href="https://github.com/kaushalboii/Orbs/releases/download/v1.0.6/Orbs-1.0.6.dmg">Download Orbs-1.0.6.dmg</a>
+              <a class="btn-glass magnetic" href="https://github.com/kaushalboii/Orbs/releases/tag/v1.0.6" target="_blank" rel="noopener">Release &amp; Source</a>
             </div>
           </div>
         </div>
@@ -403,14 +404,14 @@
             <code id="xattrCmd">xattr -cr /Applications/Orbs.app</code>
             <button type="button" id="copyBtn" class="copy-btn">Copy</button>
           </div>
-          <span class="sha-line">Local Xcode 26.4 SHA-256: <code>cbefeaea6d4ef3ea89cb3c6733520ef770ed036e2ed625b3bdfed50242eb0367</code></span>
+          <span class="sha-line">Local Xcode 26.4 SHA-256: <code>64e56f78f37fadceebee851ed6c2749c1c899060866462c5f286fd2e86e3b241</code></span>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer container">
-    <span>Orbs v1.0.5 · MIT License · Zero network calls · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
+    <span>Orbs v1.0.6 · MIT License · Zero network calls · <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
     <div class="foot-links">
       <a href="https://github.com/kaushalboii/Orbs" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">Releases</a>

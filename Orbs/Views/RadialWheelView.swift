@@ -134,13 +134,22 @@ public struct RadialWheelView: View {
                             in: sliceShape,
                             style: .clear,
                             interactive: available,
-                            emphasis: isHovered && available ? 0.45 : 0.0
+                            emphasis: isHovered && available ? 0.50 : 0.0
                         )
+                        .overlay {
+                            if isHovered && available {
+                                sliceShape
+                                    .strokeBorder(
+                                        colorScheme == .dark ? Color.white.opacity(0.42) : Color.white.opacity(0.82),
+                                        lineWidth: 0.85
+                                    )
+                            }
+                        }
                         .offset(
                             x: cos(midRadians) * liftOffset,
                             y: sin(midRadians) * liftOffset
                         )
-                        .scaleEffect(isHovered && available ? 1.04 : 1.0)
+                        .scaleEffect(isHovered && available ? 1.045 : 1.0)
                         .opacity(available ? 1.0 : 0.42)
 
                     VStack(spacing: 1.5) {

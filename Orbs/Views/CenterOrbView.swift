@@ -12,6 +12,7 @@ public struct CenterOrbView: View {
     public let state: OrbState
     public let hoveredFormat: ConversionFormat?
     public let isDraggingOver: Bool
+    public let removeBackground: Bool
     public let onTapIdle: () -> Void
     public let onDismiss: () -> Void
     public let onCancel: () -> Void
@@ -24,6 +25,7 @@ public struct CenterOrbView: View {
         state: OrbState,
         hoveredFormat: ConversionFormat?,
         isDraggingOver: Bool,
+        removeBackground: Bool = false,
         onTapIdle: @escaping () -> Void,
         onDismiss: @escaping () -> Void,
         onCancel: @escaping () -> Void
@@ -31,6 +33,7 @@ public struct CenterOrbView: View {
         self.state = state
         self.hoveredFormat = hoveredFormat
         self.isDraggingOver = isDraggingOver
+        self.removeBackground = removeBackground
         self.onTapIdle = onTapIdle
         self.onDismiss = onDismiss
         self.onCancel = onCancel
@@ -41,6 +44,19 @@ public struct CenterOrbView: View {
         let scale: CGFloat = isHovering ? 1.06 : 1.0
 
         ZStack {
+            // Concentric breathing pulse ring during drag-hover
+            if isHovering {
+                Circle()
+                    .strokeBorder(
+                        colorScheme == .dark ? Color.white.opacity(0.36) : Color.black.opacity(0.18),
+                        lineWidth: 1.2
+                    )
+                    .frame(width: Self.diameter + 8, height: Self.diameter + 8)
+                    .scaleEffect(pulsePhase ? 1.26 : 0.98)
+                    .opacity(pulsePhase ? 0.0 : 0.85)
+                    .animation(.easeOut(duration: 1.15).repeatForever(autoreverses: false), value: pulsePhase)
+            }
+
             // Pure native Liquid Glass sphere (zero milky overlays, zero fake white sticker!)
             contentForState
                 .frame(width: Self.diameter, height: Self.diameter)
@@ -148,11 +164,14 @@ public struct CenterOrbView: View {
         VStack(spacing: 8) {
             ZStack {
                 Circle()
-                    .strokeBorder(Color.primary.opacity(0.24), lineWidth: 1)
+                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.75)
+                    .frame(width: 56, height: 56)
+                Circle()
+                    .strokeBorder(Color.primary.opacity(0.28), lineWidth: 1)
                     .frame(width: 44, height: 44)
                 Image(systemName: "camera.aperture")
                     .font(.system(size: 21, weight: .ultraLight))
-                    .foregroundStyle(Color.primary.opacity(0.82))
+                    .foregroundStyle(Color.primary.opacity(0.86))
             }
             Text("Orbs")
                 .font(.system(size: 11, weight: .medium))
@@ -179,7 +198,7 @@ public struct CenterOrbView: View {
 
                 if files.count > 1 {
                     Text("\(files.count)")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.system(size: 10, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
                         .padding(.horizontal, 5.5)
@@ -190,15 +209,20 @@ public struct CenterOrbView: View {
             }
 
             if let hovered = hoveredFormat {
-                Text(hovered.isEncoderAvailable ? "→ \(hovered.displayName)" : "Unavailable")
+                let targetText = hovered.isEncoderAvailable
+                    ? (removeBackground ? "→ \(hovered.displayName) · Cutout" : "→ \(hovered.displayName)")
+                    : "Unavailable"
+                Text(targetText)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(hovered.isEncoderAvailable ? Color.primary : Color.secondary)
                     .lineLimit(1)
                     .transition(.opacity)
             } else {
-                Text(files.count > 1 ? "\(files.detectedFormatSummary) · \(files.formattedTotalSize)" : files.detectedFormatSummary)
+                Text(removeBackground
+                     ? "No Background"
+                     : (files.count > 1 ? "\(files.detectedFormatSummary) · \(files.formattedTotalSize)" : files.detectedFormatSummary))
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(removeBackground ? Color.primary.opacity(0.88) : Color.secondary)
                     .lineLimit(1)
             }
         }
@@ -272,7 +296,7 @@ public struct CenterOrbView: View {
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.88))
                 Text("Cancel")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color.secondary)
             } else {
                 Text(progress.totalCount > 1 ? progress.batchLabel : "\(progress.percentage)%")
@@ -306,8 +330,7 @@ public struct CenterOrbView: View {
             Text(results.count == 1
                  ? (results.spaceDeltaLabel.map { "\(results[0].targetFormat.displayName) · \($0)" } ?? results[0].targetFormat.displayName)
                  : "\(results.count) Saved")
-                .font(.system(size: 9.8, weight: .medium, design: .rounded))
-                .tracking(0.3)
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(Color.secondary)
                 .lineLimit(1)
         }

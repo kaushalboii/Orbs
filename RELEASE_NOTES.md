@@ -1,3 +1,22 @@
+# Orbs v1.0.6 — Live Pulse Rings, Optical Specular Rims & Guided Tour
+
+Polishes native Liquid Glass interaction feedback in the macOS app, fixes popover overlap bugs on the website, upgrades the desktop wallpaper & optics, and adds an interactive 6-step **Watch Live Tour**.
+
+## What Changed in v1.0.6
+
+- **Native macOS App (`Orbs.app`):**
+  - Wired concentric breathing pulse rings in `CenterOrbView.swift` during file drag-hover.
+  - Added subtle inner specular highlight rims on hovered radial wheel slices in `RadialWheelView.swift`.
+  - Displayed live background-removal status directly on the center orb caption (`No Background` / `→ WEBP · Cutout`).
+  - Standardized remaining micro-labels (`idle` shortcut capsule, batch count badge, `Cancel`, saved delta, partial-failure note) to native SF Pro.
+- **Website & Live Software Workspace:**
+  - Fixed `[hidden]` CSS override bug so `More…` and the `Orbs` menu bar dropdown stay closed until clicked.
+  - Repositioned `More…` (4×2 tray below the pill bar) and `Options…` (floating beside the wheel) so neither covers the center orb.
+  - Upgraded the macOS desktop backdrop with luminous aurora + sculpted horizon depth layers so Liquid Glass optical refraction shines in both Light and Dark appearances.
+  - Added **Watch Live Tour** — an automated 6-step animated walkthrough right inside the live macOS window.
+
+---
+
 # Orbs v1.0.5 — Apple macOS HIG Typography, Terminology & Liquid Glass
 
 Aligned every string, font size, control height, menu label, and Liquid Glass material across both the **macOS app** and the **live website** with Apple's native macOS Human Interface Guidelines.

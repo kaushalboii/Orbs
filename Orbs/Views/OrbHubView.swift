@@ -149,6 +149,7 @@ public struct OrbHubView: View {
                 state: manager.state,
                 hoveredFormat: manager.hoveredFormat,
                 isDraggingOver: manager.isDraggingOver,
+                removeBackground: manager.options.removeBackground,
                 onTapIdle: { manager.openFilePanel() },
                 onDismiss: { manager.reset() },
                 onCancel: { manager.cancelConversion() }
@@ -161,11 +162,10 @@ public struct OrbHubView: View {
         switch manager.state {
         case .idle:
             Text("⌃⌘O · \(manager.preferences.saveLocationMode.shortLabel)")
-                .font(.system(size: 9.2, weight: .medium, design: .rounded))
-                .tracking(0.3)
-                .foregroundStyle(Color.secondary.opacity(0.75))
-                .padding(.horizontal, 9)
-                .padding(.vertical, 3.5)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(Color.secondary.opacity(0.82))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
                 .orbsLiquidGlass(in: Capsule(), style: .clear, interactive: false, emphasis: 0.0)
 
         case .ready:
@@ -265,7 +265,7 @@ public struct OrbHubView: View {
                 }
                 if let note = manager.partialFailureNote {
                     Text(note)
-                        .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(Color.secondary)
                 }
             }
