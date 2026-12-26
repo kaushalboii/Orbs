@@ -1,0 +1,281 @@
+import Foundation
+import AppKit
+import UniformTypeIdentifiers
+import Observation
+
+/// Central `@MainActor` coordinator owning the Orbs state machine, radial hover state,
+/// options popover, drag-and-drop ingestion, and concurrent batch conversions.
+@MainActor
+@Observable
+public final class ConversionManager {
+    public private(set) var state: OrbState = .idle
+    public var options = ConversionOptions()
+    public var hoveredFormat: ConversionFormat?
+    public var isOptionsPresented = false
+    /// Indicates an active drag cursor is hovering directly over the app window.
+    public var isDraggingOver = false
+
+    public let registry: ConversionRegistry
+
+    private var conversionTask: Task<Void, Never>?
+    private var inspectTask: Task<Void, Never>?
+
+    /// Target slices dynamically computed for the currently staged files.
+    public var targetFormats: [ConversionFormat] {
+        let files = state.readyFiles
+        if files.isEmpty {
+            return ConversionFormat.allCases
+        }
+        let targets = registry.availableTargets(for: files)
+        return targets.isEmpty ? ConversionFormat.targets(excluding: files.uniformSourceFormat) : targets
+    }
+
+    public init(registry: ConversionRegistry = .standard) {
+        self.registry = registry
+    }
+
+    // MARK: - Drag & Hover Lifecycle
+
+    public func setHoveringFiles(_ hovering: Bool) {
+        isDraggingOver = hovering
+        switch state {
+        case .idle, .completed, .error:
+            if hovering {
+                state = .hoveringFiles
+                Haptics.performAlignment()
+            } else if case .hoveringFiles = state {
+                state = .idle
+            }
+        case .hoveringFiles:
+            if !hovering {
+                state = .idle
+            }
+        case .ready, .converting:
+            // Keep wheel open when dragging files into an already-expanded orb or mid-batch.
+            break
+        }
+    }
+
+    public func updateHoveredSlice(_ format: ConversionFormat?) {
+        guard hoveredFormat != format else { return }
+        hoveredFormat = format
+        if format != nil {
+            Haptics.performAlignment()
+        }
+    }
+
+    // MARK: - File Ingestion
+
+    public func openFilePanel() {
+        guard !state.isConverting else { return }
+        let panel = NSOpenPanel()
+        panel.title = "Choose files for Orbs"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = true
+        panel.allowedContentTypes = [
+            .image, .png, .jpeg, .webP, .heic, .heif, .tiff, .bmp, .gif, .pdf
+        ]
+        NSApp.activate(ignoringOtherApps: true)
+        if panel.runModal() == .OK, !panel.urls.isEmpty {
+            handleDroppedURLs(panel.urls)
+        }
+    }
+
+    public func handleDroppedURLs(_ urls: [URL], immediateTarget: ConversionFormat? = nil) {
+        isDraggingOver = false
+        guard !urls.isEmpty else {
+            if case .hoveringFiles = state { state = .idle }
+            return
+        }
+
+        inspectTask?.cancel()
+        let registryRef = registry
+        let incomingURLs = urls
+
+        inspectTask = Task {
+            let items: [FileItem] = await Task.detached(priority: .userInitiated) {
+                var collected: [FileItem] = []
+                for url in incomingURLs {
+                    if let item = ImageConverterPlugin.inspect(url: url) {
+                        collected.append(item)
+                    }
+                }
+                return collected
+            }.value
+
+            guard !Task.isCancelled else { return }
+
+            guard !items.isEmpty else {
+                state = .error("Couldn't read file")
+                Haptics.performAlignment()
+                return
+            }
+
+            // Reject unsupported non-image files cleanly instead of showing a broken wheel.
+            let supported = items.filter { registryRef.canRead(utType: $0.utType) }
+            guard !supported.isEmpty else {
+                state = .error("Unsupported format")
+                return
+            }
+
+            hoveredFormat = nil
+            state = .ready(supported)
+            Haptics.performAlignment()
+
+            // Support drag-to-slice-and-release immediately if a slice was locked during drop.
+            if let immediateTarget, immediateTarget.isEncoderAvailable {
+                startConversion(to: immediateTarget)
+            }
+        }
+    }
+
+    // MARK: - Conversion Execution
+
+    public func startConversion(to format: ConversionFormat) {
+        guard case .ready(let files) = state, !files.isEmpty else { return }
+        guard format.isEncoderAvailable else {
+            state = .error("\(format.displayName) encoder unavailable")
+            Haptics.performAlignment()
+            return
+        }
+
+        isOptionsPresented = false
+        hoveredFormat = nil
+        Haptics.performAlignment()
+
+        // Reserve collision-safe output paths up front so parallel TaskGroup workers never race.
+        var reserved = Set<String>()
+        var contexts: [ConversionContext] = []
+        contexts.reserveCapacity(files.count)
+
+        for item in files {
+            let outputURL = ConversionRegistry.uniqueOutputURL(
+                for: item.url,
+                targetFormat: format,
+                reservedPaths: &reserved
+            )
+            contexts.append(
+                ConversionContext(
+                    item: item,
+                    targetFormat: format,
+                    options: options,
+                    outputURL: outputURL
+                )
+            )
+        }
+
+        let total = contexts.count
+        let registryRef = registry
+        state = .converting(ConversionProgress(targetFormat: format, completedCount: 0, totalCount: total))
+
+        conversionTask?.cancel()
+        conversionTask = Task { [weak self] in
+            var results: [ConversionResult] = []
+            var firstError: String?
+            var completed = 0
+
+            await withTaskGroup(of: Result<ConversionResult, ConversionError>.self) { group in
+                for context in contexts {
+                    group.addTask {
+                        if Task.isCancelled {
+                            return .failure(.cancelled)
+                        }
+                        guard let plugin = registryRef.plugin(for: context.item.utType, targetFormat: context.targetFormat) else {
+                            return .failure(.unsupportedInput(context.item.fileName))
+                        }
+                        do {
+                            let result = try plugin.convert(context)
+                            return .success(result)
+                        } catch is CancellationError {
+                            return .failure(.cancelled)
+                        } catch let convError as ConversionError {
+                            return .failure(convError)
+                        } catch {
+                            return .failure(.encodingFailed(context.item.fileName))
+                        }
+                    }
+                }
+
+                for await outcome in group {
+                    if Task.isCancelled {
+                        break
+                    }
+                    switch outcome {
+                    case .success(let res):
+                        results.append(res)
+                    case .failure(let err):
+                        if err != .cancelled, firstError == nil {
+                            firstError = err.errorDescription
+                        }
+                    }
+                    completed += 1
+                    self?.state = .converting(
+                        ConversionProgress(targetFormat: format, completedCount: completed, totalCount: total)
+                    )
+                }
+            }
+
+            guard let self else { return }
+            if Task.isCancelled {
+                // Cleanly return to ready state with original files if user hit Esc / Stop.
+                self.state = .ready(files)
+                return
+            }
+
+            if !results.isEmpty {
+                self.state = .completed(results)
+                Haptics.performCompletion()
+            } else {
+                self.state = .error(firstError ?? "Conversion failed")
+                Haptics.performAlignment()
+            }
+        }
+    }
+
+    public func cancelConversion() {
+        guard state.isConverting else { return }
+        conversionTask?.cancel()
+        conversionTask = nil
+    }
+
+    public func reset() {
+        inspectTask?.cancel()
+        conversionTask?.cancel()
+        isOptionsPresented = false
+        hoveredFormat = nil
+        isDraggingOver = false
+        state = .idle
+    }
+
+    public func handleEscape() {
+        if isOptionsPresented {
+            isOptionsPresented = false
+            return
+        }
+        switch state {
+        case .converting:
+            cancelConversion()
+        case .ready, .completed, .error, .hoveringFiles:
+            reset()
+        case .idle:
+            break
+        }
+    }
+
+    public func revealResultsInFinder() {
+        let urls = state.completedResults.map(\.outputURL)
+        guard !urls.isEmpty else { return }
+        NSWorkspace.shared.activateFileViewerSelecting(urls)
+    }
+
+    // MARK: - Preview Helpers (used strictly for automated UI snapshot verification)
+
+    #if DEBUG
+    public func applyPreviewState(_ newState: OrbState, hovered: ConversionFormat? = nil, optionsOpen: Bool = false) {
+        self.state = newState
+        self.hoveredFormat = hovered
+        self.isOptionsPresented = optionsOpen
+    }
+    #endif
+}

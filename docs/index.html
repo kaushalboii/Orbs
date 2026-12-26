@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbs — Drop. Aim. Convert.</title>
+  <meta name="description" content="A 100% offline, ultra-minimal macOS file and image converter centered around a single radial-wheel interface with native Liquid Glass aesthetics." />
+  <link rel="icon" type="image/png" href="assets/orbs-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient monochrome depth backdrop -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Minimal floating header -->
+  <header class="nav">
+    <div class="nav-inner glass-pill">
+      <a class="brand" href="#top">
+        <img src="assets/orbs-icon.png" alt="Orbs icon" class="brand-icon" />
+        <span>Orbs</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#try">Try Live</a>
+        <a href="#states">States</a>
+        <a href="#formats">Formats</a>
+        <a href="#install">Install</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="cta-sm" href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + Live Interactive Radial-Wheel Converter -->
+    <section id="try" class="hero container">
+      <div class="hero-copy">
+        <div class="eyebrow glass-pill">macOS 14+ · Native macOS 26 Liquid Glass · Swift 6</div>
+        <h1>Drop. Aim.<br />Convert.</h1>
+        <p class="lead">
+          A 100% offline, ultra-minimal file &amp; image converter built around a single radial-wheel interface. Zero uploads, zero subscriptions, zero external dependencies.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Orbs v1.0.0 (.dmg)
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/kaushalboii/Orbs" target="_blank" rel="noopener">View Source</a>
+        </div>
+
+        <div class="hero-meta">
+          <span><strong>1.0 MB</strong> DMG</span>
+          <span class="dot">·</span>
+          <span><strong>26 / 26</strong> Engine Tests</span>
+          <span class="dot">·</span>
+          <span><strong>Ad-Hoc</strong> Signed</span>
+        </div>
+
+        <p class="sandbox-hint">
+          Try the working browser model → drop any image onto the orb, click it to browse, or
+          <button type="button" id="trySampleBtn" class="inline-link">load a sample photo</button>.
+          Everything converts locally inside your browser.
+        </p>
+      </div>
+
+      <!-- Interactive Working Radial-Wheel Orb -->
+      <div class="orb-stage" id="orbStage" aria-label="Interactive Orbs converter">
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+
+        <div class="orb-arena" id="orbArena">
+          <!-- Radial Wheel SVG (Polar hit-testing powered by JS atan2 + hypot) -->
+          <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 380 380" role="group" aria-label="Target format radial wheel"></svg>
+
+          <!-- Center Orb -->
+          <button type="button" id="centerOrb" class="center-orb glass-surface" aria-label="Drop images or click to select">
+            <svg class="progress-ring" viewBox="0 0 132 132" aria-hidden="true">
+              <circle class="progress-track" cx="66" cy="66" r="63"></circle>
+              <circle class="progress-value" id="progressArc" cx="66" cy="66" r="63"></circle>
+            </svg>
+
+            <div class="orb-inner" id="orbInner">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </button>
+
+          <!-- Tiny dismiss button in ready state -->
+          <button type="button" id="dismissBtn" class="dismiss-btn glass-surface" aria-label="Reset orb" title="Reset (Esc)">
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Contextual Bottom Bar (Options Pill / Completion Pills / Error) -->
+        <div class="orb-footer" id="orbFooter"></div>
+
+        <!-- Minimal Options Popover -->
+        <div class="options-popover glass-surface" id="optionsPopover" hidden>
+          <div class="opt-row">
+            <div class="opt-head">
+              <span>Quality</span>
+              <span id="qualityVal" class="mono">85%</span>
+            </div>
+            <input type="range" id="qualityRange" min="10" max="100" step="5" value="85" />
+            <small>Applies to JPG &amp; WEBP</small>
+          </div>
+          <div class="opt-divider"></div>
+          <div class="opt-row">
+            <span class="opt-label">Resize</span>
+            <div class="segmented" role="radiogroup" aria-label="Resize preset">
+              <button type="button" data-resize="original" class="seg active">Original</button>
+              <button type="button" data-resize="75" class="seg">75%</button>
+              <button type="button" data-resize="50" class="seg">50%</button>
+              <button type="button" data-resize="1080p" class="seg">1080p</button>
+            </div>
+          </div>
+          <div class="opt-divider"></div>
+          <div class="opt-row opt-toggle-row">
+            <div>
+              <span class="opt-label">Metadata</span>
+              <small id="metaLabel">Strip EXIF (Canvas)</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="metaToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="container section">
+      <div class="section-head">
+        <h2>Quiet craft. Zero clutter.</h2>
+        <p>Built exclusively with Apple's native frameworks — designed to disappear until the second you need it.</p>
+      </div>
+      <div class="bento">
+        <article class="card glass-surface">
+          <div class="card-num">01</div>
+          <h3>Native Liquid Glass</h3>
+          <p>Uses macOS 26 <code>glassEffect(_:in:)</code> and <code>GlassEffectContainer</code> with an automatic <code>NSVisualEffectView</code> fallback for macOS 14–15.</p>
+        </article>
+        <article class="card glass-surface">
+          <div class="card-num">02</div>
+          <h3>Exact Polar Hit-Testing</h3>
+          <p>Every annular slice tracks <code>atan2</code> and <code>hypot</code> from center — zero bounding-box overlap, outward lift on hover, subtle trackpad haptics.</p>
+        </article>
+        <article class="card glass-surface">
+          <div class="card-num">03</div>
+          <h3>100% Offline Engine</h3>
+          <p>No servers, no API keys, no telemetry. Parallel Swift 6 <code>TaskGroup</code> pipeline with bounded memory via per-file <code>autoreleasepool</code>.</p>
+        </article>
+        <article class="card glass-surface">
+          <div class="card-num">04</div>
+          <h3>Safe By Default</h3>
+          <p>Preserves Display P3 color profiles &amp; EXIF orientation, composites alpha onto white for JPG/BMP, and uses collision-safe naming.</p>
+        </article>
+        <article class="card glass-surface">
+          <div class="card-num">05</div>
+          <h3>Extensible Registry</h3>
+          <p><code>ConversionPlugin</code> keyed by <code>UTType</code> lets Audio, Video, Documents, and Archives drop in later with zero UI rewrites.</p>
+        </article>
+        <article class="card glass-surface">
+          <div class="card-num">06</div>
+          <h3>No Developer Account</h3>
+          <p>Ad-hoc signed with <code>CODE_SIGN_IDENTITY="-"</code> and packaged cleanly into a standalone <code>.dmg</code> via <code>build_and_package.sh</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- State Machine Visual Showcase -->
+    <section id="states" class="container section">
+      <div class="section-head">
+        <h2>One explicit state machine</h2>
+        <p><code>idle → hoveringFiles → ready(files) → converting(progress) → completed | error</code></p>
+      </div>
+      <div class="showcase-frame glass-surface">
+        <img id="statesImg" src="assets/orbs-states-dark.png" alt="Orbs state machine strip" />
+      </div>
+      <div class="two-col-showcase">
+        <div class="showcase-frame glass-surface">
+          <img id="heroImg" src="assets/orbs-hero-dark.png" alt="Orbs native macOS radial wheel" />
+        </div>
+        <div class="showcase-frame glass-surface">
+          <img src="assets/orbs-options-popover.png" alt="Orbs minimal options popover" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Format Matrix -->
+    <section id="formats" class="container section">
+      <div class="section-head">
+        <h2>Native format matrix</h2>
+        <p>Probed dynamically at runtime via <code>CGImageDestinationCopyTypeIdentifiers()</code> on macOS 26.2.</p>
+      </div>
+      <div class="table-wrap glass-surface">
+        <table>
+          <thead>
+            <tr>
+              <th>Format</th>
+              <th>UTType</th>
+              <th>macOS App (ImageIO)</th>
+              <th>Web Demo (Canvas)</th>
+              <th>Alpha / Quality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>PNG</strong></td><td><code>public.png</code></td><td><span class="pill-ok">Available</span></td><td><span class="pill-ok">Available</span></td><td>Lossless · Alpha kept</td></tr>
+            <tr><td><strong>JPG</strong></td><td><code>public.jpeg</code></td><td><span class="pill-ok">Available</span></td><td><span class="pill-ok">Available</span></td><td>Lossy 85% · White matte</td></tr>
+            <tr><td><strong>WEBP</strong></td><td><code>org.webmproject.webp</code></td><td><span class="pill-na">Read-only (N/A)</span></td><td><span class="pill-ok">Available</span></td><td>Lossy 85% · Alpha kept</td></tr>
+            <tr><td><strong>HEIC</strong></td><td><code>public.heic</code></td><td><span class="pill-ok">Available</span></td><td><span class="pill-na">macOS only</span></td><td>Lossy 85% · Apple HEIF</td></tr>
+            <tr><td><strong>TIFF</strong></td><td><code>public.tiff</code></td><td><span class="pill-ok">Available</span></td><td><span class="pill-na">macOS only</span></td><td>Archival raster</td></tr>
+            <tr><td><strong>BMP</strong></td><td><code>com.microsoft.bmp</code></td><td><span class="pill-ok">Available</span></td><td><span class="pill-ok">Available</span></td><td>Uncompressed · White matte</td></tr>
+            <tr><td><strong>GIF</strong></td><td><code>com.compuserve.gif</code></td><td><span class="pill-ok">Available</span></td><td><span class="pill-na">macOS only</span></td><td>Indexed graphics</td></tr>
+            <tr><td><strong>PDF</strong></td><td><code>com.adobe.pdf</code></td><td><span class="pill-ok">Available</span></td><td><span class="pill-ok">Available</span></td><td>Aspect-fitted single page</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Install & Verification -->
+    <section id="install" class="container section">
+      <div class="install-grid">
+        <div class="card glass-surface install-card">
+          <h2>Install on macOS</h2>
+          <p class="sub">Zero paid Apple Developer account required.</p>
+          <ol class="steps">
+            <li>Download <strong>Orbs-1.0.0.dmg</strong> from GitHub Releases and drag <strong>Orbs.app</strong> into <code>/Applications</code>.</li>
+            <li>If Gatekeeper prompts on first launch, run the command below <em>or</em> use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
+          </ol>
+          <div class="code-box">
+            <code id="xattrCmd">xattr -cr /Applications/Orbs.app</code>
+            <button type="button" class="copy-btn" data-copy="xattrCmd">Copy</button>
+          </div>
+          <p class="sub" style="margin-top:16px">Or build &amp; package from source in one command:</p>
+          <div class="code-box">
+            <code id="buildCmd">chmod +x build_and_package.sh &amp;&amp; ./build_and_package.sh</code>
+            <button type="button" class="copy-btn" data-copy="buildCmd">Copy</button>
+          </div>
+        </div>
+
+        <div class="card glass-surface verify-card">
+          <h2>Verified Release v1.0.0</h2>
+          <p class="sub">macOS 26.2 (25C56) · Xcode 26.4 · Swift 6.3 · arm64</p>
+          <ul class="check-list">
+            <li>Release build succeeded with Swift 6 strict concurrency</li>
+            <li>Ad-hoc signature verified (<code>--deep --strict</code>)</li>
+            <li>26 / 26 automated engine tests passed</li>
+            <li>Display P3, EXIF orientation &amp; alpha matte verified</li>
+            <li>Collision-safe naming &amp; corrupted file handling verified</li>
+            <li>Zero network calls · Zero third-party dependencies</li>
+          </ul>
+          <div class="checksum-box">
+            <span>SHA-256 (Orbs-1.0.0.dmg)</span>
+            <code>da6b6683aebf63b27c5199fb9b7c7a51bfb99b56f195a33ef6ca0f5535cb146c</code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="footer-inner">
+      <div class="brand-foot">
+        <img src="assets/orbs-icon.png" alt="" width="24" height="24" />
+        <span>Orbs · MIT License · Built by <a href="https://github.com/kaushalboii" target="_blank" rel="noopener">kaushalboii</a></span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/kaushalboii/Orbs" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/kaushalboii/Orbs/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/kaushalboii/Orbs/blob/main/INSTALL.md" target="_blank" rel="noopener">INSTALL.md</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

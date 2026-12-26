@@ -1,0 +1,151 @@
+import Foundation
+import UniformTypeIdentifiers
+
+/// Domain errors mapped to calm, concise user-facing inline labels.
+public enum ConversionError: LocalizedError, Sendable, Equatable {
+    case unsupportedInput(String)
+    case formatUnavailable(ConversionFormat)
+    case unreadableFile(String)
+    case emptyFile(String)
+    case noWriteAccess(String)
+    case encodingFailed(String)
+    case cancelled
+
+    public var errorDescription: String? {
+        switch self {
+        case .unsupportedInput:
+            return "Unsupported format"
+        case .formatUnavailable(let format):
+            return "\(format.displayName) encoder unavailable"
+        case .unreadableFile:
+            return "Couldn't read file"
+        case .emptyFile:
+            return "File is empty"
+        case .noWriteAccess:
+            return "No write access"
+        case .encodingFailed:
+            return "Conversion failed"
+        case .cancelled:
+            return "Cancelled"
+        }
+    }
+
+    public var detailedReason: String {
+        switch self {
+        case .unsupportedInput(let name): return "No converter registered for \(name)"
+        case .formatUnavailable(let format): return "macOS ImageIO cannot encode \(format.displayName) on this system"
+        case .unreadableFile(let name): return "Couldn't decode \(name)"
+        case .emptyFile(let name): return "\(name) is zero bytes"
+        case .noWriteAccess(let dir): return "Cannot write to \(dir)"
+        case .encodingFailed(let name): return "Failed while encoding \(name)"
+        case .cancelled: return "Conversion cancelled by user"
+        }
+    }
+}
+
+/// Execution context passed to every `ConversionPlugin`.
+public struct ConversionContext: Sendable {
+    public let item: FileItem
+    public let targetFormat: ConversionFormat
+    public let options: ConversionOptions
+    public let outputURL: URL
+
+    public init(
+        item: FileItem,
+        targetFormat: ConversionFormat,
+        options: ConversionOptions,
+        outputURL: URL
+    ) {
+        self.item = item
+        self.targetFormat = targetFormat
+        self.options = options
+        self.outputURL = outputURL
+    }
+}
+
+/// Extensible plugin contract keyed by `UTType`.
+/// New media categories (Audio, Video, Documents, Archives) can conform to this protocol
+/// and register with `ConversionRegistry` with zero UI rewrites.
+public protocol ConversionPlugin: Sendable {
+    /// Human-readable category identifier (e.g. `"Image"`, `"Audio"`, `"Video"`).
+    var id: String { get }
+    /// Input `UTType`s this plugin can inspect and decode.
+    var supportedInputTypes: [UTType] { get }
+    /// Output formats this plugin can emit given an input `UTType`.
+    func supportedTargets(for inputType: UTType) -> [ConversionFormat]
+    /// Returns true if this plugin can convert `inputType` into `targetFormat`.
+    func canConvert(from inputType: UTType, to targetFormat: ConversionFormat) -> Bool
+    /// Performs the offline local conversion and writes to `context.outputURL`.
+    func convert(_ context: ConversionContext) throws -> ConversionResult
+}
+
+/// Thread-safe registry mapping `UTType`s to conversion plugins.
+public final class ConversionRegistry: Sendable {
+    private let plugins: [any ConversionPlugin]
+
+    public init(plugins: [any ConversionPlugin]) {
+        self.plugins = plugins
+    }
+
+    /// Default registry configured with all built-in offline Apple-framework plugins.
+    public static let standard = ConversionRegistry(plugins: [
+        ImageConverterPlugin()
+    ])
+
+    /// Resolves the first plugin capable of reading the given `UTType`.
+    public func plugin(for inputType: UTType) -> (any ConversionPlugin)? {
+        plugins.first { plugin in
+            plugin.supportedInputTypes.contains { inputType.conforms(to: $0) }
+        }
+    }
+
+    /// Returns true when at least one registered plugin supports `inputType`.
+    public func canRead(utType: UTType) -> Bool {
+        plugin(for: utType) != nil
+    }
+
+    /// Resolves the plugin capable of performing `inputType -> targetFormat`.
+    public func plugin(for inputType: UTType, targetFormat: ConversionFormat) -> (any ConversionPlugin)? {
+        plugins.first { $0.canConvert(from: inputType, to: targetFormat) }
+    }
+
+    /// Returns all valid target formats across a batch of files, optionally hiding the
+    /// uniform source format when every item shares the same type.
+    public func availableTargets(for items: [FileItem]) -> [ConversionFormat] {
+        guard !items.isEmpty else { return [] }
+        var intersection = Set(ConversionFormat.allCases)
+        for item in items {
+            if let plugin = plugin(for: item.utType) {
+                intersection.formIntersection(plugin.supportedTargets(for: item.utType))
+            } else {
+                intersection.removeAll()
+                break
+            }
+        }
+        let ordered = ConversionFormat.targets(excluding: items.uniformSourceFormat)
+        return ordered.filter { intersection.contains($0) }
+    }
+
+    /// Returns a collision-safe URL inside `sourceURL`'s directory (`photo.webp`, `photo 2.webp`, ...).
+    /// Never overwrites an existing file silently.
+    public static func uniqueOutputURL(
+        for sourceURL: URL,
+        targetFormat: ConversionFormat,
+        reservedPaths: inout Set<String>,
+        fileManager: FileManager = .default
+    ) -> URL {
+        let directory = sourceURL.deletingLastPathComponent()
+        let baseName = sourceURL.deletingPathExtension().lastPathComponent
+        let ext = targetFormat.fileExtension
+
+        var candidate = directory.appendingPathComponent("\(baseName).\(ext)")
+        var counter = 2
+
+        while fileManager.fileExists(atPath: candidate.path) || reservedPaths.contains(candidate.path) {
+            candidate = directory.appendingPathComponent("\(baseName) \(counter).\(ext)")
+            counter += 1
+        }
+        reservedPaths.insert(candidate.path)
+        return candidate
+    }
+}

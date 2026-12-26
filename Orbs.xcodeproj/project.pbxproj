@@ -1,0 +1,353 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* OrbsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* OrbsApp.swift */; };
+		A10000020000000000000001 /* FileItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* FileItem.swift */; };
+		A10000030000000000000001 /* ConversionFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* ConversionFormat.swift */; };
+		A10000040000000000000001 /* ConversionOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* ConversionOptions.swift */; };
+		A10000050000000000000001 /* OrbState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* OrbState.swift */; };
+		A10000060000000000000001 /* ConversionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* ConversionPlugin.swift */; };
+		A10000070000000000000001 /* ImageConverterEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* ImageConverterEngine.swift */; };
+		A10000080000000000000001 /* ConversionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* ConversionManager.swift */; };
+		A10000090000000000000001 /* FloatingGlassWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* FloatingGlassWindow.swift */; };
+		A10000100000000000000001 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000001 /* Haptics.swift */; };
+		A10000110000000000000001 /* OrbHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000001 /* OrbHubView.swift */; };
+		A10000120000000000000001 /* RadialWheelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000001 /* RadialWheelView.swift */; };
+		A10000130000000000000001 /* CenterOrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* CenterOrbView.swift */; };
+		A10000140000000000000001 /* OptionsPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* OptionsPopoverView.swift */; };
+		A10000150000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* Orbs.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Orbs.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000010000000000000001 /* OrbsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbsApp.swift; sourceTree = "<group>"; };
+		B10000020000000000000001 /* FileItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileItem.swift; sourceTree = "<group>"; };
+		B10000030000000000000001 /* ConversionFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionFormat.swift; sourceTree = "<group>"; };
+		B10000040000000000000001 /* ConversionOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionOptions.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* OrbState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbState.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* ConversionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionPlugin.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* ImageConverterEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageConverterEngine.swift; sourceTree = "<group>"; };
+		B10000080000000000000001 /* ConversionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionManager.swift; sourceTree = "<group>"; };
+		B10000090000000000000001 /* FloatingGlassWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingGlassWindow.swift; sourceTree = "<group>"; };
+		B10000100000000000000001 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		B10000110000000000000001 /* OrbHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbHubView.swift; sourceTree = "<group>"; };
+		B10000120000000000000001 /* RadialWheelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadialWheelView.swift; sourceTree = "<group>"; };
+		B10000130000000000000001 /* CenterOrbView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterOrbView.swift; sourceTree = "<group>"; };
+		B10000140000000000000001 /* OptionsPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsPopoverView.swift; sourceTree = "<group>"; };
+		B10000150000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000160000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000010000000000000001 /* Orbs */,
+				G10000070000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G10000010000000000000001 /* Orbs */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* OrbsApp.swift */,
+				G10000020000000000000001 /* Models */,
+				G10000030000000000000001 /* Engine */,
+				G10000040000000000000001 /* Views */,
+				G10000050000000000000001 /* Window */,
+				G10000060000000000000001 /* Resources */,
+			);
+			path = Orbs;
+			sourceTree = "<group>";
+		};
+		G10000020000000000000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10000020000000000000001 /* FileItem.swift */,
+				B10000030000000000000001 /* ConversionFormat.swift */,
+				B10000040000000000000001 /* ConversionOptions.swift */,
+				B10000050000000000000001 /* OrbState.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G10000030000000000000001 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				B10000060000000000000001 /* ConversionPlugin.swift */,
+				B10000070000000000000001 /* ImageConverterEngine.swift */,
+				B10000080000000000000001 /* ConversionManager.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		G10000040000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B10000110000000000000001 /* OrbHubView.swift */,
+				B10000120000000000000001 /* RadialWheelView.swift */,
+				B10000130000000000000001 /* CenterOrbView.swift */,
+				B10000140000000000000001 /* OptionsPopoverView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G10000050000000000000001 /* Window */ = {
+			isa = PBXGroup;
+			children = (
+				B10000090000000000000001 /* FloatingGlassWindow.swift */,
+				B10000100000000000000001 /* Haptics.swift */,
+			);
+			path = Window;
+			sourceTree = "<group>";
+		};
+		G10000060000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B10000150000000000000001 /* Assets.xcassets */,
+				B10000160000000000000001 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		G10000070000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000001 /* Orbs.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000010000000000000001 /* Orbs */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000020000000000000001 /* Build configuration list for PBXNativeTarget "Orbs" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				F10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Orbs;
+			productName = Orbs;
+			productReference = B10000000000000000000001 /* Orbs.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					T10000010000000000000001 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXProject "Orbs" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G10000000000000000000001;
+			productRefGroup = G10000070000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000010000000000000001 /* Orbs */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000150000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* OrbsApp.swift in Sources */,
+				A10000020000000000000001 /* FileItem.swift in Sources */,
+				A10000030000000000000001 /* ConversionFormat.swift in Sources */,
+				A10000040000000000000001 /* ConversionOptions.swift in Sources */,
+				A10000050000000000000001 /* OrbState.swift in Sources */,
+				A10000060000000000000001 /* ConversionPlugin.swift in Sources */,
+				A10000070000000000000001 /* ImageConverterEngine.swift in Sources */,
+				A10000080000000000000001 /* ConversionManager.swift in Sources */,
+				A10000090000000000000001 /* FloatingGlassWindow.swift in Sources */,
+				A10000100000000000000001 /* Haptics.swift in Sources */,
+				A10000110000000000000001 /* OrbHubView.swift in Sources */,
+				A10000120000000000000001 /* RadialWheelView.swift in Sources */,
+				A10000130000000000000001 /* CenterOrbView.swift in Sources */,
+				A10000140000000000000001 /* OptionsPopoverView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		D10000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		D10000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		D10000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGNING_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Orbs/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kaushalboii.orbs;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		D10000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGNING_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Orbs/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kaushalboii.orbs;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C10000010000000000000001 /* Build configuration list for PBXProject "Orbs" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000010000000000000001 /* Debug */,
+				D10000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C10000020000000000000001 /* Build configuration list for PBXNativeTarget "Orbs" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000030000000000000001 /* Debug */,
+				D10000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P10000010000000000000001 /* Project object */;
+}

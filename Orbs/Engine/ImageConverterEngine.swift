@@ -1,0 +1,523 @@
+import Foundation
+import CoreGraphics
+import ImageIO
+import PDFKit
+import UniformTypeIdentifiers
+import AppKit
+
+/// Native offline image & Image→PDF converter built exclusively on Apple frameworks:
+/// `ImageIO`, `CoreGraphics`, `PDFKit`, `UniformTypeIdentifiers`, and `AppKit`.
+public struct ImageConverterPlugin: ConversionPlugin {
+    public let id = "com.kaushalboii.orbs.plugin.image"
+
+    public let supportedInputTypes: [UTType] = [
+        .image,
+        .png,
+        .jpeg,
+        .webP,
+        .heic,
+        .heif,
+        .tiff,
+        .bmp,
+        .gif,
+        .rawImage,
+        .svg,
+        .pdf
+    ]
+
+    public init() {}
+
+    public func supportedTargets(for inputType: UTType) -> [ConversionFormat] {
+        // Every image/PDF input exposes the full MVP wheel so availability badges
+        // (such as WEBP when ImageIO lacks a native WebP encoder) render accurately.
+        return ConversionFormat.allCases
+    }
+
+    public func canConvert(from inputType: UTType, to targetFormat: ConversionFormat) -> Bool {
+        let readable = supportedInputTypes.contains { inputType.conforms(to: $0) }
+        return readable && targetFormat.isEncoderAvailable
+    }
+
+    public func convert(_ context: ConversionContext) throws -> ConversionResult {
+        try Task.checkCancellation()
+
+        let sourceURL = context.item.url
+        let fileManager = FileManager.default
+
+        // Validate source readability and non-zero size.
+        guard fileManager.fileExists(atPath: sourceURL.path),
+              fileManager.isReadableFile(atPath: sourceURL.path) else {
+            throw ConversionError.unreadableFile(sourceURL.lastPathComponent)
+        }
+
+        let attrs = (try? fileManager.attributesOfItem(atPath: sourceURL.path)) ?? [:]
+        let inputBytes = (attrs[.size] as? NSNumber)?.int64Value ?? context.item.fileSizeBytes
+        if inputBytes <= 0 {
+            throw ConversionError.emptyFile(sourceURL.lastPathComponent)
+        }
+
+        // Validate destination directory write access.
+        let outputDir = context.outputURL.deletingLastPathComponent()
+        guard fileManager.isWritableFile(atPath: outputDir.path) else {
+            throw ConversionError.noWriteAccess(outputDir.lastPathComponent)
+        }
+
+        // Ensure encoder exists on this OS build.
+        guard context.targetFormat.isEncoderAvailable else {
+            throw ConversionError.formatUnavailable(context.targetFormat)
+        }
+
+        return try autoreleasepool {
+            // Decode source image (or first page of PDF if converting PDF -> image).
+            let decoded = try loadSourceImage(from: sourceURL, utType: context.item.utType)
+            try Task.checkCancellation()
+
+            // Determine orientation-aware logical size.
+            let rawOrientation = decoded.orientation
+            let orientedBase = applyOrientationIfNeeded(
+                decoded.image,
+                orientation: rawOrientation,
+                forceBake: context.options.resizePreset != .original ||
+                           context.targetFormat.isOpaque ||
+                           context.targetFormat == .pdf ||
+                           !context.options.preserveMetadata
+            )
+
+            // Resize according to user preset without upscaling.
+            let currentSize = CGSize(width: orientedBase.image.width, height: orientedBase.image.height)
+            let targetSize = context.options.resizePreset.targetSize(for: currentSize)
+            let resizedImage: CGImage
+            if targetSize != currentSize {
+                resizedImage = try resizeImage(
+                    orientedBase.image,
+                    to: targetSize,
+                    opaqueBackground: context.targetFormat.isOpaque
+                )
+            } else if context.targetFormat.isOpaque && hasAlphaChannel(orientedBase.image) {
+                // Properly composite transparent sources (PNG/WEBP/TIFF) onto pure white for JPG/BMP.
+                resizedImage = try compositeOntoWhite(orientedBase.image)
+            } else {
+                resizedImage = orientedBase.image
+            }
+
+            try Task.checkCancellation()
+
+            // Encode target format locally.
+            if context.targetFormat == .pdf {
+                try writePDF(image: resizedImage, to: context.outputURL, sourceName: sourceURL.lastPathComponent)
+            } else {
+                try writeImageIO(
+                    image: resizedImage,
+                    to: context.outputURL,
+                    format: context.targetFormat,
+                    options: context.options,
+                    sourceProperties: decoded.properties,
+                    appliedOrientation: orientedBase.bakedOrientation ? .up : rawOrientation
+                )
+            }
+
+            let outAttrs = (try? fileManager.attributesOfItem(atPath: context.outputURL.path)) ?? [:]
+            let outputBytes = (outAttrs[.size] as? NSNumber)?.int64Value ?? 0
+
+            return ConversionResult(
+                sourceURL: sourceURL,
+                outputURL: context.outputURL,
+                targetFormat: context.targetFormat,
+                inputBytes: inputBytes,
+                outputBytes: outputBytes
+            )
+        }
+    }
+
+    // MARK: - Inspection & Thumbnails
+
+    /// Fast metadata & thumbnail reader executed off the main actor when files are dropped.
+    public static func inspect(url: URL, maxThumbnailPixels: Int = 280) -> FileItem? {
+        let fm = FileManager.default
+        let resolvedURL = url.standardizedFileURL
+        guard fm.fileExists(atPath: resolvedURL.path) else { return nil }
+
+        let attrs = (try? fm.attributesOfItem(atPath: resolvedURL.path)) ?? [:]
+        let isDir = (attrs[.type] as? FileAttributeType) == .typeDirectory
+        if isDir { return nil }
+
+        let sizeBytes = (attrs[.size] as? NSNumber)?.int64Value ?? 0
+        let ext = resolvedURL.pathExtension.lowercased()
+        let resourceValues = try? resolvedURL.resourceValues(forKeys: [.contentTypeKey])
+        let utType = resourceValues?.contentType ?? UTType(filenameExtension: ext) ?? .data
+
+        let formatLabel: String = {
+            if let known = ConversionFormat.from(utType: utType) ?? ConversionFormat.from(fileExtension: ext) {
+                return known.displayName
+            }
+            if !ext.isEmpty {
+                return ext.uppercased()
+            }
+            return "FILE"
+        }()
+
+        var pixelSize: CGSize?
+        var thumbnailData: Data?
+
+        autoreleasepool {
+            if utType.conforms(to: .pdf), let pdfDoc = PDFDocument(url: resolvedURL), let page = pdfDoc.page(at: 0) {
+                let bounds = page.bounds(for: .mediaBox)
+                pixelSize = bounds.size
+                let thumb = page.thumbnail(of: CGSize(width: maxThumbnailPixels, height: maxThumbnailPixels), for: .mediaBox)
+                if let tiff = thumb.tiffRepresentation,
+                   let rep = NSBitmapImageRep(data: tiff) {
+                    thumbnailData = rep.representation(using: .png, properties: [:])
+                }
+            } else if let source = CGImageSourceCreateWithURL(resolvedURL as CFURL, nil) {
+                if let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] {
+                    let w = (props[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue ?? 0
+                    let h = (props[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue ?? 0
+                    if w > 0, h > 0 {
+                        let orientation = (props[kCGImagePropertyOrientation] as? NSNumber)?.uint32Value ?? 1
+                        let swapped = (5...8).contains(orientation)
+                        pixelSize = swapped ? CGSize(width: h, height: w) : CGSize(width: w, height: h)
+                    }
+                }
+                let thumbOpts: [CFString: Any] = [
+                    kCGImageSourceCreateThumbnailFromImageAlways: true,
+                    kCGImageSourceCreateThumbnailWithTransform: true,
+                    kCGImageSourceThumbnailMaxPixelSize: maxThumbnailPixels,
+                    kCGImageSourceShouldCacheImmediately: true
+                ]
+                if let cgThumb = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbOpts as CFDictionary) {
+                    thumbnailData = pngData(from: cgThumb)
+                }
+            }
+        }
+
+        return FileItem(
+            url: resolvedURL,
+            fileName: resolvedURL.lastPathComponent,
+            fileExtension: ext,
+            utType: utType,
+            formatLabel: formatLabel,
+            fileSizeBytes: sizeBytes,
+            pixelSize: pixelSize,
+            thumbnailData: thumbnailData
+        )
+    }
+
+    // MARK: - Decoding
+
+    private struct DecodedSource {
+        let image: CGImage
+        let properties: [CFString: Any]
+        let orientation: CGImagePropertyOrientation
+    }
+
+    private func loadSourceImage(from url: URL, utType: UTType) throws -> DecodedSource {
+        if utType.conforms(to: .pdf) {
+            guard let doc = PDFDocument(url: url), let page = doc.page(at: 0) else {
+                throw ConversionError.unreadableFile(url.lastPathComponent)
+            }
+            let bounds = page.bounds(for: .mediaBox)
+            let scale: CGFloat = 2.0
+            let width = max(1, Int((bounds.width * scale).rounded()))
+            let height = max(1, Int((bounds.height * scale).rounded()))
+            let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+
+            guard let ctx = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else {
+                throw ConversionError.unreadableFile(url.lastPathComponent)
+            }
+            ctx.setFillColor(CGColor(gray: 1.0, alpha: 1.0))
+            ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+            ctx.scaleBy(x: scale, y: scale)
+            page.draw(with: .mediaBox, to: ctx)
+
+            guard let cgImage = ctx.makeImage() else {
+                throw ConversionError.unreadableFile(url.lastPathComponent)
+            }
+            return DecodedSource(image: cgImage, properties: [:], orientation: .up)
+        }
+
+        let sourceOptions: [CFString: Any] = [
+            kCGImageSourceShouldCache: false,
+            kCGImageSourceShouldCacheImmediately: false
+        ]
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, sourceOptions as CFDictionary) else {
+            throw ConversionError.unreadableFile(url.lastPathComponent)
+        }
+
+        let props = (CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]) ?? [:]
+        let rawOrientationVal = (props[kCGImagePropertyOrientation] as? NSNumber)?.uint32Value ?? 1
+        let orientation = CGImagePropertyOrientation(rawValue: rawOrientationVal) ?? .up
+
+        guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            throw ConversionError.unreadableFile(url.lastPathComponent)
+        }
+
+        return DecodedSource(image: image, properties: props, orientation: orientation)
+    }
+
+    // MARK: - Orientation, Color Space & Alpha Compositing
+
+    private func preferredColorSpace(for image: CGImage) -> CGColorSpace {
+        if let cs = image.colorSpace, cs.model == .rgb, cs.supportsOutput {
+            return cs
+        }
+        return CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+    }
+
+    private func hasAlphaChannel(_ image: CGImage) -> Bool {
+        switch image.alphaInfo {
+        case .first, .last, .premultipliedFirst, .premultipliedLast, .alphaOnly:
+            return true
+        case .none, .noneSkipFirst, .noneSkipLast:
+            return false
+        @unknown default:
+            return false
+        }
+    }
+
+    private func applyOrientationIfNeeded(
+        _ image: CGImage,
+        orientation: CGImagePropertyOrientation,
+        forceBake: Bool
+    ) -> (image: CGImage, bakedOrientation: Bool) {
+        guard orientation != .up, forceBake else {
+            return (image, orientation == .up)
+        }
+
+        let w = CGFloat(image.width)
+        let h = CGFloat(image.height)
+        let swapped = (orientation == .left || orientation == .leftMirrored || orientation == .right || orientation == .rightMirrored)
+        let targetW = Int(swapped ? h : w)
+        let targetH = Int(swapped ? w : h)
+        let colorSpace = preferredColorSpace(for: image)
+        let alphaInfo: CGImageAlphaInfo = hasAlphaChannel(image) ? .premultipliedLast : .noneSkipLast
+
+        guard let ctx = CGContext(
+            data: nil,
+            width: targetW,
+            height: targetH,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: alphaInfo.rawValue
+        ) else {
+            return (image, false)
+        }
+
+        var transform = CGAffineTransform.identity
+        switch orientation {
+        case .down, .downMirrored:
+            transform = transform.translatedBy(x: w, y: h).rotated(by: .pi)
+        case .left, .leftMirrored:
+            transform = transform.translatedBy(x: h, y: 0).rotated(by: .pi / 2)
+        case .right, .rightMirrored:
+            transform = transform.translatedBy(x: 0, y: w).rotated(by: -.pi / 2)
+        default:
+            break
+        }
+        switch orientation {
+        case .upMirrored, .downMirrored:
+            transform = transform.translatedBy(x: w, y: 0).scaledBy(x: -1, y: 1)
+        case .leftMirrored, .rightMirrored:
+            transform = transform.translatedBy(x: h, y: 0).scaledBy(x: -1, y: 1)
+        default:
+            break
+        }
+
+        ctx.interpolationQuality = .high
+        ctx.concatenate(transform)
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+
+        guard let baked = ctx.makeImage() else {
+            return (image, false)
+        }
+        return (baked, true)
+    }
+
+    private func compositeOntoWhite(_ image: CGImage) throws -> CGImage {
+        let colorSpace = preferredColorSpace(for: image)
+        guard let ctx = CGContext(
+            data: nil,
+            width: image.width,
+            height: image.height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ) else {
+            throw ConversionError.encodingFailed("alpha composite")
+        }
+        ctx.setFillColor(CGColor(colorSpace: colorSpace, components: [1.0, 1.0, 1.0, 1.0]) ?? CGColor(gray: 1.0, alpha: 1.0))
+        ctx.fill(CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        ctx.interpolationQuality = .high
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+
+        guard let result = ctx.makeImage() else {
+            throw ConversionError.encodingFailed("alpha composite")
+        }
+        return result
+    }
+
+    private func resizeImage(_ image: CGImage, to size: CGSize, opaqueBackground: Bool) throws -> CGImage {
+        let width = max(1, Int(size.width.rounded()))
+        let height = max(1, Int(size.height.rounded()))
+        let colorSpace = preferredColorSpace(for: image)
+        let shouldFlatten = opaqueBackground && hasAlphaChannel(image)
+        let alphaInfo: CGImageAlphaInfo = (hasAlphaChannel(image) && !shouldFlatten) ? .premultipliedLast : .noneSkipLast
+
+        guard let ctx = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: alphaInfo.rawValue
+        ) else {
+            throw ConversionError.encodingFailed("resize")
+        }
+
+        if shouldFlatten {
+            ctx.setFillColor(CGColor(colorSpace: colorSpace, components: [1.0, 1.0, 1.0, 1.0]) ?? CGColor(gray: 1.0, alpha: 1.0))
+            ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        ctx.interpolationQuality = .high
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        guard let resized = ctx.makeImage() else {
+            throw ConversionError.encodingFailed("resize")
+        }
+        return resized
+    }
+
+    // MARK: - Encoding
+
+    private func writeImageIO(
+        image: CGImage,
+        to outputURL: URL,
+        format: ConversionFormat,
+        options: ConversionOptions,
+        sourceProperties: [CFString: Any],
+        appliedOrientation: CGImagePropertyOrientation
+    ) throws {
+        guard let destination = CGImageDestinationCreateWithURL(
+            outputURL as CFURL,
+            format.utType.identifier as CFString,
+            1,
+            nil
+        ) else {
+            throw ConversionError.formatUnavailable(format)
+        }
+
+        var destProps: [CFString: Any] = [:]
+
+        if options.preserveMetadata {
+            // Preserve color/EXIF/IPTC/TIFF dictionaries while keeping pixel size & orientation consistent.
+            if let exif = sourceProperties[kCGImagePropertyExifDictionary] {
+                destProps[kCGImagePropertyExifDictionary] = exif
+            }
+            if let iptc = sourceProperties[kCGImagePropertyIPTCDictionary] {
+                destProps[kCGImagePropertyIPTCDictionary] = iptc
+            }
+            if var tiff = sourceProperties[kCGImagePropertyTIFFDictionary] as? [CFString: Any] {
+                tiff[kCGImagePropertyTIFFOrientation] = appliedOrientation.rawValue
+                destProps[kCGImagePropertyTIFFDictionary] = tiff
+            }
+            if let gps = sourceProperties[kCGImagePropertyGPSDictionary] {
+                destProps[kCGImagePropertyGPSDictionary] = gps
+            }
+            if let dpiW = sourceProperties[kCGImagePropertyDPIWidth] {
+                destProps[kCGImagePropertyDPIWidth] = dpiW
+            }
+            if let dpiH = sourceProperties[kCGImagePropertyDPIHeight] {
+                destProps[kCGImagePropertyDPIHeight] = dpiH
+            }
+            if let profile = sourceProperties[kCGImagePropertyProfileName] {
+                destProps[kCGImagePropertyProfileName] = profile
+            }
+            destProps[kCGImagePropertyOrientation] = appliedOrientation.rawValue
+        } else {
+            // Strip identifying EXIF/GPS/IPTC tags cleanly while preserving orientation == up.
+            destProps[kCGImagePropertyOrientation] = CGImagePropertyOrientation.up.rawValue
+        }
+
+        if format.supportsLossyQuality {
+            destProps[kCGImageDestinationLossyCompressionQuality] = options.quality
+        }
+
+        CGImageDestinationAddImage(destination, image, destProps as CFDictionary)
+
+        if !CGImageDestinationFinalize(destination) {
+            try? FileManager.default.removeItem(at: outputURL)
+            throw ConversionError.encodingFailed(outputURL.lastPathComponent)
+        }
+    }
+
+    private func writePDF(image: CGImage, to outputURL: URL, sourceName: String) throws {
+        // Fit image nicely onto a page matching its orientation with crisp aspect-ratio scaling.
+        let imgW = CGFloat(image.width)
+        let imgH = CGFloat(image.height)
+        guard imgW > 0, imgH > 0 else {
+            throw ConversionError.encodingFailed(sourceName)
+        }
+
+        // Use US Letter oriented to match the image aspect ratio so photos fill the page gracefully.
+        let isLandscape = imgW > imgH
+        let pageSize = isLandscape ? CGSize(width: 792, height: 612) : CGSize(width: 612, height: 792)
+        let margin: CGFloat = 24
+        let drawableRect = CGRect(
+            x: margin,
+            y: margin,
+            width: pageSize.width - margin * 2,
+            height: pageSize.height - margin * 2
+        )
+
+        let scale = min(drawableRect.width / imgW, drawableRect.height / imgH)
+        let fittedSize = CGSize(width: imgW * scale, height: imgH * scale)
+        let targetRect = CGRect(
+            x: drawableRect.midX - fittedSize.width / 2,
+            y: drawableRect.midY - fittedSize.height / 2,
+            width: fittedSize.width,
+            height: fittedSize.height
+        )
+
+        var mediaBox = CGRect(origin: .zero, size: pageSize)
+        guard let consumer = CGDataConsumer(url: outputURL as CFURL),
+              let pdfContext = CGContext(consumer: consumer, mediaBox: &mediaBox, nil) else {
+            throw ConversionError.encodingFailed(sourceName)
+        }
+
+        pdfContext.beginPDFPage(nil)
+        pdfContext.setFillColor(CGColor(gray: 1.0, alpha: 1.0))
+        pdfContext.fill(mediaBox)
+        pdfContext.interpolationQuality = .high
+        pdfContext.draw(image, in: targetRect)
+        pdfContext.endPDFPage()
+        pdfContext.closePDF()
+
+        // Confirm output exists via PDFKit sanity check.
+        guard FileManager.default.fileExists(atPath: outputURL.path),
+              let check = PDFDocument(url: outputURL),
+              check.pageCount == 1 else {
+            try? FileManager.default.removeItem(at: outputURL)
+            throw ConversionError.encodingFailed(sourceName)
+        }
+    }
+
+    private static func pngData(from cgImage: CGImage) -> Data? {
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data as CFMutableData, UTType.png.identifier as CFString, 1, nil) else {
+            return nil
+        }
+        CGImageDestinationAddImage(dest, cgImage, nil)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        return data as Data
+    }
+}
