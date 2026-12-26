@@ -67,17 +67,23 @@ public struct RadialWheelView: View {
 
     public let formats: [ConversionFormat]
     public let hoveredFormat: ConversionFormat?
+    public let glassPreset: OrbGlassPreset
+    public let lowPower: Bool
     public let onHoverChange: (ConversionFormat?) -> Void
     public let onSelect: (ConversionFormat) -> Void
 
     public init(
         formats: [ConversionFormat],
         hoveredFormat: ConversionFormat?,
+        glassPreset: OrbGlassPreset = .clear,
+        lowPower: Bool = false,
         onHoverChange: @escaping (ConversionFormat?) -> Void,
         onSelect: @escaping (ConversionFormat) -> Void
     ) {
         self.formats = formats
         self.hoveredFormat = hoveredFormat
+        self.glassPreset = glassPreset
+        self.lowPower = lowPower
         self.onHoverChange = onHoverChange
         self.onSelect = onSelect
     }
@@ -132,9 +138,10 @@ public struct RadialWheelView: View {
                         .fill(Color.clear)
                         .orbsLiquidGlass(
                             in: sliceShape,
-                            style: .clear,
+                            style: glassPreset == .frosted ? .regular : .clear,
                             interactive: available,
-                            emphasis: isHovered && available ? 0.50 : 0.0
+                            emphasis: isHovered && available ? 0.50 : (glassPreset == .tinted ? 0.36 : 0.0),
+                            lowPower: lowPower
                         )
                         .overlay {
                             if isHovered && available {

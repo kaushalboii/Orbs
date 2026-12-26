@@ -192,8 +192,17 @@ public final class ConversionManager {
             var firstError: String?
             var completed = 0
 
+            let maxConcurrent = ProcessInfo.processInfo.isLowPowerModeEnabled
+                ? 1
+                : max(1, min(4, ProcessInfo.processInfo.activeProcessorCount / 2))
+
             await withTaskGroup(of: Result<ConversionResult, ConversionError>.self) { group in
-                for context in contexts {
+                var nextIndex = 0
+
+                func enqueueNext() {
+                    guard nextIndex < contexts.count, !Task.isCancelled else { return }
+                    let context = contexts[nextIndex]
+                    nextIndex += 1
                     group.addTask {
                         if Task.isCancelled {
                             return .failure(.cancelled)
@@ -214,8 +223,13 @@ public final class ConversionManager {
                     }
                 }
 
+                for _ in 0..<min(maxConcurrent, contexts.count) {
+                    enqueueNext()
+                }
+
                 for await outcome in group {
                     if Task.isCancelled {
+                        group.cancelAll()
                         break
                     }
                     switch outcome {
@@ -230,6 +244,7 @@ public final class ConversionManager {
                     self?.state = .converting(
                         ConversionProgress(targetFormat: format, completedCount: completed, totalCount: total)
                     )
+                    enqueueNext()
                 }
             }
 

@@ -141,6 +141,75 @@ public struct OptionsPopoverView: View {
 
             Divider()
 
+            // Appearance & Customization (Glass Style, Size, Idle Opacity, Low-Power)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Glass Style")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.primary)
+                    Spacer()
+                    Picker("Glass Style", selection: $preferences.glassPreset) {
+                        ForEach(OrbGlassPreset.allCases) { preset in
+                            Text(preset.label).tag(preset)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .controlSize(.small)
+                    .frame(width: 158)
+                }
+
+                HStack {
+                    Text("Orb Size")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.primary)
+                    Spacer()
+                    Picker("Orb Size", selection: $preferences.orbSize) {
+                        ForEach(OrbSizePreset.allCases) { size in
+                            Text(size.label).tag(size)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .controlSize(.small)
+                    .frame(width: 112)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Idle Opacity")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Color.primary)
+                        Spacer()
+                        Text("\(Int((preferences.idleOpacity * 100).rounded()))%")
+                            .font(.system(size: 12))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.secondary)
+                    }
+                    Slider(value: $preferences.idleOpacity, in: 0.45...1.0, step: 0.05)
+                        .tint(Color.primary)
+                        .controlSize(.small)
+                }
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Low-Power Glass")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Color.primary)
+                        Text("Lighter rendering for older or Intel Macs")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.secondary)
+                    }
+                    Spacer()
+                    Toggle("Low-Power Glass", isOn: $preferences.lowPowerGlass)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                }
+            }
+
+            Divider()
+
             // Keyboard Shortcut
             HStack {
                 VStack(alignment: .leading, spacing: 1) {

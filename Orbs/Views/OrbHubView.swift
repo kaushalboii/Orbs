@@ -132,6 +132,8 @@ public struct OrbHubView: View {
                 RadialWheelView(
                     formats: manager.targetFormats,
                     hoveredFormat: manager.hoveredFormat,
+                    glassPreset: manager.preferences.glassPreset,
+                    lowPower: manager.preferences.effectiveLowPower,
                     onHoverChange: { format in
                         manager.updateHoveredSlice(format)
                     },
@@ -150,11 +152,16 @@ public struct OrbHubView: View {
                 hoveredFormat: manager.hoveredFormat,
                 isDraggingOver: manager.isDraggingOver,
                 removeBackground: manager.options.removeBackground,
+                glassPreset: manager.preferences.glassPreset,
+                idleOpacity: manager.preferences.idleOpacity,
+                lowPower: manager.preferences.effectiveLowPower,
                 onTapIdle: { manager.openFilePanel() },
                 onDismiss: { manager.reset() },
                 onCancel: { manager.cancelConversion() }
             )
         }
+        .scaleEffect(manager.preferences.orbSize.wheelScale)
+        .animation(.spring(response: 0.34, dampingFraction: 0.80), value: manager.preferences.orbSize)
     }
 
     @ViewBuilder

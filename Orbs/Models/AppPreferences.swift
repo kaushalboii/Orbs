@@ -64,6 +64,52 @@ public enum SaveLocationMode: Sendable, Equatable {
     }
 }
 
+/// Controls the floating orb diameter (`Compact`, `Standard`, `Large`).
+public enum OrbSizePreset: String, CaseIterable, Identifiable, Sendable {
+    case compact
+    case standard
+    case large
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .compact: return "S"
+        case .standard: return "M"
+        case .large: return "L"
+        }
+    }
+
+    public var diameter: CGFloat {
+        switch self {
+        case .compact: return 112
+        case .standard: return 132
+        case .large: return 152
+        }
+    }
+
+    public var wheelScale: CGFloat {
+        diameter / 132.0
+    }
+}
+
+/// Controls the optical Liquid Glass look (`Clear`, `Frosted`, `Tinted`).
+public enum OrbGlassPreset: String, CaseIterable, Identifiable, Sendable {
+    case clear
+    case frosted
+    case tinted
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .clear: return "Clear"
+        case .frosted: return "Frosted"
+        case .tinted: return "Tinted"
+        }
+    }
+}
+
 /// Persistent user settings backed by `UserDefaults`.
 @MainActor
 @Observable
@@ -73,6 +119,10 @@ public final class AppPreferences {
         static let saveMode = "orbs.saveLocationMode"
         static let customFolderPath = "orbs.customFolderPath"
         static let summonAtCursor = "orbs.summonAtCursor"
+        static let orbSize = "orbs.orbSize"
+        static let glassPreset = "orbs.glassPreset"
+        static let idleOpacity = "orbs.idleOpacity"
+        static let lowPowerGlass = "orbs.lowPowerGlass"
     }
 
     public var hasCompletedSetup: Bool {
@@ -87,10 +137,39 @@ public final class AppPreferences {
         didSet { UserDefaults.standard.set(summonAtCursor, forKey: Keys.summonAtCursor) }
     }
 
+    public var orbSize: OrbSizePreset {
+        didSet { UserDefaults.standard.set(orbSize.rawValue, forKey: Keys.orbSize) }
+    }
+
+    public var glassPreset: OrbGlassPreset {
+        didSet { UserDefaults.standard.set(glassPreset.rawValue, forKey: Keys.glassPreset) }
+    }
+
+    public var idleOpacity: Double {
+        didSet { UserDefaults.standard.set(idleOpacity, forKey: Keys.idleOpacity) }
+    }
+
+    /// Manually enables lighter glass rendering for older Intel / low-power Macs.
+    public var lowPowerGlass: Bool {
+        didSet { UserDefaults.standard.set(lowPowerGlass, forKey: Keys.lowPowerGlass) }
+    }
+
+    /// Automatically true when user enables Low Power Mode, Reduce Transparency, or `lowPowerGlass`.
+    public var effectiveLowPower: Bool {
+        lowPowerGlass
+            || ProcessInfo.processInfo.isLowPowerModeEnabled
+            || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+    }
+
     public init() {
         let defaults = UserDefaults.standard
         self.hasCompletedSetup = defaults.bool(forKey: Keys.hasCompletedSetup)
         self.summonAtCursor = defaults.object(forKey: Keys.summonAtCursor) as? Bool ?? true
+        self.orbSize = OrbSizePreset(rawValue: defaults.string(forKey: Keys.orbSize) ?? "") ?? .standard
+        self.glassPreset = OrbGlassPreset(rawValue: defaults.string(forKey: Keys.glassPreset) ?? "") ?? .clear
+        let savedOpacity = defaults.object(forKey: Keys.idleOpacity) as? Double ?? 1.0
+        self.idleOpacity = min(1.0, max(0.45, savedOpacity))
+        self.lowPowerGlass = defaults.bool(forKey: Keys.lowPowerGlass)
 
         let modeKey = defaults.string(forKey: Keys.saveMode) ?? "defaultOrbs"
         switch modeKey {

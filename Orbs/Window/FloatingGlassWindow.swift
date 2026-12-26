@@ -124,22 +124,42 @@ public struct PureLiquidGlassModifier<S: InsettableShape>: ViewModifier {
     let style: OrbsGlassStyle
     let interactive: Bool
     let emphasis: Double
+    let lowPower: Bool
 
     public func body(content: Content) -> some View {
-        #if compiler(>=6.2)
-        if #available(macOS 26.0, *) {
-            let base: Glass = (style == .regular) ? .regular : .clear
-            let withInteract = interactive ? base.interactive() : base
-            let finalGlass = emphasis > 0.25
-                ? withInteract.tint(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08))
-                : withInteract
-            content.glassEffect(finalGlass, in: shape)
+        if lowPower || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
+            content.background { lightweightSurface }
         } else {
+            #if compiler(>=6.2)
+            if #available(macOS 26.0, *) {
+                let base: Glass = (style == .regular) ? .regular : .clear
+                let withInteract = interactive ? base.interactive() : base
+                let finalGlass = emphasis > 0.25
+                    ? withInteract.tint(Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08))
+                    : withInteract
+                content.glassEffect(finalGlass, in: shape)
+            } else {
+                content.background { fallbackSurface }
+            }
+            #else
             content.background { fallbackSurface }
+            #endif
         }
-        #else
-        content.background { fallbackSurface }
-        #endif
+    }
+
+    @ViewBuilder
+    private var lightweightSurface: some View {
+        ZStack {
+            shape.fill(
+                colorScheme == .dark
+                    ? Color(white: 0.13, opacity: 0.90)
+                    : Color(white: 0.97, opacity: 0.90)
+            )
+            shape.strokeBorder(
+                colorScheme == .dark ? Color.white.opacity(0.20) : Color.black.opacity(0.10),
+                lineWidth: 0.6
+            )
+        }
     }
 
     @ViewBuilder
@@ -163,20 +183,31 @@ public struct PureLiquidGlassModifier<S: InsettableShape>: ViewModifier {
 
 public extension View {
     /// Applies **pure, native macOS Liquid Glass** with zero milky fills obscuring refraction.
+    /// Automatically falls back to lightweight surfaces when `lowPower` or macOS Reduce Transparency is active.
     func orbsLiquidGlass<S: InsettableShape>(
         in shape: S,
         style: OrbsGlassStyle = .clear,
         interactive: Bool = true,
-        emphasis: Double = 0.0
+        emphasis: Double = 0.0,
+        lowPower: Bool = false
     ) -> some View {
-        modifier(PureLiquidGlassModifier(shape: shape, style: style, interactive: interactive, emphasis: emphasis))
+        modifier(
+            PureLiquidGlassModifier(
+                shape: shape,
+                style: style,
+                interactive: interactive,
+                emphasis: emphasis,
+                lowPower: lowPower
+            )
+        )
     }
 
     func orbsGlass<S: InsettableShape>(
         in shape: S,
         interactive: Bool = true,
-        emphasis: Double = 0.0
+        emphasis: Double = 0.0,
+        lowPower: Bool = false
     ) -> some View {
-        orbsLiquidGlass(in: shape, style: .clear, interactive: interactive, emphasis: emphasis)
+        orbsLiquidGlass(in: shape, style: .clear, interactive: interactive, emphasis: emphasis, lowPower: lowPower)
     }
 }

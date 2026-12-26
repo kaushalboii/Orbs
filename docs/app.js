@@ -97,6 +97,37 @@
   const playTourBtn = document.getElementById('playTourBtn');
   const tourCursor = document.getElementById('tourCursor');
   const tourStatus = document.getElementById('tourStatus');
+  const idleOpacityRange = document.getElementById('idleOpacityRange');
+  const idleOpacityVal = document.getElementById('idleOpacityVal');
+  const lowPowerBtn = document.getElementById('lowPowerBtn');
+
+  // ============================================================
+  // LIVE CUSTOMIZATION (Glass Style, Orb Size, Opacity, Studio, Low-Power)
+  // ============================================================
+  const cust = (() => {
+    const defaults = { glass: 'clear', orbSize: '1', idleOpacity: 100, backdrop: null, lowPower: false };
+    try { return { ...defaults, ...JSON.parse(localStorage.getItem('orbs-cust-v1') || '{}') }; } catch { return defaults; }
+  })();
+  function saveCust() { try { localStorage.setItem('orbs-cust-v1', JSON.stringify(cust)); } catch {} }
+  function applyCust() {
+    macFrame.dataset.glass = cust.glass;
+    macFrame.dataset.lowpower = String(Boolean(cust.lowPower));
+    const resolvedTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    macFrame.dataset.backdrop = cust.backdrop || (resolvedTheme === 'dark' ? 'obsidian' : 'pearl');
+    document.documentElement.style.setProperty('--orb-scale', cust.orbSize);
+    document.documentElement.style.setProperty('--orb-idle-opacity', String(cust.idleOpacity / 100));
+    idleOpacityRange.value = String(cust.idleOpacity);
+    idleOpacityVal.textContent = `${cust.idleOpacity}%`;
+    lowPowerBtn.textContent = cust.lowPower ? 'On' : 'Off';
+    document.querySelectorAll('[data-glass]').forEach(b => b.classList.toggle('active', b.dataset.glass === cust.glass));
+    document.querySelectorAll('[data-orbsize]').forEach(b => b.classList.toggle('active', b.dataset.orbsize === cust.orbSize));
+    document.querySelectorAll('[data-backdrop]').forEach(b => b.classList.toggle('active', b.dataset.backdrop === macFrame.dataset.backdrop));
+  }
+  document.querySelectorAll('[data-glass]').forEach(b => b.addEventListener('click', () => { cust.glass = b.dataset.glass; applyCust(); saveCust(); }));
+  document.querySelectorAll('[data-orbsize]').forEach(b => b.addEventListener('click', () => { cust.orbSize = b.dataset.orbsize; applyCust(); saveCust(); }));
+  document.querySelectorAll('[data-backdrop]').forEach(b => b.addEventListener('click', () => { cust.backdrop = b.dataset.backdrop; applyCust(); saveCust(); }));
+  idleOpacityRange.addEventListener('input', () => { cust.idleOpacity = Number(idleOpacityRange.value); applyCust(); saveCust(); });
+  lowPowerBtn.addEventListener('click', () => { cust.lowPower = !cust.lowPower; applyCust(); saveCust(); });
 
   // ============================================================
   // LIVE SYSTEM THEME (Auto follows macOS / OS appearance!)
@@ -112,6 +143,8 @@
     document.querySelectorAll('.theme-swap').forEach(img => {
       img.src = resolved === 'dark' ? img.dataset.dark : img.dataset.light;
     });
+    if (!cust.backdrop) macFrame.dataset.backdrop = resolved === 'dark' ? 'obsidian' : 'pearl';
+    document.querySelectorAll('[data-backdrop]').forEach(b => b.classList.toggle('active', b.dataset.backdrop === macFrame.dataset.backdrop));
     try { localStorage.setItem('orbs-appearance', pref); } catch {}
   }
 
@@ -438,6 +471,7 @@
 
   function render() {
     orbWindow.classList.toggle('is-hidden', state.hidden);
+    orbWindow.classList.toggle('is-idle', state.mode === 'idle');
     orbWindow.classList.toggle('is-hovering', state.mode === 'hovering');
     orbWindow.classList.toggle('is-ready', state.mode === 'ready');
     orbWindow.classList.toggle('is-converting', state.mode === 'converting');
@@ -787,5 +821,6 @@
     }
   });
 
+  applyCust();
   render();
 })();

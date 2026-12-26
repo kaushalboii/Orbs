@@ -13,6 +13,9 @@ public struct CenterOrbView: View {
     public let hoveredFormat: ConversionFormat?
     public let isDraggingOver: Bool
     public let removeBackground: Bool
+    public let glassPreset: OrbGlassPreset
+    public let idleOpacity: Double
+    public let lowPower: Bool
     public let onTapIdle: () -> Void
     public let onDismiss: () -> Void
     public let onCancel: () -> Void
@@ -26,6 +29,9 @@ public struct CenterOrbView: View {
         hoveredFormat: ConversionFormat?,
         isDraggingOver: Bool,
         removeBackground: Bool = false,
+        glassPreset: OrbGlassPreset = .clear,
+        idleOpacity: Double = 1.0,
+        lowPower: Bool = false,
         onTapIdle: @escaping () -> Void,
         onDismiss: @escaping () -> Void,
         onCancel: @escaping () -> Void
@@ -34,6 +40,9 @@ public struct CenterOrbView: View {
         self.hoveredFormat = hoveredFormat
         self.isDraggingOver = isDraggingOver
         self.removeBackground = removeBackground
+        self.glassPreset = glassPreset
+        self.idleOpacity = idleOpacity
+        self.lowPower = lowPower
         self.onTapIdle = onTapIdle
         self.onDismiss = onDismiss
         self.onCancel = onCancel
@@ -42,10 +51,13 @@ public struct CenterOrbView: View {
     public var body: some View {
         let isHovering = state.isHovering || isDraggingOver
         let scale: CGFloat = isHovering ? 1.06 : 1.0
+        let resolvedStyle: OrbsGlassStyle = glassPreset == .frosted ? .regular : .clear
+        let resolvedEmphasis: Double = isHovering ? 0.35 : (glassPreset == .tinted ? 0.42 : 0.0)
+        let targetOpacity: Double = (state == .idle && !isHovering) ? idleOpacity : 1.0
 
         ZStack {
             // Concentric breathing pulse ring during drag-hover
-            if isHovering {
+            if isHovering && !lowPower {
                 Circle()
                     .strokeBorder(
                         colorScheme == .dark ? Color.white.opacity(0.36) : Color.black.opacity(0.18),
@@ -61,7 +73,13 @@ public struct CenterOrbView: View {
             contentForState
                 .frame(width: Self.diameter, height: Self.diameter)
                 .contentShape(Circle())
-                .orbsLiquidGlass(in: Circle(), style: .clear, interactive: true, emphasis: isHovering ? 0.35 : 0.0)
+                .orbsLiquidGlass(
+                    in: Circle(),
+                    style: resolvedStyle,
+                    interactive: true,
+                    emphasis: resolvedEmphasis,
+                    lowPower: lowPower
+                )
                 .overlay {
                     // Progress arc hugging outer glass edge during conversion
                     if case .converting(let progress) = state {
@@ -83,7 +101,9 @@ public struct CenterOrbView: View {
                 }
         }
         .scaleEffect(scale)
+        .opacity(targetOpacity)
         .animation(.spring(response: 0.36, dampingFraction: 0.78), value: scale)
+        .animation(.easeInOut(duration: 0.22), value: targetOpacity)
         .overlay(alignment: .topTrailing) {
             if case .ready = state {
                 Button(action: onDismiss) {

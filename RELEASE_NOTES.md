@@ -1,3 +1,25 @@
+# Orbs v1.0.7 — Universal Binary (Intel + Apple Silicon), Live Customization & Monochrome Liquid Glass
+
+Adds native **Universal Binary (`arm64` + `x86_64`)** support for both Apple Silicon and Intel Macs, bounded low-power concurrency, live appearance customization, and a pure monochrome white Liquid Glass website with zero blue accents.
+
+## What Changed in v1.0.7
+
+- **Universal Compatibility (`arm64` + `x86_64`):**
+  - Compiled as a fat Universal Binary running natively on both **Apple Silicon (M1–M4)** and **Intel Macs** (macOS 14+).
+  - Added **Low-Power Glass** mode (also automatically honors macOS **Low Power Mode** and **Reduce Transparency**) for smooth performance on older and lower-end Macs.
+  - Bounded batch conversion concurrency inside `ConversionManager.swift` (`1` worker in Low Power Mode, `1–4` scaled by CPU cores) to keep RAM and CPU cool on 8 GB / dual-core Macs.
+- **Live Orb Customization (`AppPreferences.swift` & `OptionsPopoverView.swift`):**
+  - **Glass Style:** `Clear`, `Frosted`, or `Tinted`.
+  - **Orb Size:** `S` (`112pt`), `M` (`132pt`), or `L` (`152pt`).
+  - **Idle Opacity:** `45%`–`100%` (snaps crisply to `100%` on hover/drag).
+  - **Low-Power Glass:** manual override for lightweight rendering.
+- **Pure Monochrome White Website:**
+  - Removed all blue accents across buttons, links, navigation CTA, progress hairline, and hover states — replaced with pure monochrome white / obsidian.
+  - Added **Studio Monochrome Backdrops** (`Pearl`, `Mist`, `Graphite`, `Obsidian`) with drifting soft bokeh orbs behind the glass so real optical refraction is visible in real time.
+  - Added a live **Customize** bar with 1:1 parity to `Orbs.app` (`Glass`, `Size`, `Opacity`, `Studio`, `Low-Power`), persisted in `localStorage`.
+
+---
+
 # Orbs v1.0.6 — Live Pulse Rings, Optical Specular Rims & Guided Tour
 
 Polishes native Liquid Glass interaction feedback in the macOS app, fixes popover overlap bugs on the website, upgrades the desktop wallpaper & optics, and adds an interactive 6-step **Watch Live Tour**.

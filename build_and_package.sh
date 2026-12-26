@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_NAME="Orbs"
-VERSION="${VERSION:-1.0.6}"
+VERSION="${VERSION:-1.0.7}"
 PROJECT="Orbs.xcodeproj"
 SCHEME="Orbs"
 CONFIGURATION="${CONFIGURATION:-Release}"
@@ -31,6 +31,8 @@ xcodebuild \
   DEVELOPMENT_TEAM="" \
   ENABLE_HARDENED_RUNTIME=NO \
   ENABLE_APP_SANDBOX=NO \
+  ARCHS="arm64 x86_64" \
+  ONLY_ACTIVE_ARCH=NO \
   clean build
 
 BUILT_APP="${DERIVED_DATA}/Build/Products/${CONFIGURATION}/${APP_NAME}.app"
@@ -40,6 +42,9 @@ if [[ ! -d "${BUILT_APP}" ]]; then
 fi
 
 cp -R "${BUILT_APP}" "${APP_BUNDLE}"
+
+echo "==> Verifying universal binary architectures"
+lipo -info "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
 
 echo "==> Applying clean ad-hoc signature"
 codesign --force --deep --sign - "${APP_BUNDLE}"
